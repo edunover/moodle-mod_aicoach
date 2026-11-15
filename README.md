@@ -18,7 +18,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Adaptateur `core_ai`, action native `generate_text`, injection de dépendance et contrôles d'identité, de capacité, de politique IA et de contexte.
 - Politiques pures de progression et d'autorisation de tentative, testables indépendamment du fournisseur.
 - Tests PHPUnit unitaires et d'intégration Moodle ; doubles du gestionnaire IA, aucun appel payant.
-- CI GitHub Actions prévue sur Moodle 4.5 / PHP 8.1 et Moodle 5.3 / PHP 8.3, PostgreSQL 17.
+- CI GitHub Actions : 13 combinaisons couvrant Moodle 4.5 LTS, 5.0, 5.1, 5.2 et 5.3 LTS avec toutes leurs versions mineures PHP officiellement compatibles, sur PostgreSQL 17. [Matrice détaillée](docs/TESTING.md) et [résultats](docs/VALIDATION.md).
 
 ## Pas encore implémenté
 

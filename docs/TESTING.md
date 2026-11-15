@@ -6,14 +6,14 @@ Les tests utilisent les classes de base Moodle et son générateur de données. 
 
 Dans une installation dédiée au développement, configurer `$CFG->phpunit_prefix` et `$CFG->phpunit_dataroot` selon la documentation Moodle, avec une base/dossier de test distincts. Exécuter `composer install` depuis la racine de développement Moodle puis initialiser PHPUnit.
 
-Moodle 4.5, depuis la racine du dépôt Moodle :
+Moodle 4.5 et 5.0, depuis la racine du dépôt Moodle :
 
 ```sh
 php admin/tool/phpunit/cli/init.php
 vendor/bin/phpunit --testsuite mod_aicoach_testsuite
 ```
 
-Moodle 5.3 avec le répertoire `public`, depuis la racine du dépôt Moodle :
+Moodle 5.1 à 5.3 avec le répertoire `public`, depuis la racine du dépôt Moodle :
 
 ```sh
 php public/admin/tool/phpunit/cli/init.php
@@ -36,6 +36,20 @@ Les tests du gestionnaire natif utilisent des mocks PHPUnit. Aucun secret ni com
 ## CI
 
 Le workflow GitHub installe PostgreSQL, PHP, Composer, Moodle, PHPUnit et Moodle Plugin CI. Il exécute lint PHP, règles de codage, contrôle PHPDoc, validation du plugin et PHPUnit. Les branches et versions de PHP sont une matrice cible ; elles ne valent pas preuve de compatibilité tant qu'un run n'est pas vert.
+
+| Branche Moodle | Versions PHP testées | Base |
+| --- | --- | --- |
+| `MOODLE_405_STABLE` (4.5 LTS) | 8.1, 8.2, 8.3 | PostgreSQL 17 |
+| `MOODLE_500_STABLE` (5.0) | 8.2, 8.3, 8.4 | PostgreSQL 17 |
+| `MOODLE_501_STABLE` (5.1) | 8.2, 8.3, 8.4 | PostgreSQL 17 |
+| `MOODLE_502_STABLE` (5.2) | 8.3, 8.4 | PostgreSQL 17 |
+| `MOODLE_503_STABLE` (5.3 LTS) | 8.3, 8.4 | PostgreSQL 17 |
+
+Les 13 combinaisons couvrent toutes les versions mineures PHP officiellement compatibles avec chacune de ces branches Moodle. Le workflow installe le dernier correctif disponible de chaque version PHP et le dernier état de la branche Moodle correspondante. PHP 8.4 est pris en charge à partir de Moodle 5.0. PHP 8.5 reste en cours de prise en charge et n'entre pas dans cette matrice. Sources vérifiées le 15 novembre 2026 : [politique PHP](https://moodledev.io/general/development/policies/php) et prérequis Moodle [4.5](https://moodledev.io/general/releases/4.5), [5.0](https://moodledev.io/general/releases/5.0), [5.1](https://moodledev.io/general/releases/5.1), [5.2](https://moodledev.io/general/releases/5.2), [5.3](https://moodledev.io/general/releases/5.3).
+
+Chaque combinaison exécute la suite entière. Un échec n'interrompt pas les autres combinaisons (`fail-fast: false`). Les contrôles restent indépendants après une installation réussie afin qu'un problème de style ne masque pas le résultat des tests.
+
+Le workflow s'exécute sur les pull requests, les push vers `main` et sur déclenchement manuel. Les branches de travail sont testées par leur pull request, afin d'éviter deux exécutions identiques pour un même push.
 
 Les actions ont une version majeure explicite ; Dependabot suit leurs évolutions. Le résolveur installe une version 4.5.x ou ultérieure compatible de Moodle Plugin CI. Après le premier run réussi, figer la version/les empreintes si une reproductibilité stricte est requise.
 

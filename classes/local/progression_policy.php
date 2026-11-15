@@ -1,6 +1,18 @@
 <?php
 // This file is part of Moodle - http://moodle.org/
-// Moodle is free software, distributed under the GNU GPL v3 or later.
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 namespace mod_aicoach\local;
 
@@ -11,7 +23,6 @@ namespace mod_aicoach\local;
  * @copyright  2026 Christophe Coussement, EDUNOVER
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-
 final class progression_policy {
     /**
      * Choose the next difficulty. Two unaided successes are needed to move up.
@@ -32,14 +43,18 @@ final class progression_policy {
         int $total,
         array $evidence = []
     ): int {
-        if (!in_array($mode, configuration::PROGRESSIONS, true)
-                || $initial < 1 || $initial > 3 || $current < 1 || $current > 3
-                || $total < 1 || $answered < 0 || $answered >= $total) {
+        if (
+            !in_array($mode, configuration::PROGRESSIONS, true)
+            || $initial < 1 || $initial > 3 || $current < 1 || $current > 3
+            || $total < 1 || $answered < 0 || $answered >= $total
+        ) {
             throw new \InvalidArgumentException('Invalid progression state or finished session.');
         }
         foreach ($evidence as $answer) {
-            if (!is_array($answer) || !isset($answer['correct'], $answer['assisted'])
-                    || !is_bool($answer['correct']) || !is_bool($answer['assisted'])) {
+            if (
+                !is_array($answer) || !isset($answer['correct'], $answer['assisted'])
+                || !is_bool($answer['correct']) || !is_bool($answer['assisted'])
+            ) {
                 throw new \InvalidArgumentException('Evidence requires correct and assisted booleans.');
             }
         }

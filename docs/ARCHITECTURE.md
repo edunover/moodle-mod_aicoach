@@ -3,7 +3,7 @@
 ## Décisions retenues
 
 - Activité native `mod_aicoach`, sous-système `core_ai`, sans AI Bridge.
-- Minimum technique Moodle 4.5 ; matrice initiale ciblant 4.5 et 5.3. Compatibilité à confirmer par CI réelle.
+- Minimum technique Moodle 4.5 ; matrice couvrant 4.5, 5.0, 5.1, 5.2 et 5.3 avec leurs versions mineures PHP officiellement compatibles. Voir le rapport de validation pour les résultats CI.
 - Aucune clé ou sélection commerciale de modèle dans le plugin. L'administrateur gère les fournisseurs natifs.
 - Accès au gestionnaire avec `core\di::get(core_ai\manager::class)` : son constructeur diffère entre versions.
 - Utilisation de `core_ai\aiactions\generate_text(contextid, userid, prompttext)`. L'historique et l'orchestration ne sont pas fournis par cette action.
