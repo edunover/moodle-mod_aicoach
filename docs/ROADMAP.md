@@ -1,6 +1,6 @@
 # Développement prévu
 
-## 0 — Socle (cette livraison)
+## 0 — Socle validé (0.1.0-dev)
 
 Structure, configuration, inventaire enseignant, adaptateur IA natif, règles pures et tests. La CI valide 13 combinaisons Moodle/PHP de Moodle 4.5 LTS à 5.3 LTS, avec 25 tests par combinaison. Voir [le rapport de validation](VALIDATION.md) pour les résultats et leur portée.
 
@@ -9,9 +9,10 @@ Structure, configuration, inventaire enseignant, adaptateur IA natif, règles pu
 - Choix des Pages et Livres du cours, enregistrés par activité : implémenté.
 - Extraction, prévisualisation, empreintes et contrôles des droits du lecteur courant : implémenté.
 - Objectifs saisis par l’enseignant, génération d’une question, réponse attendue et citation vérifiée : implémenté. La proposition automatique d’objectifs reste à développer.
-- Tests : sélection inter-cours refusée, suppression d'une source, contenu masqué/restreint, langue et contenu vide.
+- Tests automatisés : 53 tests par combinaison, 13 combinaisons réussies. Sélection inter-cours refusée, suppression de sources, contenus masqués/restreints, limites de volume, formulaires, migration et génération simulée. Voir [le rapport](VALIDATION.md).
+- Essai connecté et relecture pédagogique avec OpenAI : en attente de l’accès à l’instance Moodle de test.
 
-Acceptation : un apprenant ne peut recevoir aucun contenu qu'il n'est pas autorisé à lire.
+La préparation est réservée à l’enseignant. Avant ouverture du parcours apprenant, chaque extraction devra réévaluer ses propres droits : un apprenant ne peut recevoir aucun contenu qu’il n’est pas autorisé à lire.
 
 ## 2 — Session et tentatives
 

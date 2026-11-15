@@ -56,6 +56,8 @@ Les 13 combinaisons couvrent toutes les versions mineures PHP officiellement com
 
 Chaque combinaison exécute la suite entière. Un échec n'interrompt pas les autres combinaisons (`fail-fast: false`). Les contrôles restent indépendants après une installation réussie afin qu'un problème de style ne masque pas le résultat des tests.
 
+PHPUnit échoue aussi en présence d’avertissements ou de tests risqués. Avec PHPUnit 11 (Moodle 5.x), les notices et dépréciations sont affichées et bloquantes. La suite utilise la nouvelle API de suppression des activités à partir de Moodle 5.2, avec l’API historique sur les versions précédentes.
+
 Le workflow s'exécute sur les pull requests, les push vers `main` et sur déclenchement manuel. Les branches de travail sont testées par leur pull request, afin d'éviter deux exécutions identiques pour un même push.
 
 Les actions ont une version majeure explicite ; Dependabot suit leurs évolutions. Le résolveur installe une version 4.5.x ou ultérieure compatible de Moodle Plugin CI. Après le premier run réussi, figer la version/les empreintes si une reproductibilité stricte est requise.
