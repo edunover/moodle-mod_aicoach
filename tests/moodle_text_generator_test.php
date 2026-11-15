@@ -1,6 +1,18 @@
 <?php
 // This file is part of Moodle - http://moodle.org/
-// Moodle is free software, distributed under the GNU GPL v3 or later.
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 namespace mod_aicoach;
 
@@ -9,15 +21,15 @@ use core_ai\aiactions\responses\response_generate_text;
 use core_ai\manager;
 use mod_aicoach\local\ai\moodle_text_generator;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\ai\moodle_text_generator::class)]
 /**
  * Native AI adapter tests. Every manager call is mocked; no real API traffic.
  *
- * @covers \mod_aicoach\local\ai\moodle_text_generator
  * @package    mod_aicoach
  * @copyright  2026 Christophe Coussement, EDUNOVER
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \mod_aicoach\local\ai\moodle_text_generator
  */
-
 final class moodle_text_generator_test extends \advanced_testcase {
     /**
      * Create a student with an accessible activity.
@@ -149,5 +161,34 @@ final class moodle_text_generator_test extends \advanced_testcase {
         $this->expectException(\moodle_exception::class);
         $this->expectExceptionMessage(get_string('invalidprompt', 'mod_aicoach'));
         (new moodle_text_generator($manager))->generate($context, $student->id, str_repeat('x', 60001));
+    }
+
+    /**
+     * Denied activity capabilities stop the request before provider traffic.
+     */
+    public function test_attempt_capability_required(): void {
+        global $DB;
+        [$student, $context] = $this->actor();
+        $roleid = $DB->get_field('role', 'id', ['shortname' => 'student'], MUST_EXIST);
+        assign_capability('mod/aicoach:attempt', CAP_PROHIBIT, $roleid, $context->id);
+        accesslib_clear_all_caches_for_unit_testing();
+        $this->setUser($student);
+        $manager = $this->manager();
+        $manager->expects($this->never())->method('process_action');
+        $this->expectException(\required_capability_exception::class);
+        (new moodle_text_generator($manager))->generate($context, $student->id, 'Question');
+    }
+
+    /**
+     * Empty prompts must never reach the provider.
+     */
+    public function test_empty_prompt(): void {
+        [$student, $context] = $this->actor();
+        manager::user_policy_accepted($student->id, $context->id);
+        $manager = $this->manager();
+        $manager->expects($this->never())->method('process_action');
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('invalidprompt', 'mod_aicoach'));
+        (new moodle_text_generator($manager))->generate($context, $student->id, '   ');
     }
 }
