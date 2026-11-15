@@ -24,14 +24,19 @@ vendor/bin/phpunit --testsuite mod_aicoach_testsuite
 
 Ne jamais initialiser les tests sur une base de production. La documentation officielle de la version de Moodle reste la référence pour la configuration de l'environnement.
 
-## Suite initiale
+## Suite automatisée
 
 - Paramètres valides, manquants, hors limites et fractionnaires.
 - Progression constante, progressive, adaptation avec/sans indices, bornes et fin de session.
 - Limites de tentatives et reprise d'une tentative en cours.
 - Création, modification et suppression d'une instance en base Moodle.
 - Inventaire limité au cours et refus d'accès aux apprenants.
-- Appel natif avec contexte/utilisateur/prompt exacts, politique IA, usurpation d'utilisateur, échec fournisseur et réponse vide.
+- Appel natif avec contexte/utilisateur/prompt exacts, politique IA, usurpation d’utilisateur, échec fournisseur et réponse vide.
+- Sélection persistante, isolation inter-cours, remplacement et nettoyage lors de la suppression.
+- Extraction Page/Livre, chapitres masqués, restrictions de disponibilité, capacités, suppression de sources et limites de volume.
+- Génération enseignant simulée, relecture après modification, jetons expirés ou réutilisés, référence/citation falsifiées et contrat JSON.
+- Formulaires Moodle réels : affichage, soumission et erreur de sélection vide.
+- Migration du schéma initial et déclaration des métadonnées de confidentialité.
 
 Les tests du gestionnaire natif utilisent des mocks PHPUnit. Aucun secret ni compte fournisseur n'est requis. Les cas pédagogiques de `tests/fixtures/coaching_cases.json` sont des exemples synthétiques pour une future évaluation humaine : ils ne sont pas encore une suite de tests d'un modèle réel.
 

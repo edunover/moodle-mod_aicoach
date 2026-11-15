@@ -1,9 +1,9 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.1.0-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.2.0-dev` · auteur : Christophe Coussement / EDUNOVER.
 
-**État : échafaudage de développement, pas un coach utilisable par les apprenants.**
+**État : préparation enseignant et prévisualisation d’une question IA. Le parcours apprenant reste à développer.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
 
 ## Objectif
@@ -14,7 +14,10 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 
 - Structure d'activité Moodle, table de configuration, capacités et interfaces FR/EN.
 - Paramètres : objectifs, tentatives, nombre de questions, difficulté, progression, conservation prévue.
-- Inventaire des activités du cours réservé aux enseignants. Pages et Livres identifiés comme premières sources à développer.
+- Sélection persistante des Pages et Livres, organisée par section, et objectifs pédagogiques.
+- Prévisualisation du texte intégral extrait, avec références aux Pages et chapitres.
+- Une question IA de prévisualisation, ses éléments de réponse et une citation vérifiée dans la source.
+- Vérification des droits, refus des sources modifiées depuis la prévisualisation, protection contre les doubles soumissions et consentement IA natif.
 - Adaptateur `core_ai`, action native `generate_text`, injection de dépendance et contrôles d'identité, de capacité, de politique IA et de contexte.
 - Politiques pures de progression et d'autorisation de tentative, testables indépendamment du fournisseur.
 - Tests PHPUnit unitaires et d'intégration Moodle ; doubles du gestionnaire IA, aucun appel payant.
@@ -22,14 +25,14 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 
 ## Pas encore implémenté
 
-Sélection persistante et extraction des sources, écran de dialogue, sessions et compteurs atomiques, analyse structurée des réponses, bilan, conservation des échanges, export/suppression des données apprenantes, sauvegarde/restauration et règles d'achèvement. Ces fonctions ne sont pas annoncées comme disponibles dans l'interface.
+Écran de dialogue apprenant, sessions et compteurs atomiques, analyse des réponses de l’apprenant, bilan, conservation des échanges, export/suppression des futures données apprenantes, sauvegarde/restauration et règles d’achèvement. Les PDF, fichiers, H5P, médias et pages externes ne sont pas extraits.
 
 ## Dépendances
 
 | Usage | Dépendance | Installation |
 |---|---|---|
 | Exécution | Moodle 4.5 minimum, PHP compatible avec la version cible | Installation Moodle habituelle |
-| Appels IA futurs | Au moins un fournisseur natif `aiprovider_*` activé pour `generate_text` | Administration du site ; clés et modèle gérés par Moodle |
+| Prévisualisation IA | Au moins un fournisseur natif `aiprovider_*` activé pour `generate_text` | Administration du site ; clés et modèle gérés par Moodle |
 | Tests Moodle | PHPUnit et dépendances de la version de Moodle | `composer install` à la racine de développement Moodle |
 | Contrôles CI | `moodlehq/moodle-plugin-ci` `^4.5` | Installé automatiquement par le workflow, hors du plugin |
 | Base de test CI | PostgreSQL 17 | Service éphémère du workflow |
@@ -43,7 +46,11 @@ La conversation ChatGPT ayant servi au développement n'est pas un fournisseur a
 1. Utiliser une instance Moodle de test et des données fictives.
 2. Placer ce dépôt dans le répertoire `mod/aicoach` du code web Moodle : `mod/aicoach` jusqu'à Moodle 5.0, `public/mod/aicoach` avec la structure récente.
 3. Lancer la mise à niveau Moodle (interface d'administration ou CLI de la version installée).
-4. Ajouter l'activité **Coach IA** à un cours. Ses paramètres et son inventaire enseignant sont disponibles ; aucun dialogue IA n'est lancé.
+4. Ajouter l’activité **Coach IA** à un cours, puis ouvrir **Préparer les sources et prévisualiser une question**.
+5. Sélectionner des Pages/Livres, renseigner les objectifs et enregistrer. Vérifier le texte affiché.
+6. Accepter la politique IA native si nécessaire, puis demander une question. Cet appel utilise le fournisseur Moodle et peut consommer du crédit.
+
+Pour mettre à jour une installation du socle `0.1.0-dev`, remplacer les fichiers puis lancer la mise à niveau Moodle. La migration `2026111501` crée la table des références de sources et préserve les paramètres existants. La nouvelle capacité `mod/aicoach:preview` est attribuée par défaut aux enseignants éditeurs et gestionnaires. [Procédure d’essai](docs/TEACHER_PREVIEW.md).
 
 Le nom du dossier installé doit être `aicoach`, pas `moodle-mod_aicoach`.
 
@@ -52,6 +59,7 @@ Le nom du dossier installé doit être `aicoach`, pas `moodle-mod_aicoach`.
 - [Architecture et décisions](docs/ARCHITECTURE.md)
 - [Plan de développement et critères d'acceptation](docs/ROADMAP.md)
 - [Tests et environnement](docs/TESTING.md)
+- [Essai de la préparation enseignant](docs/TEACHER_PREVIEW.md)
 - [Données et confidentialité](docs/PRIVACY.md)
 - [Mise en place du dépôt GitHub privé](docs/GITHUB_SETUP.md)
 - [Vérifications réellement exécutées](docs/VALIDATION.md)

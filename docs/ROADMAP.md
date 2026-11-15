@@ -4,11 +4,11 @@
 
 Structure, configuration, inventaire enseignant, adaptateur IA natif, règles pures et tests. La CI valide 13 combinaisons Moodle/PHP de Moodle 4.5 LTS à 5.3 LTS, avec 25 tests par combinaison. Voir [le rapport de validation](VALIDATION.md) pour les résultats et leur portée.
 
-## 1 — Sources et objectifs
+## 1 — Sources et question de prévisualisation (0.2.0-dev)
 
-- Choix des Pages et Livres du cours, enregistrés par activité.
-- Extraction, prévisualisation, suivi des modifications et contrôles de droits apprenant.
-- Objectifs et critères proposés par l'IA puis validés par l'enseignant.
+- Choix des Pages et Livres du cours, enregistrés par activité : implémenté.
+- Extraction, prévisualisation, empreintes et contrôles des droits du lecteur courant : implémenté.
+- Objectifs saisis par l’enseignant, génération d’une question, réponse attendue et citation vérifiée : implémenté. La proposition automatique d’objectifs reste à développer.
 - Tests : sélection inter-cours refusée, suppression d'une source, contenu masqué/restreint, langue et contenu vide.
 
 Acceptation : un apprenant ne peut recevoir aucun contenu qu'il n'est pas autorisé à lire.

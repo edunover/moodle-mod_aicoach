@@ -32,7 +32,6 @@ $string['aifailed'] = 'AI text generation is unavailable. Please try again later
 $string['aipolicyrequired'] = 'Accept the Moodle AI policy before using the coach.';
 $string['difficulty'] = 'Initial difficulty';
 $string['easy'] = 'Easy';
-$string['extractionplanned'] = 'Extraction planned for the next milestone';
 $string['hard'] = 'Hard';
 $string['history_full'] = 'Full dialogue and report in the activity';
 $string['history_none'] = 'No dialogue or report in the activity';
@@ -53,24 +52,74 @@ $string['maxattempts_help'] = '0 means unlimited; otherwise 1 to 100. This setti
 $string['maxquestions'] = 'Questions per session';
 $string['medium'] = 'Medium';
 $string['modulename'] = 'AI Coach';
-$string['modulename_help'] = 'Formative coaching activity under development. This version provides configuration and a '
-    . 'teacher source inventory only.';
 $string['modulenameplural'] = 'AI Coaches';
 $string['objectives'] = 'Learning objectives';
 $string['pluginadministration'] = 'AI Coach administration';
 $string['pluginname'] = 'AI Coach';
-$string['privacy:metadata'] = 'This scaffold stores activity configuration only. It has no learner sessions and its interface '
-    . 'makes no AI calls. A full privacy provider is required before enabling dialogue; native AI '
-    . 'logs are managed by core_ai.';
 $string['progression'] = 'Question progression';
 $string['progression_adaptive'] = 'Adaptive';
 $string['progression_constant'] = 'Constant';
 $string['progression_help'] = 'Constant keeps the initial difficulty. Progressive always starts easy. Adaptive increases '
     . 'after two correct unaided answers and decreases after an incorrect answer.';
 $string['progression_progressive'] = 'Easy to difficult';
-$string['scaffoldnotice'] = 'Development scaffold: settings and source inventory are available. Learner dialogue, source '
-    . 'selection and assessment are not yet enabled.';
 $string['sourceinventory'] = 'Course source inventory';
 $string['status'] = 'Status';
 $string['type'] = 'Type';
 $string['unsupported'] = 'Not supported in the first milestone';
+$string['aicoach:preview'] = 'Generate a teacher question preview';
+$string['preparation'] = 'Prepare sources and preview a question';
+$string['selectionhelp'] = 'Select up to 20 Pages or Books. Other activity types are listed for information.';
+$string['selectsources'] = 'Select at least one Page or Book.';
+$string['savesources'] = 'Save and preview the text';
+$string['sourceunavailable'] = 'A selected source is unsupported, inaccessible or no longer belongs to this '
+    . 'course. Review the selection.';
+$string['missingsources'] = 'Some saved sources are no longer available. Saving a new selection removes their '
+    . 'references.';
+$string['toomanysources'] = 'Select no more than 20 sources.';
+$string['invalidobjectives'] = 'Enter the learning objectives, using a shorter text if necessary (maximum 4000 '
+    . 'bytes).';
+$string['preparationbusy'] = 'Another preparation change is being saved. Please try again.';
+$string['sourcetoolarge'] = 'The selection exceeds the preview limit of 40000 bytes or 100 passages. Select '
+    . 'fewer sources or reduce their text. No content was truncated.';
+$string['emptysource'] = 'A selected source has no extractable text. Check for empty content, hidden '
+    . 'chapters or media-only content.';
+$string['extractedtext'] = 'Text prepared for AI';
+$string['extractionnotice'] = 'Review the full text below before generation. Hidden Book chapters and their '
+    . 'subchapters are excluded. Empty chapters, files, images, audio, video and '
+    . 'external pages are not extracted. Dynamic content filters are not executed. This '
+    . 'preview uses your own access rights.';
+$string['savedobjectives'] = 'Saved objectives:';
+$string['backtoactivity'] = 'Back to the activity';
+$string['opensource'] = 'Open the source';
+$string['questionpreview'] = 'Question preview';
+$string['generationnotice'] = 'Generation sends the saved objectives and the text shown above to the AI '
+    . 'provider configured in Moodle. Save any form changes first. Each click requests '
+    . 'one generation and may use provider credit. Moodle AI logs and provider '
+    . 'retention still apply. The activity does not save the generated question.';
+$string['generatequestion'] = 'Generate one question from the reviewed text';
+$string['generatedquestion'] = 'Generated question';
+$string['teacherreview'] = 'Teacher preview: review the question and expected answer. A matching quotation '
+    . 'confirms its source, not its educational accuracy. No learner assessment has '
+    . 'taken place.';
+$string['expectedanswer'] = 'Expected answer elements';
+$string['sourcequotation'] = 'Verified source quotation';
+$string['expiredpreview'] = 'This generation request has expired or has already been used. Reload the '
+    . 'preparation page and review the text again.';
+$string['stalesources'] = 'The sources or settings have changed since your review. Review the refreshed '
+    . 'text before generating a question.';
+$string['invalidairesponse'] = 'The AI response does not match the expected question format. No question was '
+    . 'accepted. Review the objectives before trying again.';
+$string['invalidaisource'] = 'The AI quotation does not match a selected source. No question was accepted.';
+$string['modulename_help'] = 'Formative coaching activity under development. Teachers can select Pages and '
+    . 'Books, inspect their text and generate a question preview. Learner sessions are '
+    . 'not available yet.';
+$string['scaffoldnotice'] = 'Teacher preparation is available: select Pages and Books, review their text and '
+    . 'preview an AI question. Learner dialogue and assessment are not yet enabled.';
+$string['privacy:metadata:core_ai'] = 'Teacher previews pass the current user and context, objectives and selected '
+    . 'course text to the native AI subsystem. It stores policy acceptance and '
+    . 'request/response logs and handles their export and deletion. The configured '
+    . 'provider may retain data. No generated question is stored by this activity.';
+$string['privacy:metadata:core_ai:userid'] = 'The ID of the teacher requesting generation.';
+$string['privacy:metadata:core_ai:contextid'] = 'The activity context ID.';
+$string['privacy:metadata:core_ai:prompt'] = 'The prompt, objectives and selected course text.';
+$string['privacy:metadata:core_ai:generatedcontent'] = 'The response generated by the configured AI provider.';

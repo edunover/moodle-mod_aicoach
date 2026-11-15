@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Scaffold activity landing page. No AI call or learner data collection.
+ * Activity landing page linking teachers to source preparation.
  *
  * @package    mod_aicoach
  * @copyright  2026 Christophe Coussement, EDUNOVER
@@ -41,15 +41,7 @@ echo $OUTPUT->heading(format_string($activity->name));
 echo $OUTPUT->box(format_module_intro('aicoach', $activity, $cm->id), 'generalbox mod_introbox');
 echo $OUTPUT->notification(get_string('scaffoldnotice', 'mod_aicoach'), 'info');
 if (has_capability('moodle/course:manageactivities', context_course::instance($course->id))) {
-    echo $OUTPUT->heading(get_string('sourceinventory', 'mod_aicoach'), 3);
-    $table = new html_table();
-    $table->head = [get_string('name'), get_string('type', 'mod_aicoach'), get_string('status', 'mod_aicoach')];
-    foreach (\mod_aicoach\local\source_catalog::list_for_teacher($course->id) as $source) {
-        $table->data[] = [
-            $source['name'], s($source['type']),
-            get_string($source['planned'] ? 'extractionplanned' : 'unsupported', 'mod_aicoach'),
-        ];
-    }
-    echo html_writer::table($table);
+    echo $OUTPUT->single_button(new moodle_url('/mod/aicoach/prepare.php', ['id' => $id]),
+        get_string('preparation', 'mod_aicoach'), 'get');
 }
 echo $OUTPUT->footer();

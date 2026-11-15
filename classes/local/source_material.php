@@ -1,0 +1,153 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace mod_aicoach\local;
+
+/**
+ * Bounded text extraction using the current reader's Moodle permissions.
+ *
+ * @package    mod_aicoach
+ * @copyright  2026 Christophe Coussement, EDUNOVER
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class source_material {
+    /** @var int Maximum bytes in the JSON source corpus. */
+    public const MAX_BYTES = 40000;
+
+    /**
+     * Recheck course membership, visibility, restrictions and module capability.
+     *
+     * @param int $courseid Course ID.
+     * @param int $cmid Source course module ID.
+     * @return \cm_info Accessible Page or Book.
+     */
+    public static function readable_module(int $courseid, int $cmid): \cm_info {
+        require_login($courseid);
+        $modules = get_fast_modinfo($courseid)->get_cms();
+        $cm = $modules[$cmid] ?? null;
+        if (
+            !$cm || $cm->deletioninprogress || !$cm->uservisible
+            || !in_array($cm->modname, source_catalog::INITIAL_TYPES, true)
+        ) {
+            throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
+        }
+        $capability = $cm->modname === 'page' ? 'mod/page:view' : 'mod/book:read';
+        if (!has_capability($capability, \context_module::instance($cmid))) {
+            throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
+        }
+        return $cm;
+    }
+
+    /**
+     * Extract complete text passages without fetching files or external content.
+     *
+     * @param int $courseid Course ID.
+     * @param int[] $ids Selected course module IDs.
+     * @return array Passages keyed by a stable source identifier.
+     */
+    public static function extract(int $courseid, array $ids): array {
+        global $DB;
+        if (!$ids) {
+            throw new \moodle_exception('selectsources', 'mod_aicoach');
+        }
+        if (count($ids) > source_selection::MAX_SOURCES) {
+            throw new \moodle_exception('toomanysources', 'mod_aicoach');
+        }
+        sort($ids, SORT_NUMERIC);
+        $passages = [];
+        foreach (array_unique($ids) as $id) {
+            $cm = self::readable_module($courseid, (int) $id);
+            $context = \context_module::instance($cm->id);
+            $before = count($passages);
+            $name = trim(html_to_text($cm->name, 0));
+            if ($cm->modname === 'page') {
+                $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
+                $text = self::plain_text($page->content, $page->contentformat, $context);
+                if ($text !== '') {
+                    $passages['cm' . $id] = [
+                        'title' => $name, 'text' => $text,
+                        'url' => (new \moodle_url('/mod/page/view.php', ['id' => $id]))->out(false),
+                    ];
+                }
+            } else {
+                $hiddenparent = false;
+                $chapters = $DB->get_records('book_chapters', ['bookid' => $cm->instance], 'pagenum, id');
+                foreach ($chapters as $chapter) {
+                    if (!$chapter->subchapter) {
+                        $hiddenparent = (bool) $chapter->hidden;
+                    }
+                    // Never include hidden chapters, even in the teacher preview.
+                    if ($chapter->hidden || $hiddenparent) {
+                        continue;
+                    }
+                    $text = self::plain_text($chapter->content, $chapter->contentformat, $context);
+                    if ($text === '') {
+                        continue;
+                    }
+                    $passages['cm' . $id . 'ch' . $chapter->id] = [
+                        'title' => $name . ' — ' . trim(html_to_text($chapter->title, 0)), 'text' => $text,
+                        'url' => (new \moodle_url('/mod/book/view.php', ['id' => $id, 'chapterid' => $chapter->id]))->out(false),
+                    ];
+                    self::check_size($passages);
+                }
+            }
+            if (count($passages) === $before) {
+                throw new \moodle_exception('emptysource', 'mod_aicoach');
+            }
+            self::check_size($passages);
+        }
+        return $passages;
+    }
+
+    /**
+     * Reject large inputs without silently truncating the teacher's selection.
+     *
+     * @param array $passages Extracted passages.
+     */
+    private static function check_size(array $passages): void {
+        if (count($passages) > 100 || strlen(json_encode($passages, JSON_UNESCAPED_UNICODE)) > self::MAX_BYTES) {
+            throw new \moodle_exception('sourcetoolarge', 'mod_aicoach');
+        }
+    }
+
+    /**
+     * Render the stored format without dynamic filters, then remove non-text media.
+     *
+     * @param string $content Stored content.
+     * @param int $format Moodle text format.
+     * @param \context_module $context Source context.
+     * @return string Plain extracted text.
+     */
+    private static function plain_text(string $content, int $format, \context_module $context): string {
+        if (strlen($content) > 1000000) {
+            throw new \moodle_exception('sourcetoolarge', 'mod_aicoach');
+        }
+        $html = format_text($content, $format, ['context' => $context, 'filter' => false, 'para' => false]);
+        if (trim($html) === '') {
+            return '';
+        }
+        $dom = new \DOMDocument();
+        $dom->loadHTML('<?xml encoding="utf-8" ?>' . $html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+        foreach (['script', 'style', 'iframe', 'audio', 'video', 'object', 'embed', 'img', 'noscript'] as $tag) {
+            $nodes = $dom->getElementsByTagName($tag);
+            while ($nodes->length) {
+                $node = $nodes->item(0);
+                $node->parentNode->removeChild($node);
+            }
+        }
+        return trim(html_to_text($dom->saveHTML(), 0));
+    }
+}

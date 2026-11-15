@@ -1,5 +1,10 @@
 # Vérifications du 15 novembre 2026
 
+## Préparation enseignant 0.2.0-dev — validation en cours
+
+53 tests sont préparés. La syntaxe des 35 fichiers PHP et les formats XML/JSON/YAML ont été contrôlés localement. La matrice Moodle complète doit encore confirmer cette nouvelle tranche. Les résultats ci-dessous concernent le socle précédent.
+
+
 ## GitHub Actions : 13 combinaisons réussies
 
 [Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43744314659), sur le commit `a3eb2d2546f6cded2540004de70afc409f2aecea`.

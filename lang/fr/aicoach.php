@@ -32,7 +32,6 @@ $string['aifailed'] = 'La génération de texte IA est indisponible. Réessayez 
 $string['aipolicyrequired'] = 'Acceptez la politique IA de Moodle avant d’utiliser le coach.';
 $string['difficulty'] = 'Difficulté initiale';
 $string['easy'] = 'Facile';
-$string['extractionplanned'] = 'Extraction prévue à la prochaine étape';
 $string['hard'] = 'Difficile';
 $string['history_full'] = 'Dialogue complet et bilan dans l’activité';
 $string['history_none'] = 'Sans dialogue ni bilan dans l’activité';
@@ -54,16 +53,10 @@ $string['maxattempts_help'] = '0 signifie illimité ; sinon, de 1 à 100. Ce ré
 $string['maxquestions'] = 'Questions par session';
 $string['medium'] = 'Intermédiaire';
 $string['modulename'] = 'Coach IA';
-$string['modulename_help'] = 'Activité de coaching formatif en développement. Cette version fournit uniquement les '
-    . 'paramètres et un inventaire des sources pour les enseignants.';
 $string['modulenameplural'] = 'Coachs IA';
 $string['objectives'] = 'Objectifs pédagogiques';
 $string['pluginadministration'] = 'Administration du Coach IA';
 $string['pluginname'] = 'Coach IA';
-$string['privacy:metadata'] = 'Ce socle conserve uniquement la configuration de l’activité. Il ne comporte aucune session '
-    . 'apprenante et son interface ne réalise aucun appel IA. Un fournisseur de confidentialité '
-    . 'complet doit être développé avant activation du dialogue ; les journaux IA natifs relèvent de '
-    . 'core_ai.';
 $string['progression'] = 'Progression des questions';
 $string['progression_adaptive'] = 'Adaptative';
 $string['progression_constant'] = 'Constante';
@@ -71,9 +64,73 @@ $string['progression_help'] = 'Constante conserve la difficulté initiale. Progr
     . 'Adaptative augmente après deux réponses correctes sans aide et diminue après une réponse '
     . 'incorrecte.';
 $string['progression_progressive'] = 'Du facile au difficile';
-$string['scaffoldnotice'] = 'Socle de développement : paramètres et inventaire des sources disponibles. Le dialogue '
-    . 'apprenant, la sélection des sources et l’évaluation ne sont pas encore activés.';
 $string['sourceinventory'] = 'Inventaire des sources du cours';
 $string['status'] = 'État';
 $string['type'] = 'Type';
 $string['unsupported'] = 'Non pris en charge dans la première étape';
+$string['aicoach:preview'] = 'Générer une question de prévisualisation pour l’enseignant';
+$string['preparation'] = 'Préparer les sources et prévisualiser une question';
+$string['selectionhelp'] = 'Sélectionnez au maximum 20 Pages ou Livres. Les autres types d’activités sont '
+    . 'affichés à titre indicatif.';
+$string['selectsources'] = 'Sélectionnez au moins une Page ou un Livre.';
+$string['savesources'] = 'Enregistrer et prévisualiser le texte';
+$string['sourceunavailable'] = 'Une source sélectionnée n’est pas prise en charge, est inaccessible ou '
+    . 'n’appartient plus à ce cours. Vérifiez la sélection.';
+$string['missingsources'] = 'Certaines sources enregistrées ne sont plus disponibles. L’enregistrement d’une '
+    . 'nouvelle sélection supprime leurs références.';
+$string['toomanysources'] = 'Sélectionnez au maximum 20 sources.';
+$string['invalidobjectives'] = 'Précisez les objectifs pédagogiques et raccourcissez le texte si nécessaire (4 '
+    . '000 octets maximum).';
+$string['preparationbusy'] = 'Une autre modification de la préparation est en cours d’enregistrement. '
+    . 'Réessayez.';
+$string['sourcetoolarge'] = 'La sélection dépasse la limite de prévisualisation de 40 000 octets ou de 100 '
+    . 'passages. Réduisez la sélection ou le texte des sources. Aucun contenu n’a été '
+    . 'tronqué.';
+$string['emptysource'] = 'Une source sélectionnée ne contient aucun texte exploitable. Vérifiez les '
+    . 'contenus vides, les chapitres masqués ou les ressources composées uniquement de '
+    . 'médias.';
+$string['extractedtext'] = 'Texte préparé pour l’IA';
+$string['extractionnotice'] = 'Vérifiez le texte complet ci-dessous avant la génération. Les chapitres masqués '
+    . 'des Livres et leurs sous-chapitres sont exclus. Les chapitres vides, fichiers, '
+    . 'images, sons, vidéos et pages externes ne sont pas extraits. Les filtres de '
+    . 'contenu dynamique ne sont pas exécutés. Cette prévisualisation utilise vos '
+    . 'propres droits d’accès.';
+$string['savedobjectives'] = 'Objectifs enregistrés :';
+$string['backtoactivity'] = 'Retour à l’activité';
+$string['opensource'] = 'Ouvrir la source';
+$string['questionpreview'] = 'Prévisualisation d’une question';
+$string['generationnotice'] = 'La génération transmet les objectifs enregistrés et le texte affiché ci-dessus '
+    . 'au fournisseur IA configuré dans Moodle. Enregistrez d’abord les modifications '
+    . 'du formulaire. Chaque clic demande une génération et peut consommer du crédit '
+    . 'fournisseur. Les journaux IA de Moodle et la conservation du fournisseur restent '
+    . 'applicables. L’activité n’enregistre pas la question générée.';
+$string['generatequestion'] = 'Générer une question à partir du texte vérifié';
+$string['generatedquestion'] = 'Question générée';
+$string['teacherreview'] = 'Prévisualisation enseignant : relisez la question et les éléments de réponse. La '
+    . 'présence de la citation confirme la source, pas la justesse pédagogique. Aucune '
+    . 'évaluation d’apprenant n’a eu lieu.';
+$string['expectedanswer'] = 'Éléments de réponse attendus';
+$string['sourcequotation'] = 'Citation vérifiée dans la source';
+$string['expiredpreview'] = 'Cette demande de génération a expiré ou a déjà été utilisée. Rechargez la page '
+    . 'de préparation et vérifiez à nouveau le texte.';
+$string['stalesources'] = 'Les sources ou les paramètres ont changé depuis votre vérification. Vérifiez le '
+    . 'texte actualisé avant de générer une question.';
+$string['invalidairesponse'] = 'La réponse IA ne respecte pas le format attendu. Aucune question n’a été '
+    . 'acceptée. Vérifiez les objectifs avant de réessayer.';
+$string['invalidaisource'] = 'La citation proposée par l’IA ne correspond pas à une source sélectionnée. '
+    . 'Aucune question n’a été acceptée.';
+$string['modulename_help'] = 'Activité de coaching formatif en développement. L’enseignant peut sélectionner '
+    . 'des Pages et Livres, vérifier leur texte et générer une question de '
+    . 'prévisualisation. Les sessions apprenantes ne sont pas encore disponibles.';
+$string['scaffoldnotice'] = 'La préparation enseignant est disponible : sélection de Pages et Livres, '
+    . 'vérification du texte et prévisualisation d’une question IA. Le dialogue et '
+    . 'l’évaluation des apprenants ne sont pas encore activés.';
+$string['privacy:metadata:core_ai'] = 'Les prévisualisations transmettent l’utilisateur et le contexte courants, les '
+    . 'objectifs et le texte du cours sélectionné au sous-système IA natif. Celui-ci '
+    . 'conserve l’acceptation de la politique et les journaux des requêtes/réponses, '
+    . 'dont il gère l’export et la suppression. Le fournisseur configuré peut conserver '
+    . 'des données. Aucune question générée n’est stockée par cette activité.';
+$string['privacy:metadata:core_ai:userid'] = 'L’identifiant de l’enseignant qui demande la génération.';
+$string['privacy:metadata:core_ai:contextid'] = 'L’identifiant du contexte de l’activité.';
+$string['privacy:metadata:core_ai:prompt'] = 'La consigne, les objectifs et le texte du cours sélectionné.';
+$string['privacy:metadata:core_ai:generatedcontent'] = 'La réponse générée par le fournisseur IA configuré.';

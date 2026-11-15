@@ -1,0 +1,226 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace mod_aicoach;
+
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\question_preview::class)]
+/**
+ * Teacher preparation integration and boundary tests.
+ *
+ * @package    mod_aicoach
+ * @copyright  2026 Christophe Coussement, EDUNOVER
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \mod_aicoach\local\question_preview
+ */
+final class question_preview_test extends \advanced_testcase {
+
+    /**
+     * Create a real editing teacher, activity and readable Page.
+     *
+     * @return array Activity, Page and teacher.
+     */
+    private function fixture(): array {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $teacher = $generator->create_user();
+        $generator->enrol_user($teacher->id, $course->id, 'editingteacher');
+        $activity = $generator->create_module('aicoach', ['course' => $course->id]);
+        $page = $generator->create_module('page', [
+            'course' => $course->id, 'content' => '<p>Le cron exécute les tâches planifiées de Moodle.</p>',
+            'contentformat' => FORMAT_HTML,
+        ]);
+        $this->setUser($teacher);
+        return [$activity, $page, $teacher];
+    }
+
+    /**
+     * Prepare a reviewed snapshot and optionally accept the native AI policy.
+     *
+     * @param bool $accept Whether the teacher has already accepted the AI policy.
+     * @return array Activity, Page, snapshot and token.
+     */
+    private function reviewed(bool $accept = true): array {
+        [$activity, $page, $teacher] = $this->fixture();
+        \mod_aicoach\local\source_selection::save($activity->cmid, [$page->cmid], 'Comprendre les tâches planifiées');
+        if ($accept) {
+            \core_ai\manager::user_policy_accepted($teacher->id, \context_module::instance($activity->cmid)->id);
+        }
+        $snapshot = \mod_aicoach\local\question_preview::snapshot($activity->cmid);
+        $token = \mod_aicoach\local\question_preview::issue_token($activity->cmid, $snapshot['fingerprint']);
+        return [$activity, $page, $snapshot, $token];
+    }
+
+    /**
+     * Return a realistic provider response citing a supplied passage.
+     *
+     * @param array $snapshot Reviewed source text.
+     * @return string JSON response.
+     */
+    private function response(array $snapshot): string {
+        $id = array_key_first($snapshot['passages']);
+        return json_encode([
+            'question' => 'Quel est le rôle du cron ?', 'answer' => 'Il exécute les tâches planifiées.',
+            'sourceid' => $id, 'quote' => $snapshot['passages'][$id]['text'],
+        ]);
+    }
+
+    /**
+     * Generate a grounded preview and prevent an identical paid request from repeating.
+     */
+    public function test_generation_and_replay(): void {
+        global $USER;
+        [$activity, $page, $snapshot, $token] = $this->reviewed();
+        $generator = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $generator->expects($this->once())->method('generate')->with(
+            $this->isInstanceOf(\context_module::class), (int) $USER->id,
+            $this->callback(function (string $prompt) use ($USER): bool {
+                $this->assertStringContainsString('tâches planifiées', $prompt);
+                $this->assertStringNotContainsString($USER->email, $prompt);
+                $this->assertLessThan(60000, strlen($prompt));
+                return true;
+            })
+        )->willReturn($this->response($snapshot));
+        $result = \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $generator);
+        $this->assertSame('Quel est le rôle du cron ?', $result['question']);
+        $this->assertSame($snapshot['passages']['cm' . $page->cmid]['url'], $result['url']);
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('expiredpreview', 'mod_aicoach'));
+        \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $generator);
+    }
+
+    /**
+     * A source edit invalidates the reviewed snapshot before any provider call.
+     */
+    public function test_changed_source(): void {
+        global $DB;
+        [$activity, $page, $snapshot, $token] = $this->reviewed();
+        $DB->set_field('page', 'content', 'Contenu remplacé après prévisualisation.', ['id' => $page->id]);
+        $generator = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $generator->expects($this->never())->method('generate');
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('stalesources', 'mod_aicoach'));
+        \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $generator);
+    }
+
+    /**
+     * Changing objectives also requires a fresh teacher review.
+     */
+    public function test_changed_objectives(): void {
+        global $DB;
+        [$activity, $page, $snapshot, $token] = $this->reviewed();
+        $DB->set_field('aicoach', 'objectives', 'Un autre objectif', ['id' => $activity->id]);
+        $generator = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $generator->expects($this->never())->method('generate');
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('stalesources', 'mod_aicoach'));
+        \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $generator);
+    }
+
+    /**
+     * A missing native policy acceptance must stop even an injected provider.
+     */
+    public function test_policy_required(): void {
+        [$activity, $page, $snapshot, $token] = $this->reviewed(false);
+        $generator = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $generator->expects($this->never())->method('generate');
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('aipolicyrequired', 'mod_aicoach'));
+        \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $generator);
+    }
+
+    /**
+     * Expired request tokens cannot call a provider.
+     */
+    public function test_expired_token(): void {
+        global $SESSION;
+        [$activity, $page, $snapshot, $token] = $this->reviewed();
+        $SESSION->aicoachpreview[$activity->cmid]['time'] = time() - 901;
+        $generator = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $generator->expects($this->never())->method('generate');
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('expiredpreview', 'mod_aicoach'));
+        \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $generator);
+    }
+
+    /**
+     * An enrolled learner cannot access a teacher preview, even with a copied token.
+     */
+    public function test_student_cannot_generate(): void {
+        [$activity, $page, $snapshot, $token] = $this->reviewed();
+        $student = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($student->id, $activity->course, 'student');
+        $this->setUser($student);
+        $generator = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $generator->expects($this->never())->method('generate');
+        $this->expectException(\required_capability_exception::class);
+        \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $generator);
+    }
+
+    /**
+     * The separate AI preview permission can prohibit generation for a teacher.
+     */
+    public function test_preview_capability(): void {
+        global $DB, $USER;
+        [$activity, $page, $snapshot, $token] = $this->reviewed();
+        $teacher = clone $USER;
+        $roleid = $DB->get_field('role', 'id', ['shortname' => 'editingteacher'], MUST_EXIST);
+        assign_capability('mod/aicoach:preview', CAP_PROHIBIT, $roleid, \context_module::instance($activity->cmid)->id);
+        accesslib_clear_all_caches_for_unit_testing();
+        $this->setUser($teacher);
+        $generator = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $generator->expects($this->never())->method('generate');
+        $this->expectException(\required_capability_exception::class);
+        \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $generator);
+    }
+
+    /**
+     * Reject fabricated source references and quotations.
+     */
+    public function test_unfounded_response(): void {
+        [$activity, $page, $snapshot] = $this->reviewed();
+        foreach ([['sourceid', 'outside'], ['quote', 'Une citation inventée.']] as [$key, $value]) {
+            $response = json_decode($this->response($snapshot), true);
+            $response[$key] = $value;
+            try {
+                \mod_aicoach\local\question_preview::parse(json_encode($response), $snapshot['passages']);
+                $this->fail('Unfounded source accepted');
+            } catch (\moodle_exception $exception) {
+                $this->assertSame('invalidaisource', $exception->errorcode);
+            }
+        }
+    }
+
+    /**
+     * Reject malformed output, unknown keys and oversized content, accepting JSON fences.
+     */
+    public function test_response_contract(): void {
+        [$activity, $page, $snapshot] = $this->reviewed();
+        $valid = $this->response($snapshot);
+        $parsed = \mod_aicoach\local\question_preview::parse("```json\n" . $valid . "\n```", $snapshot['passages']);
+        $this->assertSame('Quel est le rôle du cron ?', $parsed['question']);
+        $extra = json_decode($valid, true) + ['url' => 'https://example.invalid'];
+        foreach (['not json', '{}', '[]', json_encode($extra), str_repeat('x', 24001)] as $invalid) {
+            try {
+                \mod_aicoach\local\question_preview::parse($invalid, $snapshot['passages']);
+                $this->fail('Invalid JSON contract accepted');
+            } catch (\moodle_exception $exception) {
+                $this->assertSame('invalidairesponse', $exception->errorcode);
+            }
+        }
+    }
+}

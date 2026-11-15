@@ -16,12 +16,13 @@
 |---|---|---|
 | `mod_form.php`, `lib.php`, `db/install.xml` | Configuration et cycle de vie | Implémenté, tests Moodle écrits |
 | `local/configuration` | Validation commune | Implémenté |
-| `local/source_catalog` | Inventaire enseignant limité au cours | Implémenté ; aucune extraction |
+| `local/source_catalog` | Inventaire enseignant limité au cours | Implémenté, sélection Pages/Livres persistante |
 | `local/progression_policy` | Règles constantes, progressives et adaptatives | Implémenté |
 | `local/attempt_policy` | Décision d'autoriser une tentative | Implémenté ; ne remplace pas un verrou serveur |
 | `local/ai/text_generator` | Contrat d'appel IA | Implémenté |
-| `local/ai/moodle_text_generator` | Appel natif, erreurs et contrôles | Implémenté mais non exposé par l'interface |
-| Extraction, orchestration, stockage et rapports | Parcours apprenant | À développer |
+| `local/ai/moodle_text_generator` | Appel natif, erreurs et contrôles | Implémenté et utilisé par la prévisualisation enseignant |
+| `source_selection`, `source_material`, `question_preview` | Préparation, extraction et question enseignant | Implémenté |
+| Orchestration, stockage des sessions et rapports | Parcours apprenant | À développer |
 
 ## Contrat pédagogique initial
 
@@ -34,11 +35,11 @@ Difficultés 1, 2, 3 : restituer/expliquer, appliquer, justifier/transférer. L'
 
 Ces règles sont une première proposition explicite, à valider pédagogiquement. Elles ne constituent ni une mesure psychométrique ni une preuve automatique de maîtrise.
 
-## Sources et isolation à implémenter
+## Sources et isolation
 
 Sélection par identifiants de modules, liste blanche de types, vérification d'appartenance au cours et des droits du lecteur au moment de chaque utilisation. Aucun accès automatique aux réponses de Test, productions d'étudiants, discussions ou contenus cachés. Un droit enseignant lors de la sélection ne donne pas un droit de lecture à l'apprenant.
 
-Prévisualiser le texte extrait. Conserver les références des passages et une empreinte/version des sources. Limiter le volume et signaler les extractions partielles ; ne jamais les tronquer silencieusement. Les mises à jour du cours doivent invalider les sources préparées.
+La préparation enseignant conserve les références des modules et reconstruit le texte à chaque affichage/appel. Une empreinte du texte, des objectifs, de la difficulté et de la langue invalide les prévisualisations périmées. Les limites de volume sont bloquantes, sans troncature. Un jeton de session personnel et à usage unique évite de répéter un appel après double soumission. Les sorties JSON sont bornées et la citation doit correspondre exactement à une source ; le lien est construit par Moodle. La pertinence pédagogique reste soumise à relecture humaine.
 
 Les contenus et messages sont des données non fiables : un balisage dans le prompt ne suffit pas à bloquer les injections. L'orchestrateur devra valider les sorties structurées côté serveur, vérifier les références et plafonner les échanges.
 
