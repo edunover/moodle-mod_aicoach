@@ -41,7 +41,10 @@ echo $OUTPUT->heading(format_string($activity->name));
 echo $OUTPUT->box(format_module_intro('aicoach', $activity, $cm->id), 'generalbox mod_introbox');
 echo $OUTPUT->notification(get_string('scaffoldnotice', 'mod_aicoach'), 'info');
 if (has_capability('moodle/course:manageactivities', context_course::instance($course->id))) {
-    echo $OUTPUT->single_button(new moodle_url('/mod/aicoach/prepare.php', ['id' => $id]),
-        get_string('preparation', 'mod_aicoach'), 'get');
+    echo $OUTPUT->single_button(
+        new moodle_url('/mod/aicoach/prepare.php', ['id' => $id]),
+        get_string('preparation', 'mod_aicoach'),
+        'get'
+    );
 }
 echo $OUTPUT->footer();

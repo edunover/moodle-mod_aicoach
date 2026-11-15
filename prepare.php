@@ -29,6 +29,8 @@ use mod_aicoach\local\question_preview;
 use mod_aicoach\local\source_catalog;
 use mod_aicoach\local\source_selection;
 
+require_login();
+
 $id = required_param('id', PARAM_INT);
 $action = optional_param('action', '', PARAM_ALPHA);
 $activity = source_selection::activity($id);
@@ -53,7 +55,9 @@ if ($action !== '' && data_submitted()) {
     } else if ($action === 'generate') {
         try {
             $result = question_preview::generate(
-                $id, required_param('fingerprint', PARAM_ALPHANUM), required_param('token', PARAM_ALPHANUM)
+                $id,
+                required_param('fingerprint', PARAM_ALPHANUM),
+                required_param('token', PARAM_ALPHANUM)
             );
         } catch (moodle_exception $exception) {
             $error = $exception->getMessage();
@@ -119,7 +123,9 @@ if ($snapshot) {
             echo $OUTPUT->heading(get_string('aiusagepolicy', 'core_ai'), 4);
             echo format_text(get_string('userpolicy', 'core_ai'), FORMAT_HTML, ['filter' => false]);
             echo $OUTPUT->single_button(
-                new moodle_url($url, ['action' => 'acceptpolicy']), get_string('acceptai', 'core_ai'), 'post'
+                new moodle_url($url, ['action' => 'acceptpolicy']),
+                get_string('acceptai', 'core_ai'),
+                'post'
             );
         } else {
             $token = question_preview::issue_token($id, $snapshot['fingerprint']);

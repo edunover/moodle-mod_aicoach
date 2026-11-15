@@ -143,6 +143,7 @@ final class question_preview {
             throw new \moodle_exception('invalidairesponse', 'mod_aicoach');
         }
         $response = trim($response);
+        // phpcs:ignore moodle.Strings.ForbiddenStrings.Found -- Literal Markdown fence, never executed.
         if (preg_match('/\A```(?:json)?\s*(.*?)\s*```\z/s', $response, $match)) {
             $response = $match[1];
         }

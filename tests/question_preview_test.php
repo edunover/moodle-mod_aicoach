@@ -26,7 +26,6 @@ namespace mod_aicoach;
  * @covers     \mod_aicoach\local\question_preview
  */
 final class question_preview_test extends \advanced_testcase {
-
     /**
      * Create a real editing teacher, activity and readable Page.
      *
@@ -87,7 +86,8 @@ final class question_preview_test extends \advanced_testcase {
         [$activity, $page, $snapshot, $token] = $this->reviewed();
         $generator = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
         $generator->expects($this->once())->method('generate')->with(
-            $this->isInstanceOf(\context_module::class), (int) $USER->id,
+            $this->isInstanceOf(\context_module::class),
+            (int) $USER->id,
             $this->callback(function (string $prompt) use ($USER): bool {
                 $this->assertStringContainsString('tâches planifiées', $prompt);
                 $this->assertStringNotContainsString($USER->email, $prompt);
@@ -211,6 +211,7 @@ final class question_preview_test extends \advanced_testcase {
     public function test_response_contract(): void {
         [$activity, $page, $snapshot] = $this->reviewed();
         $valid = $this->response($snapshot);
+        // phpcs:ignore moodle.Strings.ForbiddenStrings.Found -- Literal Markdown fence, never executed.
         $parsed = \mod_aicoach\local\question_preview::parse("```json\n" . $valid . "\n```", $snapshot['passages']);
         $this->assertSame('Quel est le rôle du cron ?', $parsed['question']);
         $extra = json_decode($valid, true) + ['url' => 'https://example.invalid'];

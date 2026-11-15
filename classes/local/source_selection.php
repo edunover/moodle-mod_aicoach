@@ -52,7 +52,10 @@ final class source_selection {
         global $DB;
         $activity = self::activity($cmid);
         return array_map('intval', $DB->get_fieldset_select(
-            'aicoach_sources', 'cmid', 'aicoachid = ?', [$activity->id]
+            'aicoach_sources',
+            'cmid',
+            'aicoachid = ?',
+            [$activity->id]
         ));
     }
 

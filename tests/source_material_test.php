@@ -26,7 +26,6 @@ namespace mod_aicoach;
  * @covers     \mod_aicoach\local\source_material
  */
 final class source_material_test extends \advanced_testcase {
-
     /**
      * Create a real editing teacher, activity and readable Page.
      *

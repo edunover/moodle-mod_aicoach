@@ -26,7 +26,6 @@ namespace mod_aicoach;
  * @covers     \mod_aicoach\privacy\provider
  */
 final class privacy_test extends \advanced_testcase {
-
     /**
      * Report processing by core_ai without claiming ownership of its shared records.
      */
