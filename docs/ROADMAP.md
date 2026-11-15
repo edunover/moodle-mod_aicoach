@@ -2,7 +2,7 @@
 
 ## 0 — Socle (cette livraison)
 
-Structure, configuration, inventaire enseignant, adaptateur IA natif, règles pures, tests et CI déclarée. Exécuter la CI Moodle avant toute qualification d'installation.
+Structure, configuration, inventaire enseignant, adaptateur IA natif, règles pures et tests. La CI valide 13 combinaisons Moodle/PHP de Moodle 4.5 LTS à 5.3 LTS, avec 25 tests par combinaison. Voir [le rapport de validation](VALIDATION.md) pour les résultats et leur portée.
 
 ## 1 — Sources et objectifs
 
