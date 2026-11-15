@@ -159,7 +159,11 @@ final class source_material_test extends \advanced_testcase {
         require_once($CFG->dirroot . '/course/lib.php');
         [$activity, $page] = $this->fixture();
         \mod_aicoach\local\source_selection::save($activity->cmid, [$page->cmid], 'Objectif');
-        course_delete_module($page->cmid);
+        if (method_exists(\core_courseformat\local\cmactions::class, 'delete')) {
+            \core_courseformat\formatactions::cm($activity->course)->delete($page->cmid);
+        } else {
+            course_delete_module($page->cmid);
+        }
         $this->expectException(\moodle_exception::class);
         $this->expectExceptionMessage(get_string('sourceunavailable', 'mod_aicoach'));
         \mod_aicoach\local\question_preview::snapshot($activity->cmid);
