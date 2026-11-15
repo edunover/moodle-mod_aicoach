@@ -18,7 +18,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Adaptateur `core_ai`, action native `generate_text`, injection de dépendance et contrôles d'identité, de capacité, de politique IA et de contexte.
 - Politiques pures de progression et d'autorisation de tentative, testables indépendamment du fournisseur.
 - Tests PHPUnit unitaires et d'intégration Moodle ; doubles du gestionnaire IA, aucun appel payant.
-- CI GitHub Actions prévue sur Moodle 4.5 / PHP 8.1 et Moodle 5.3 / PHP 8.3, PostgreSQL 16.
+- CI GitHub Actions prévue sur Moodle 4.5 / PHP 8.1 et Moodle 5.3 / PHP 8.3, PostgreSQL 17.
 
 ## Pas encore implémenté
 
@@ -32,7 +32,7 @@ Sélection persistante et extraction des sources, écran de dialogue, sessions e
 | Appels IA futurs | Au moins un fournisseur natif `aiprovider_*` activé pour `generate_text` | Administration du site ; clés et modèle gérés par Moodle |
 | Tests Moodle | PHPUnit et dépendances de la version de Moodle | `composer install` à la racine de développement Moodle |
 | Contrôles CI | `moodlehq/moodle-plugin-ci` `^4.5` | Installé automatiquement par le workflow, hors du plugin |
-| Base de test CI | PostgreSQL 16 | Service éphémère du workflow |
+| Base de test CI | PostgreSQL 17 | Service éphémère du workflow |
 
 Aucun AI Bridge, SDK OpenAI, bibliothèque HTTP ou service vectoriel n'est requis par ce socle. Aucun `aiprovider_*` particulier n'est imposé dans `version.php` : le fournisseur est choisi par l'administrateur. `core_ai` est un sous-système du cœur, pas un plugin à déclarer dans `$plugin->dependencies`.
 

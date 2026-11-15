@@ -44,3 +44,7 @@ Les actions ont une version majeure explicite ; Dependabot suit leurs évolution
 `php tools/smoke.php` vérifie les règles pures sans Moodle ni connexion réseau. Ce contrôle ne remplace pas PHPUnit, les tests de base de données, l'installation réelle ou les essais d'interface.
 
 Références : https://moodledev.io/general/development/tools/phpunit et https://moodlehq.github.io/moodle-plugin-ci/.
+
+## Essais réels autorisés
+
+Le propriétaire a préparé une instance Moodle 5.3 avec un fournisseur OpenAI natif et a autorisé l'utilisation de son crédit API pour des essais ciblés. La clé reste dans la configuration Moodle. L'URL et l'accès à cette instance restent à fournir avant un essai connecté. Commencer avec des échanges courts et des contenus fictifs. Cette autorisation ne transforme pas la CI en tests payants.
