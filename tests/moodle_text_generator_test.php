@@ -150,4 +150,33 @@ final class moodle_text_generator_test extends \advanced_testcase {
         $this->expectExceptionMessage(get_string('invalidprompt', 'mod_aicoach'));
         (new moodle_text_generator($manager))->generate($context, $student->id, str_repeat('x', 60001));
     }
+
+    /**
+     * Denied activity capabilities stop the request before provider traffic.
+     */
+    public function test_attempt_capability_required(): void {
+        global $DB;
+        [$student, $context] = $this->actor();
+        $roleid = $DB->get_field('role', 'id', ['shortname' => 'student'], MUST_EXIST);
+        assign_capability('mod/aicoach:attempt', CAP_PROHIBIT, $roleid, $context->id);
+        accesslib_clear_all_caches_for_unit_testing();
+        $this->setUser($student);
+        $manager = $this->manager();
+        $manager->expects($this->never())->method('process_action');
+        $this->expectException(\required_capability_exception::class);
+        (new moodle_text_generator($manager))->generate($context, $student->id, 'Question');
+    }
+
+    /**
+     * Empty prompts must never reach the provider.
+     */
+    public function test_empty_prompt(): void {
+        [$student, $context] = $this->actor();
+        manager::user_policy_accepted($student->id, $context->id);
+        $manager = $this->manager();
+        $manager->expects($this->never())->method('process_action');
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('invalidprompt', 'mod_aicoach'));
+        (new moodle_text_generator($manager))->generate($context, $student->id, '   ');
+    }
 }
