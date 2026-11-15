@@ -27,6 +27,7 @@ use mod_aicoach\local\ai\moodle_text_generator;
  * @package    mod_aicoach
  * @copyright  2026 Christophe Coussement, EDUNOVER
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \mod_aicoach\local\ai\moodle_text_generator
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\ai\moodle_text_generator::class)]
 final class moodle_text_generator_test extends \advanced_testcase {

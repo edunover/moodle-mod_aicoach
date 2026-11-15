@@ -4,6 +4,8 @@
 
 Les tests utilisent les classes de base Moodle et son générateur de données. Ne pas installer une version autonome de PHPUnit dans le plugin : la version doit correspondre à Moodle.
 
+Les classes de test déclarent leur couverture avec les annotations `@covers` et les attributs PHPUnit équivalents. Moodle 4.5 / PHPUnit 9 et son vérificateur lisent les annotations ; PHPUnit 11 privilégie les attributs. Conserver les deux déclarations synchronisées pendant la prise en charge de Moodle 4.5.
+
 Dans une installation dédiée au développement, configurer `$CFG->phpunit_prefix` et `$CFG->phpunit_dataroot` selon la documentation Moodle, avec une base/dossier de test distincts. Exécuter `composer install` depuis la racine de développement Moodle puis initialiser PHPUnit.
 
 Moodle 4.5 et 5.0, depuis la racine du dépôt Moodle :

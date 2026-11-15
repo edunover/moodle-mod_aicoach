@@ -24,6 +24,7 @@ use mod_aicoach\local\progression_policy;
  * @package    mod_aicoach
  * @copyright  2026 Christophe Coussement, EDUNOVER
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \mod_aicoach\local\progression_policy
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\progression_policy::class)]
 final class progression_policy_test extends \basic_testcase {

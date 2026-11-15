@@ -22,6 +22,9 @@ namespace mod_aicoach;
  * @package    mod_aicoach
  * @copyright  2026 Christophe Coussement, EDUNOVER
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     ::aicoach_add_instance
+ * @covers     ::aicoach_update_instance
+ * @covers     ::aicoach_delete_instance
  */
 #[\PHPUnit\Framework\Attributes\CoversFunction('aicoach_add_instance')]
 #[\PHPUnit\Framework\Attributes\CoversFunction('aicoach_update_instance')]
