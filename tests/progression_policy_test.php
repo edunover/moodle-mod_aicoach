@@ -18,6 +18,7 @@ namespace mod_aicoach;
 
 use mod_aicoach\local\progression_policy;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\progression_policy::class)]
 /**
  * Difficulty progression tests.
  *
@@ -26,7 +27,6 @@ use mod_aicoach\local\progression_policy;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_aicoach\local\progression_policy
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\progression_policy::class)]
 final class progression_policy_test extends \basic_testcase {
     /**
      * Constant mode preserves the configured difficulty.

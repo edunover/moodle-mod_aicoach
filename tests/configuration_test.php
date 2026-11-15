@@ -18,6 +18,7 @@ namespace mod_aicoach;
 
 use mod_aicoach\local\configuration;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\configuration::class)]
 /**
  * Configuration boundary tests.
  *
@@ -26,7 +27,6 @@ use mod_aicoach\local\configuration;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_aicoach\local\configuration
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\configuration::class)]
 final class configuration_test extends \basic_testcase {
     /**
      * Test accepted settings and unlimited attempts.

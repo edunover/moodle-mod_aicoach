@@ -16,6 +16,9 @@
 
 namespace mod_aicoach;
 
+#[\PHPUnit\Framework\Attributes\CoversFunction('aicoach_add_instance')]
+#[\PHPUnit\Framework\Attributes\CoversFunction('aicoach_update_instance')]
+#[\PHPUnit\Framework\Attributes\CoversFunction('aicoach_delete_instance')]
 /**
  * Moodle database integration tests.
  *
@@ -26,9 +29,6 @@ namespace mod_aicoach;
  * @covers     ::aicoach_update_instance
  * @covers     ::aicoach_delete_instance
  */
-#[\PHPUnit\Framework\Attributes\CoversFunction('aicoach_add_instance')]
-#[\PHPUnit\Framework\Attributes\CoversFunction('aicoach_update_instance')]
-#[\PHPUnit\Framework\Attributes\CoversFunction('aicoach_delete_instance')]
 final class lib_test extends \advanced_testcase {
     /**
      * Create, update and delete a real activity in the test database.

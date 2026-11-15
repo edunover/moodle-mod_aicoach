@@ -21,6 +21,7 @@ use core_ai\aiactions\responses\response_generate_text;
 use core_ai\manager;
 use mod_aicoach\local\ai\moodle_text_generator;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\ai\moodle_text_generator::class)]
 /**
  * Native AI adapter tests. Every manager call is mocked; no real API traffic.
  *
@@ -29,7 +30,6 @@ use mod_aicoach\local\ai\moodle_text_generator;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_aicoach\local\ai\moodle_text_generator
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\ai\moodle_text_generator::class)]
 final class moodle_text_generator_test extends \advanced_testcase {
     /**
      * Create a student with an accessible activity.

@@ -18,6 +18,7 @@ namespace mod_aicoach;
 
 use mod_aicoach\local\source_catalog;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\source_catalog::class)]
 /**
  * Course inventory isolation and permission tests.
  *
@@ -26,7 +27,6 @@ use mod_aicoach\local\source_catalog;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_aicoach\local\source_catalog
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\source_catalog::class)]
 final class source_catalog_test extends \advanced_testcase {
     /**
      * Only the requested course is returned, excluding the coach.
