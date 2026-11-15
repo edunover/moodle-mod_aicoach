@@ -1,15 +1,15 @@
 # Données et confidentialité
 
-Le socle ne collecte aucune réponse apprenante et son interface ne déclenche aucun appel IA. La table `aicoach` contient uniquement des paramètres de l'activité. Le fournisseur `null_provider` reflète ce périmètre actuel.
+La version 0.2.0-dev conserve les paramètres de l’activité, les objectifs et les identifiants des ressources sélectionnées (`aicoach_sources`). Elle ne stocke ni copie du corpus extrait, ni question générée, ni dialogue apprenant.
 
-**Avant d'activer un endpoint de dialogue, remplacer ce fournisseur par une implémentation complète de la Privacy API**, décrire le lien avec `core_ai` et les données transmises, implémenter les exports/suppressions et tester les accès. Le test de consentement de l'adaptateur n'est pas une politique complète de traitement des données.
+La génération enseignant transmet l’utilisateur et le contexte courants au sous-système natif `core_ai`. Le prompt contient les objectifs, la difficulté, la langue et le texte des sources sélectionnées. Le plugin n’ajoute ni nom ni courriel de l’utilisateur. Les sources elles-mêmes peuvent contenir des informations personnelles : leur prévisualisation permet à l’enseignant de vérifier ce qu’il transmet.
 
-Le paramètre de conservation concerne seulement les futurs enregistrements du module :
+Le fournisseur Privacy API déclare ce lien avec `core_ai`. Le cœur gère ses propres journaux de prompts/réponses et d’acceptation de politique, ainsi que leurs opérations d’export et de suppression. Les callbacks du module ne suppriment pas ces tables partagées. Aucun enregistrement personnel persistant n’est actuellement détenu par le module.
 
-- `none` : ni texte du dialogue ni bilan persistant dans le module ; métadonnées minimales de tentative conservées pour les limites.
-- `summary` : bilan persistant, sans dialogue intégral dans le module.
-- `full` : bilan et dialogue conservés dans le module, avec durée et droits à définir.
+Un jeton temporaire est conservé dans la session Moodle avec l’identifiant de l’utilisateur, l’activité, une empreinte du contenu et la date d’émission. Sa validité est limitée à quinze minutes ; il est supprimé avant l’appel IA, remplacé par une nouvelle prévisualisation ou éliminé avec la session. Il ne contient pas le corpus ni la question.
 
-Le cœur Moodle enregistre des prompts et du contenu généré pour `generate_text`. Le fournisseur peut conserver d'autres traces selon sa configuration. Ne jamais libeller cette option « aucune donnée conservée » ou supprimer arbitrairement les journaux partagés du cœur.
+L’acceptation de la politique IA est explicite, utilise le texte natif de Moodle et vérifie `moodle/ai:acceptpolicy`. La génération est limitée aux enseignants autorisés (`moodle/course:manageactivities`, `mod/aicoach:preview` et les contrôles de l’adaptateur natif). Le fournisseur reste celui configuré par l’administrateur.
 
-Ne pas envoyer noms, courriels, autres réponses d'étudiants ou secrets dans les prompts. Les sources devront être filtrées selon les droits réels de l'apprenant à chaque requête. Les données d'un autre groupe ne devront pas être réutilisées dans un dialogue ou un rapport.
+Le paramètre de conservation concerne uniquement les futures sessions apprenantes du module : `none`, `summary` et `full`. Il ne désactive ni les journaux natifs ni la conservation éventuelle chez le fournisseur.
+
+Avant d’ajouter des sessions, réponses ou bilans persistants, compléter la Privacy API pour ces nouvelles tables, puis tester les exports, suppressions et droits d’accès. Les sources du futur parcours apprenant doivent être relues avec ses propres permissions ; les droits de l’enseignant ne sont pas transférables.

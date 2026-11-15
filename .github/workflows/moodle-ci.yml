@@ -92,4 +92,14 @@ jobs:
         run: moodle-plugin-ci validate
       - name: PHPUnit (mocked AI only)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: moodle-plugin-ci phpunit --fail-on-warning
+        env:
+          MOODLE_BRANCH: ${{ matrix.moodle }}
+        run: |
+          if [[ "$MOODLE_BRANCH" == "MOODLE_405_STABLE" ]]; then
+            moodle-plugin-ci phpunit --fail-on-warning --fail-on-risky
+          else
+            cd moodle
+            vendor/bin/phpunit --testsuite mod_aicoach_testsuite \
+              --fail-on-warning --fail-on-risky --fail-on-notice --fail-on-deprecation \
+              --display-notices --display-deprecations
+          fi

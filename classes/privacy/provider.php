@@ -16,20 +16,66 @@
 
 namespace mod_aicoach\privacy;
 
+use core_privacy\local\metadata\collection;
+use core_privacy\local\request\approved_contextlist;
+use core_privacy\local\request\contextlist;
+
 /**
- * No learner data is stored or transmitted by the scaffold user interface.
+ * Declare native AI processing; this module owns no persistent personal records.
  *
  * @package    mod_aicoach
  * @copyright  2026 Christophe Coussement, EDUNOVER
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-final class provider implements \core_privacy\local\metadata\null_provider {
+final class provider implements
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\core_user_data_provider {
     /**
-     * Explain the current absence of personal data processing.
+     * Declare data passed to the subsystem that owns its storage and privacy operations.
      *
-     * @return string Language string key.
+     * @param collection $collection Metadata collection.
+     * @return collection Updated metadata.
      */
-    public static function get_reason(): string {
-        return 'privacy:metadata';
+    public static function get_metadata(collection $collection): collection {
+        return $collection->add_subsystem_link('core_ai', [
+            'userid' => 'privacy:metadata:core_ai:userid',
+            'contextid' => 'privacy:metadata:core_ai:contextid',
+            'prompt' => 'privacy:metadata:core_ai:prompt',
+            'generatedcontent' => 'privacy:metadata:core_ai:generatedcontent',
+        ], 'privacy:metadata:core_ai');
+    }
+
+    /**
+     * The selection table contains course configuration, not user records.
+     *
+     * @param int $userid User being queried.
+     * @return contextlist Empty list; core_ai locates its own records.
+     */
+    public static function get_contexts_for_userid(int $userid): contextlist {
+        return new contextlist();
+    }
+
+    /**
+     * No personal records are owned by this module; core_ai exports its own logs.
+     *
+     * @param approved_contextlist $contextlist Approved request.
+     */
+    public static function export_user_data(approved_contextlist $contextlist): void {
+    }
+
+    /**
+     * No module-owned personal records to delete; never delete shared AI logs here.
+     *
+     * @param \context $context Approved context.
+     */
+    public static function delete_data_for_all_users_in_context(\context $context): void {
+    }
+
+    /**
+     * Core AI manages deletion of its own records.
+     *
+     * @param approved_contextlist $contextlist Approved request.
+     */
+    public static function delete_data_for_user(approved_contextlist $contextlist): void {
     }
 }

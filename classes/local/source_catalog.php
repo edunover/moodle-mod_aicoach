@@ -17,14 +17,14 @@
 namespace mod_aicoach\local;
 
 /**
- * Course source inventory. Extraction and learner access checks are not yet implemented.
+ * Course source inventory for teacher preparation.
  *
  * @package    mod_aicoach
  * @copyright  2026 Christophe Coussement, EDUNOVER
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class source_catalog {
-    /** @var string[] Source types scheduled for the first extraction milestone. */
+    /** @var string[] Supported text source types. */
     public const INITIAL_TYPES = ['page', 'book'];
 
     /**
@@ -45,9 +45,12 @@ final class source_catalog {
                 'name' => format_string($cm->name, true, ['context' => \context_module::instance($cm->id)]),
                 'type' => $cm->modname,
                 'section' => $cm->sectionnum,
-                'planned' => in_array($cm->modname, self::INITIAL_TYPES, true),
+                'supported' => in_array($cm->modname, self::INITIAL_TYPES, true),
             ];
         }
+        uasort($items, static function (array $left, array $right): int {
+            return $left['section'] <=> $right['section'];
+        });
         return $items;
     }
 }

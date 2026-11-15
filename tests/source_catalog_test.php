@@ -42,7 +42,7 @@ final class source_catalog_test extends \advanced_testcase {
         $generator->create_module('aicoach', ['course' => $course->id]);
         $catalog = source_catalog::list_for_teacher($course->id);
         $this->assertCount(1, $catalog);
-        $this->assertTrue($catalog[$page->cmid]['planned']);
+        $this->assertTrue($catalog[$page->cmid]['supported']);
     }
 
     /**

@@ -24,14 +24,19 @@ vendor/bin/phpunit --testsuite mod_aicoach_testsuite
 
 Ne jamais initialiser les tests sur une base de production. La documentation officielle de la version de Moodle reste la référence pour la configuration de l'environnement.
 
-## Suite initiale
+## Suite automatisée
 
 - Paramètres valides, manquants, hors limites et fractionnaires.
 - Progression constante, progressive, adaptation avec/sans indices, bornes et fin de session.
 - Limites de tentatives et reprise d'une tentative en cours.
 - Création, modification et suppression d'une instance en base Moodle.
 - Inventaire limité au cours et refus d'accès aux apprenants.
-- Appel natif avec contexte/utilisateur/prompt exacts, politique IA, usurpation d'utilisateur, échec fournisseur et réponse vide.
+- Appel natif avec contexte/utilisateur/prompt exacts, politique IA, usurpation d’utilisateur, échec fournisseur et réponse vide.
+- Sélection persistante, isolation inter-cours, remplacement et nettoyage lors de la suppression.
+- Extraction Page/Livre, chapitres masqués, restrictions de disponibilité, capacités, suppression de sources et limites de volume.
+- Génération enseignant simulée, relecture après modification, jetons expirés ou réutilisés, référence/citation falsifiées et contrat JSON.
+- Formulaires Moodle réels : affichage, soumission et erreur de sélection vide.
+- Migration du schéma initial et déclaration des métadonnées de confidentialité.
 
 Les tests du gestionnaire natif utilisent des mocks PHPUnit. Aucun secret ni compte fournisseur n'est requis. Les cas pédagogiques de `tests/fixtures/coaching_cases.json` sont des exemples synthétiques pour une future évaluation humaine : ils ne sont pas encore une suite de tests d'un modèle réel.
 
@@ -50,6 +55,8 @@ Le workflow GitHub installe PostgreSQL, PHP, Composer, Moodle, PHPUnit et Moodle
 Les 13 combinaisons couvrent toutes les versions mineures PHP officiellement compatibles avec chacune de ces branches Moodle. Le workflow installe le dernier correctif disponible de chaque version PHP et le dernier état de la branche Moodle correspondante. PHP 8.4 est pris en charge à partir de Moodle 5.0. PHP 8.5 reste en cours de prise en charge et n'entre pas dans cette matrice. Sources vérifiées le 15 novembre 2026 : [politique PHP](https://moodledev.io/general/development/policies/php) et prérequis Moodle [4.5](https://moodledev.io/general/releases/4.5), [5.0](https://moodledev.io/general/releases/5.0), [5.1](https://moodledev.io/general/releases/5.1), [5.2](https://moodledev.io/general/releases/5.2), [5.3](https://moodledev.io/general/releases/5.3).
 
 Chaque combinaison exécute la suite entière. Un échec n'interrompt pas les autres combinaisons (`fail-fast: false`). Les contrôles restent indépendants après une installation réussie afin qu'un problème de style ne masque pas le résultat des tests.
+
+PHPUnit échoue aussi en présence d’avertissements ou de tests risqués. Avec PHPUnit 11 (Moodle 5.x), les notices et dépréciations sont affichées et bloquantes. La suite utilise la nouvelle API de suppression des activités à partir de Moodle 5.2, avec l’API historique sur les versions précédentes.
 
 Le workflow s'exécute sur les pull requests, les push vers `main` et sur déclenchement manuel. Les branches de travail sont testées par leur pull request, afin d'éviter deux exécutions identiques pour un même push.
 

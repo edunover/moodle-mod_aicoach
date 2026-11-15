@@ -99,6 +99,7 @@ function aicoach_delete_instance(int $id): bool {
     if (!$DB->record_exists('aicoach', ['id' => $id])) {
         return false;
     }
+    $DB->delete_records('aicoach_sources', ['aicoachid' => $id]);
     $DB->delete_records('aicoach', ['id' => $id]);
     return true;
 }
