@@ -63,7 +63,9 @@ final class sources_form_test extends \advanced_testcase {
         $this->assertStringContainsString('sources[' . $cmid . ']', $html);
     }
 
-    /** Keep every section and its controls inside the preparation fieldset. */
+    /**
+     * Keep every section and its controls inside the preparation fieldset.
+     */
     public function test_sections_are_nested_in_preparation(): void {
         [$custom, $cmid] = $this->fixture();
         $custom['catalog'][99999] = $custom['catalog'][$cmid];

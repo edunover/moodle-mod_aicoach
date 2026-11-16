@@ -124,6 +124,16 @@ $string['modulename_help'] = 'Activité de coaching formatif en développement. 
 $string['modulenameplural'] = 'Coachs IA';
 $string['objectives'] = 'Objectifs pédagogiques';
 $string['opensource'] = 'Ouvrir la source';
+$string['pdfencrypted'] = 'Ce PDF est protégé ou chiffré. Déposez une copie non chiffrée que vous êtes autorisé à utiliser.';
+$string['pdfnotext'] = 'Aucun texte exploitable n’a été trouvé dans ce PDF. Si le document est scanné, appliquez une '
+    . 'reconnaissance de texte (OCR), puis remplacez le fichier dans le cours.';
+$string['pdfpage'] = 'page {$a}';
+$string['pdftoolarge'] = 'Ce PDF dépasse une limite de lecture : 5 Mio, 100 pages ou un volume interne trop important. '
+    . 'Divisez ou simplifiez le document, puis réessayez. Aucun texte partiel n’a été accepté.';
+$string['pdfunavailable'] = 'Le fichier principal de cette ressource doit être un PDF déposé localement dans Moodle. Les '
+    . 'liens et alias vers des fichiers externes ne sont pas pris en charge.';
+$string['pdfunreadable'] = 'Le texte de ce PDF n’a pas pu être extrait. Le fichier peut être endommagé ou utiliser un '
+    . 'encodage non pris en charge. Essayez de le réexporter en PDF avec une couche de texte.';
 $string['pluginadministration'] = 'Administration du Coach IA';
 $string['pluginname'] = 'Coach IA';
 $string['preparation'] = 'Préparer les sources et prévisualiser une question';
@@ -171,19 +181,3 @@ $string['teacherreview'] = 'Prévisualisation enseignant : relisez la question e
 $string['toomanysources'] = 'Sélectionnez au maximum 20 sources.';
 $string['type'] = 'Type';
 $string['unsupported'] = 'Ce contenu n’est pas pris en charge';
-
-$string['pdfpage'] = 'page {$a}';
-
-$string['pdfencrypted'] = 'Ce PDF est protégé ou chiffré. Déposez une copie non chiffrée que vous êtes autorisé à utiliser.';
-
-$string['pdfnotext'] = 'Aucun texte exploitable n’a été trouvé dans ce PDF. Si le document est scanné, appliquez une '
-    . 'reconnaissance de texte (OCR), puis remplacez le fichier dans le cours.';
-
-$string['pdftoolarge'] = 'Ce PDF dépasse une limite de lecture : 5 Mio, 100 pages ou un volume interne trop important. '
-    . 'Divisez ou simplifiez le document, puis réessayez. Aucun texte partiel n’a été accepté.';
-
-$string['pdfunreadable'] = 'Le texte de ce PDF n’a pas pu être extrait. Le fichier peut être endommagé ou utiliser un '
-    . 'encodage non pris en charge. Essayez de le réexporter en PDF avec une couche de texte.';
-
-$string['pdfunavailable'] = 'Le fichier principal de cette ressource doit être un PDF déposé localement dans Moodle. Les '
-    . 'liens et alias vers des fichiers externes ne sont pas pris en charge.';

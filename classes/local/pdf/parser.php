@@ -16,6 +16,9 @@
 
 namespace mod_aicoach\local\pdf;
 
+defined('MOODLE_INTERNAL') || die();
+require_once(__DIR__ . '/../../../pdfautoload.php');
+
 /**
  * PDF parser with bounded decompression and strict error handling.
  *
@@ -23,11 +26,10 @@ namespace mod_aicoach\local\pdf;
  * @copyright  2026 Christophe Coussement, EDUNOVER
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-defined('MOODLE_INTERNAL') || die();
-require_once(__DIR__ . '/../../../pdfautoload.php');
-
 final class parser extends \mod_aicoach\vendor\Smalot\PdfParser\Parser {
-    /** Configure the vendored parser and its guarded raw reader. */
+    /**
+     * Configure the vendored parser and its guarded raw reader.
+     */
     public function __construct() {
         $config = new \mod_aicoach\vendor\Smalot\PdfParser\Config();
         $config->setRetainImageContent(false);

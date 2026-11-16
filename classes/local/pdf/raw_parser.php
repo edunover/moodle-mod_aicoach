@@ -16,6 +16,12 @@
 
 namespace mod_aicoach\local\pdf;
 
+defined('MOODLE_INTERNAL') || die();
+require_once(__DIR__ . '/../../../pdfautoload.php');
+
+// phpcs:disable moodle.NamingConventions.ValidVariableName.VariableNameLowerCase -- Upstream parameter names.
+// phpcs:disable moodle.NamingConventions.ValidFunctionName.LowercaseMethod -- Upstream method overrides.
+
 /**
  * Bound recursive PDF tokens and reject unsupported text stream filters.
  *
@@ -23,9 +29,6 @@ namespace mod_aicoach\local\pdf;
  * @copyright  2026 Christophe Coussement, EDUNOVER
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-defined('MOODLE_INTERNAL') || die();
-require_once(__DIR__ . '/../../../pdfautoload.php');
-
 final class raw_parser extends \mod_aicoach\vendor\Smalot\PdfParser\RawData\RawDataParser {
     /** @var int Active recursive token reads, including comments. */
     private int $activecalls = 0;

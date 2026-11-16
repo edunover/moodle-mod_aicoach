@@ -115,6 +115,16 @@ $string['modulename_help'] = 'Formative coaching activity under development. Tea
 $string['modulenameplural'] = 'AI Coaches';
 $string['objectives'] = 'Learning objectives';
 $string['opensource'] = 'Open the source';
+$string['pdfencrypted'] = 'This PDF is protected or encrypted. Upload an unencrypted copy that you are authorised to use.';
+$string['pdfnotext'] = 'No usable text was found in this PDF. If the document is scanned, apply optical character '
+    . 'recognition (OCR), then replace the course file.';
+$string['pdfpage'] = 'page {$a}';
+$string['pdftoolarge'] = 'This PDF exceeds a reading limit: 5 MiB, 100 pages or excessive internal complexity. Split or '
+    . 'simplify the document and try again. No partial text has been accepted.';
+$string['pdfunavailable'] = 'The main file of this resource must be a PDF stored locally in Moodle. External file links and '
+    . 'aliases are not supported.';
+$string['pdfunreadable'] = 'The text could not be extracted from this PDF. It may be damaged or use an unsupported encoding. '
+    . 'Try exporting it again as a PDF with a text layer.';
 $string['pluginadministration'] = 'AI Coach administration';
 $string['pluginname'] = 'AI Coach';
 $string['preparation'] = 'Prepare sources and preview a question';
@@ -157,19 +167,3 @@ $string['teacherreview'] = 'Teacher preview: review the question and expected an
 $string['toomanysources'] = 'Select no more than 20 sources.';
 $string['type'] = 'Type';
 $string['unsupported'] = 'This content is not supported';
-
-$string['pdfpage'] = 'page {$a}';
-
-$string['pdfencrypted'] = 'This PDF is protected or encrypted. Upload an unencrypted copy that you are authorised to use.';
-
-$string['pdfnotext'] = 'No usable text was found in this PDF. If the document is scanned, apply optical character '
-    . 'recognition (OCR), then replace the course file.';
-
-$string['pdftoolarge'] = 'This PDF exceeds a reading limit: 5 MiB, 100 pages or excessive internal complexity. Split or '
-    . 'simplify the document and try again. No partial text has been accepted.';
-
-$string['pdfunreadable'] = 'The text could not be extracted from this PDF. It may be damaged or use an unsupported encoding. '
-    . 'Try exporting it again as a PDF with a text layer.';
-
-$string['pdfunavailable'] = 'The main file of this resource must be a PDF stored locally in Moodle. External file links and '
-    . 'aliases are not supported.';
