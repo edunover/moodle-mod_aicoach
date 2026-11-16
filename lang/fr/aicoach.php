@@ -67,6 +67,22 @@ $string['attemptnumber'] = 'Tentative {$a}';
 $string['attempts'] = 'Tentatives';
 $string['attemptsummary'] = 'Bilan de la tentative';
 $string['backtoactivity'] = 'Retour à l’activité';
+$string['chatabout'] = 'Comment fonctionne le coach ?';
+$string['chatanswerhelp'] = '4 000 caractères maximum.';
+$string['chatanswerlabel'] = 'Votre réponse (obligatoire)';
+$string['chatcoach'] = 'Coach IA';
+$string['chatconversation'] = 'Conversation avec le coach';
+$string['chatlearner'] = 'Vous';
+$string['chatnetworkerror'] = 'La connexion a été interrompue. Votre texte reste dans le champ. Vous pouvez '
+    . 'réessayer ; si la réponse avait déjà été enregistrée, le dialogue sera '
+    . 'actualisé sans nouvelle analyse.';
+$string['chatonestep'] = 'Une seule question à la fois, à votre rythme.';
+$string['chatplaceholder'] = 'Écrivez votre réponse…';
+$string['chatpreparing'] = 'Le coach prépare la question suivante…';
+$string['chatsaving'] = 'Enregistrement en cours…';
+$string['chatsend'] = 'Envoyer';
+$string['chatshortcuts'] = 'Entrée pour envoyer · Maj+Entrée pour changer de ligne.';
+$string['chatthinking'] = 'Le coach analyse votre réponse…';
 $string['coachnotready'] = 'L’enseignant doit préparer les sources et les objectifs avant de démarrer le coach.';
 $string['constantonly'] = 'Ce premier parcours apprenant nécessite une progression constante. Les modes progressif et '
     . 'adaptatif restent à développer.';
@@ -118,6 +134,7 @@ $string['invaliddifficulty'] = 'Choisissez une difficulté de 1 à 3.';
 $string['invalidhistorymode'] = 'Choisissez un mode de conservation valide.';
 $string['invalidlearneranswer'] = 'Saisissez une réponse de 1 à 4 000 caractères.';
 $string['invalidmaxattempts'] = 'Saisissez un entier entre 0 et 100.';
+$string['invalidmaxfollowups'] = 'Choisissez un nombre entier de relances entre 0 et 10.';
 $string['invalidmaxquestions'] = 'Saisissez un entier entre 1 et 50.';
 $string['invalidobjectives'] = 'Précisez les objectifs pédagogiques et raccourcissez le texte si nécessaire (4 '
     . '000 octets maximum).';
@@ -126,19 +143,26 @@ $string['invalidprompt'] = 'Le texte transmis doit contenir entre 1 et 60000 oct
 $string['invalidretentiondays'] = 'Saisissez une durée de 1 à 3 650 jours.';
 $string['learnercoach'] = 'Ouvrir le coach';
 $string['maxattempts'] = 'Nombre maximal de tentatives';
-$string['maxattempts_help'] = '0 signifie illimité ; sinon, de 1 à 100. Ce réglage sera appliqué lorsque les sessions '
-    . 'apprenantes seront implémentées.';
+$string['maxattempts_help'] = '0 signifie illimité ; sinon, de 1 à 100. Une tentative commencée compte même '
+    . 'si elle est arrêtée volontairement. Une erreur avant la première question ne '
+    . 'consomme pas de tentative.';
+$string['maxfollowups'] = 'Nombre maximal de relances par question';
+$string['maxfollowups_help'] = 'De 0 à 10 relances après chaque question initiale. La valeur par défaut est 3. '
+    . 'Une relance approfondit, reformule ou donne un indice. Avec 0, le coach '
+    . 'analyse la réponse puis clôture la question. Augmenter ce nombre permet un '
+    . 'accompagnement plus long et peut augmenter le nombre d’appels IA. Modifier ce '
+    . 'réglage interrompt la poursuite des tentatives en cours.';
 $string['maxquestions'] = 'Questions par session';
-$string['maxquestions_help'] = 'Nombre de questions initiales. Chaque question peut être suivie de trois relances '
-    . 'socratiques au maximum. Le tuteur pose une seule question à la fois et attend votre réponse '
-    . 'avant de choisir la suite.';
+$string['maxquestions_help'] = 'Nombre de questions initiales. Chaque question peut être suivie de relances, '
+    . 'dans la limite réglée ci-dessus. Le tuteur pose une seule question à la fois '
+    . 'et attend la réponse avant de choisir la suite.';
 $string['medium'] = 'Intermédiaire';
 $string['missingsources'] = 'Certaines sources enregistrées ne sont plus disponibles. L’enregistrement d’une '
     . 'nouvelle sélection supprime leurs références.';
 $string['modulename'] = 'Coach IA';
-$string['modulename_help'] = 'Activité de coaching formatif en développement. Les enseignants peuvent sélectionner des Pages, '
-    . 'Livres et Fichiers PDF, vérifier leur texte et générer une question de prévisualisation. Les '
-    . 'sessions apprenants ne sont pas encore disponibles.';
+$string['modulename_help'] = 'Activité de coaching formatif. L’enseignant sélectionne des Pages, Livres et '
+    . 'Fichiers PDF, vérifie leur texte et prépare les objectifs. Le coach accompagne '
+    . 'ensuite l’apprenant par des questions socratiques, une à la fois.';
 $string['modulenameplural'] = 'Coachs IA';
 $string['nextquestion'] = 'Passer à la question suivante';
 $string['nosavedsummary'] = 'Aucun bilan n’est conservé pour cette tentative, selon le mode de conservation ou la durée '
@@ -174,11 +198,11 @@ $string['previousexchanges'] = 'Échanges précédents pour cette question';
 $string['privacy:metadata:attempts'] = 'Tentatives, compteurs, paramètres de reprise et bilans éventuels.';
 $string['privacy:metadata:attempts:state'] = 'Propriétaire, configuration, état, horodatage, contrôle de reprise ou bilan '
     . 'de la tentative. Les compteurs sont conservés après la purge du contenu.';
-$string['privacy:metadata:core_ai'] = 'Les prévisualisations transmettent l’utilisateur et le contexte courants, les '
-    . 'objectifs et le texte du cours sélectionné au sous-système IA natif. Celui-ci '
-    . 'conserve l’acceptation de la politique et les journaux des requêtes/réponses, '
-    . 'dont il gère l’export et la suppression. Le fournisseur configuré peut conserver '
-    . 'des données. Aucune question générée n’est stockée par cette activité.';
+$string['privacy:metadata:core_ai'] = 'Les prévisualisations et dialogues transmettent l’utilisateur et le contexte '
+    . 'courants, les objectifs, le texte sélectionné et les réponses apprenantes au '
+    . 'sous-système IA natif. Celui-ci conserve la politique acceptée et ses '
+    . 'journaux, dont il gère l’export et la suppression. La conservation du '
+    . 'fournisseur configuré reste indépendante.';
 $string['privacy:metadata:core_ai:contextid'] = 'L’identifiant du contexte de l’activité.';
 $string['privacy:metadata:core_ai:generatedcontent'] = 'La réponse générée par le fournisseur IA configuré.';
 $string['privacy:metadata:core_ai:prompt'] = 'La consigne, les objectifs, les sources et, pendant une session, les réponses '
@@ -217,9 +241,10 @@ $string['sendanswer'] = 'Envoyer ma réponse';
 $string['sessionbusy'] = 'Une opération est déjà en cours pour votre coach. Patientez, puis rechargez la page.';
 $string['sessionchanged'] = 'Les sources, leurs accès ou les paramètres ont changé. Terminez cette tentative puis '
     . 'recommencez avec la nouvelle préparation.';
-$string['socraticnotice'] = 'Le coach vous aide à construire votre réponse : une question à la fois, puis une analyse de '
-    . 'votre raisonnement. Selon votre réponse, il approfondit, reformule, propose un indice ou passe '
-    . 'à la suite. Jusqu’à trois relances sont possibles par question initiale.';
+$string['socraticnotice'] = 'Le coach vous aide à construire votre réponse : une question à la fois, puis '
+    . 'une analyse de votre raisonnement. Selon votre réponse, il approfondit, '
+    . 'reformule, propose un indice ou passe à la suite. Nombre maximal de relances '
+    . 'par question initiale : {$a}.';
 $string['sourceinventory'] = 'Inventaire des sources du cours';
 $string['sourcequotation'] = 'Citation vérifiée dans la source';
 $string['sourcetoolarge'] = 'La sélection dépasse la limite de prévisualisation de 40 000 octets ou de 100 '

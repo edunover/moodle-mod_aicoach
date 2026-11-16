@@ -18,7 +18,7 @@ La préparation est réservée à l’enseignant. Avant ouverture du parcours ap
 
 Le parcours permet de démarrer et reprendre une tentative, répondre à une seule question, puis recevoir une intervention
 choisie après analyse de la réponse : approfondissement, reformulation, indice ou passage à la question suivante.
-Le tuteur dispose de trois relances au maximum par question initiale. Le bilan distingue réussite sans relance,
+Le tuteur dispose d’un nombre configurable de relances par question initiale (0 à 10, défaut 3 depuis 0.3.1). Le bilan distingue réussite sans relance,
 avec aide, à retravailler et non évaluée. Le corrigé privé n’est pas transmis à la page apprenant.
 
 Les tentatives persistantes, verrous, contrôles de révision et reprise après panne protègent les réponses et les compteurs.
@@ -30,7 +30,9 @@ les données persistantes. Les échanges d’une tentative en cours sont conserv
 y compris en mode sans historique ; ils sont alors effacés à la fin. Les journaux natifs core_ai restent indépendants.
 Voir [le parcours et les essais manuels](LEARNER_SESSION.md) et [la confidentialité](PRIVACY.md).
 
-Cette version inclut aussi la restauration de la position et des panneaux de préparation après soumission,
+La 0.3.1 ajoute le fil continu de messagerie, supprime le commentaire doublé et clarifie le champ de réponse obligatoire.
+
+La 0.3.0 inclut aussi la restauration de la position et des panneaux de préparation après soumission,
 et le pictogramme de robot « Assistant IA ». Les essais automatiques utilisent un fournisseur simulé ; la qualité
 des relances avec un modèle réel et l’interface restent à vérifier sur une instance Moodle.
 

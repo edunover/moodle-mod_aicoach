@@ -60,4 +60,20 @@ final class configuration_test extends \basic_testcase {
         ]);
         $this->assertSame(['maxquestions' => 'invalidmaxquestions'], $errors);
     }
+
+    /**
+     * Follow-up settings accept the bounds and reject negative, fractional and excessive limits.
+     */
+    public function test_followup_limits(): void {
+        $base = [
+            'maxattempts' => 1, 'maxquestions' => 10, 'difficulty' => 1,
+            'progression' => 'constant', 'historymode' => 'summary',
+        ];
+        foreach ([0, 3, 10] as $value) {
+            $this->assertSame([], configuration::errors($base + ['maxfollowups' => $value]));
+        }
+        foreach ([-1, 11, '1.5', ''] as $value) {
+            $this->assertSame(['maxfollowups' => 'invalidmaxfollowups'], configuration::errors($base + ['maxfollowups' => $value]));
+        }
+    }
 }

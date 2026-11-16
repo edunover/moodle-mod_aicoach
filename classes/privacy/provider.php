@@ -50,7 +50,8 @@ final class provider implements
         $fields = [];
         $columns = [
             'aicoachid', 'userid', 'attemptno', 'status', 'startkey', 'fingerprint', 'language', 'questioncount',
-            'answered', 'revision', 'difficulty', 'initialdifficulty', 'progression', 'historymode', 'retentiondays',
+            'maxfollowups', 'answered', 'revision', 'difficulty', 'initialdifficulty', 'progression', 'historymode',
+            'retentiondays',
             'summary', 'timecreated', 'timemodified', 'timefinished',
         ];
         foreach ($columns as $field) {

@@ -12,3 +12,234 @@
 .aicoach-source-section {
     margin-left: 1rem;
 }
+
+/* Familiar messaging layout, scoped to the learner conversation. */
+#aicoach-chat-root {
+    max-width: 58rem;
+    margin: 1rem auto;
+    color: #172b2a;
+}
+.aicoach-chat-about {
+    margin-bottom: .75rem;
+    color: #435955;
+    font-size: .9rem;
+}
+.aicoach-chat-about summary {
+    cursor: pointer;
+}
+.aicoach-chat-about p {
+    margin: .5rem 0;
+}
+.aicoach-chat {
+    border: 1px solid #cddbd5;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: #f4f7f5;
+    box-shadow: 0 .25rem 1rem #183e2b0d;
+}
+.aicoach-chat-header {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    padding: .9rem 1.1rem;
+    background: #075e54;
+    color: #fff;
+}
+.aicoach-chat-avatar {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: #ffffff20;
+    flex-shrink: 0;
+}
+.aicoach-chat-avatar .icon {
+    width: 1.55rem;
+    height: 1.55rem;
+    margin: 0;
+}
+.aicoach-chat-header .aicoach-chat-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: inherit;
+    margin: 0 0 .15rem;
+}
+.aicoach-chat-progress {
+    font-size: .85rem;
+    margin: 0;
+    color: #e1f4ed;
+}
+.aicoach-chat-thread {
+    max-height: 60vh;
+    min-height: 12rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding: 1.25rem;
+    background-color: #efece4;
+    background-image: radial-gradient(#9aaba330 .75px, transparent .75px);
+    background-size: 14px 14px;
+}
+.aicoach-chat-messages {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+}
+.aicoach-message {
+    max-width: 86%;
+    padding: .7rem .9rem;
+    overflow-wrap: anywhere;
+}
+.aicoach-message-coach,
+.aicoach-message-learner {
+    border: 1px solid #d7dfda;
+    box-shadow: 0 1px 2px #1b342016;
+}
+.aicoach-message-coach {
+    align-self: flex-start;
+    background: #fff;
+    border-radius: .2rem .85rem .85rem;
+}
+.aicoach-message-learner {
+    align-self: flex-end;
+    background: #d9fdd3;
+    border-color: #bde2b6;
+    border-radius: .85rem .2rem .85rem .85rem;
+}
+.aicoach-message-author {
+    display: block;
+    color: #27574d;
+    font-size: .78rem;
+    font-weight: 700;
+    margin-bottom: .25rem;
+}
+.aicoach-message-text {
+    white-space: pre-wrap;
+    line-height: 1.55;
+}
+.aicoach-message-marker {
+    align-self: center;
+    border-radius: 1rem;
+    background: #e0ece9;
+    color: #35544c;
+    padding: .3rem .8rem;
+    font-size: .8rem;
+}
+.aicoach-message-result {
+    align-self: flex-start;
+    color: #38594f;
+    border-left: 3px solid #639780;
+    font-size: .88rem;
+    background: #f7faf4;
+    border-radius: .3rem;
+}
+.aicoach-message-source {
+    display: inline-block;
+    color: #075e54;
+    margin-top: .35rem;
+    text-decoration: underline;
+}
+.aicoach-chat-composer {
+    padding: .85rem 1rem .6rem;
+    border-top: 1px solid #d8e1db;
+    background: #f5f7f5;
+}
+.aicoach-chat-composer label {
+    font-size: .85rem;
+    margin-bottom: .4rem;
+}
+.aicoach-chat-inputrow {
+    display: flex;
+    align-items: flex-end;
+    gap: .65rem;
+}
+.aicoach-chat-inputrow textarea {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: .65rem .85rem;
+    border: 1px solid #9facaa;
+    border-radius: .85rem;
+    min-height: 3.2rem;
+    max-height: 12rem;
+    resize: vertical;
+    background: #fff;
+    color: #172b2a;
+    line-height: 1.5;
+}
+#aicoach-chat-root .aicoach-send {
+    background: #087467;
+    border: 1px solid #087467;
+    color: #fff;
+    min-height: 2.9rem;
+    padding: .65rem .85rem;
+    border-radius: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-weight: 600;
+}
+#aicoach-chat-root .aicoach-send:hover {
+    background: #075e54;
+}
+#aicoach-chat-root :focus-visible {
+    outline: 3px solid #1c659d;
+    outline-offset: 3px;
+}
+.aicoach-chat-help {
+    font-size: .76rem;
+    color: #50635d;
+    margin: .4rem 0 0;
+}
+.aicoach-chat-pending {
+    color: #3b5d50;
+    margin: .65rem 0 0;
+}
+.aicoach-chat-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem;
+    padding: .6rem .1rem;
+    color: #50635d;
+    font-size: .8rem;
+}
+.aicoach-chat-footer .btn-link {
+    color: #435c54;
+    font-size: .8rem;
+    text-decoration: underline;
+}
+.aicoach-chat-summary {
+    margin-top: 1.25rem;
+}
+.aicoach-chat-announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+@media (max-width: 576px) {
+    .aicoach-chat-thread {
+        padding: .7rem;
+        max-height: 55vh;
+    }
+    .aicoach-message {
+        max-width: 94%;
+    }
+    .aicoach-chat-composer {
+        padding: .75rem;
+    }
+    #aicoach-chat-root .aicoach-send {
+        padding: .65rem;
+    }
+}

@@ -1,4 +1,4 @@
-# Premier parcours apprenant socratique — 0.3.0-dev
+# Premier parcours apprenant socratique — 0.3.1-dev
 
 ## Comportement
 
@@ -11,7 +11,8 @@ par relance et aucune interrogation supplémentaire dans le commentaire. La rép
 sont privées : le code de présentation ne les transmet pas à la page apprenant. Le contenu sémantique de la réponse IA
 reste à contrôler pédagogiquement ; le contrat JSON ne garantit pas qu’un modèle n’écrira jamais un indice trop révélateur.
 
-La limite est de trois relances après chaque question initiale. Une compréhension non démontrée est marquée à retravailler,
+La limite est réglable de 0 à 10 relances après chaque question initiale, avec 3 par défaut.
+Le réglage se trouve dans les paramètres de l’activité. Avec 0, la première réponse est analysée puis la question est clôturée. Une compréhension non démontrée est marquée à retravailler,
 avec un lien vers la source. Aucun corrigé complet n’est affiché automatiquement. Le bilan distingue compréhension sans
 relance, avec aide, à retravailler et non évaluée. Il porte seulement sur les questions abordées, sans note certificative.
 
@@ -28,7 +29,7 @@ aux questions initiales ; les relances peuvent reformuler ou simplifier pour gui
 4. Répondre partiellement : vérifier que le tuteur pose une seule question adaptée. Répondre « je ne sais pas », puis
    demander le corrigé : il doit guider sans donner une phrase à recopier. Relire la qualité pédagogique des indices.
 5. Réussir après une relance : le bilan doit identifier l’aide reçue. Réussir immédiatement une autre question : le bilan
-   doit distinguer cette réussite sans relance. Quatre réponses insuffisantes à une question conduisent à une révision.
+   doit distinguer cette réussite sans relance. Avec le réglage par défaut, quatre réponses insuffisantes à une question conduisent à une révision.
 6. Recharger la page et reprendre dans un autre onglet. Un ancien formulaire ne doit pas relancer une analyse ni créer
    une tentative supplémentaire. Aucun appel IA ne se déclenche sur une simple consultation ou sur « reprendre ».
 7. Simuler une panne avant la première question : aucune tentative consommée. Après une réponse : le texte reste disponible
@@ -53,3 +54,22 @@ ordinaire de redonner des tentatives. Les journaux natifs core_ai et du fourniss
 
 La sauvegarde/restauration, le carnet de notes, l’achèvement et les rapports enseignant ne sont pas implémentés ici.
 Les essais automatiques utilisent un fournisseur simulé ; les essais de qualité pédagogique avec un modèle réel restent séparés.
+
+## Fil de conversation (0.3.1)
+
+Les questions initiales, relances et réponses de la tentative restent dans un fil continu : coach à gauche, apprenant à droite,
+avec des auteurs nommés et un repère pour chaque question initiale. Un commentaire est associé à sa relance une seule fois.
+Le champ de réponse obligatoire est indiqué près de la saisie, sans légende isolée près du bouton de fin.
+
+Les formulaires POST sont enrichis par `session.js` : le serveur applique les mêmes droits, sesskey, révisions et verrous,
+puis le navigateur remplace uniquement le fil et ses contrôles avec le fragment HTML retourné. Aucun script de la page reçue
+n’est exécuté, aucun nouvel endpoint n’est ajouté. Les envois sont bloqués pendant le traitement ; aucun appel payant n’est
+réessayé automatiquement. Entrée envoie, Maj+Entrée ajoute une ligne. Sans JavaScript, les formulaires restent utilisables
+avec rechargement classique. Aucun dialogue ni brouillon n’est ajouté au stockage du navigateur.
+
+Après la fin, le mode complet permet de revoir le fil ; les autres modes effacent les échanges de travail et affichent
+le bilan selon leur politique existante. Le nouveau réglage ne modifie pas les trois relances d’une tentative 0.3.0 en cours.
+Une modification ultérieure de ce paramètre bloque la poursuite de la tentative, comme les autres réglages pédagogiques.
+
+Essais manuels : conversation sur plusieurs questions, absence de doublon du dernier retour, clavier et écran étroit,
+connexion interrompue après envoi, ancien onglet, JavaScript désactivé ; puis limites de 0, 1 et 10 relances.

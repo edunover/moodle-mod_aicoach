@@ -42,9 +42,8 @@ $PAGE->set_context($context);
 $PAGE->set_title(format_string($activity->name));
 $PAGE->set_heading(format_string($course->fullname));
 $PAGE->set_pagelayout('incourse');
-$form = new \mod_aicoach\form\learner_answer($url, [
-    'id' => $id, 'attempt' => $attemptid, 'revision' => optional_param('revision', 0, PARAM_INT),
-]);
+$PAGE->requires->js(new moodle_url('/mod/aicoach/session.js'));
+$draft = '';
 $error = null;
 if ($action !== '' && data_submitted()) {
     require_sesskey();
@@ -56,11 +55,8 @@ if ($action !== '' && data_submitted()) {
         } else if ($action === 'start') {
             $attemptid = sessions::start($id, required_param('startkey', PARAM_ALPHANUM));
         } else if ($action === 'answer') {
-            if ($data = $form->get_data()) {
-                sessions::act($id, $attemptid, (int) $data->revision, 'answer', $data->answer);
-            } else {
-                $action = '';
-            }
+            $draft = required_param('answer', PARAM_TEXT);
+            sessions::act($id, $attemptid, required_param('revision', PARAM_INT), 'answer', $draft);
         } else if (in_array($action, ['retry', 'next', 'finish'], true)) {
             sessions::act($id, $attemptid, required_param('revision', PARAM_INT), $action);
         } else {
@@ -86,70 +82,33 @@ $attempts = sessions::listing($id);
 echo $OUTPUT->header();
 echo $OUTPUT->heading(format_string($activity->name));
 echo html_writer::link(new moodle_url('/mod/aicoach/view.php', ['id' => $id]), get_string('backtoactivity', 'mod_aicoach'));
+echo html_writer::start_div('', [
+    'id' => 'aicoach-chat-root', 'data-chat-identity' => $USER->id . ':' . $id . ':' . $attemptid,
+    'data-networkerror' => get_string('chatnetworkerror', 'mod_aicoach'),
+    'data-thinking' => get_string('chatthinking', 'mod_aicoach'),
+    'data-preparing' => get_string('chatpreparing', 'mod_aicoach'),
+    'data-saving' => get_string('chatsaving', 'mod_aicoach'),
+]);
+echo html_writer::div('', 'aicoach-chat-announcement', ['role' => 'status', 'data-chat-announcement' => '']);
 if ($error) {
-    echo $OUTPUT->notification(s($error->getMessage()), 'error');
+    echo html_writer::div(s($error->getMessage()), 'alert alert-danger', [
+        'role' => 'alert', 'tabindex' => '-1', 'data-chat-error' => '',
+    ]);
     diagnostic_exception::report($error);
 }
-echo $OUTPUT->notification(get_string('socraticnotice', 'mod_aicoach'), 'info');
+echo html_writer::start_tag('details', ['class' => 'aicoach-chat-about']);
+echo html_writer::tag('summary', get_string('chatabout', 'mod_aicoach'));
+echo html_writer::tag('p', get_string('socraticnotice', 'mod_aicoach', $activity->maxfollowups));
+echo html_writer::end_tag('details');
 if (!$policyaccepted) {
     echo $OUTPUT->heading(get_string('aiusagepolicy', 'core_ai'), 3);
     echo format_text(get_string('userpolicy', 'core_ai'), FORMAT_HTML, ['filter' => false]);
     echo $OUTPUT->single_button(new moodle_url($url, [
         'attempt' => $attemptid, 'action' => 'acceptpolicy',
     ]), get_string('acceptai', 'core_ai'), 'post');
-} else if ($state && $state['status'] === 'active') {
-    $turn = $state['turn'];
-    $actionurl = new moodle_url($url, ['attempt' => $attemptid, 'revision' => $state['revision']]);
-    echo $OUTPUT->heading(get_string('questionposition', 'mod_aicoach', (object) [
-        'current' => $turn['position'], 'total' => $state['questioncount'],
-    ]), 3);
-    if ($turn['dialogue']) {
-        echo html_writer::start_tag('details', ['class' => 'mb-3']);
-        echo html_writer::tag('summary', get_string('previousexchanges', 'mod_aicoach'));
-        foreach ($turn['dialogue'] as $exchange) {
-            echo html_writer::tag('p', s($exchange['question']));
-            echo html_writer::tag('blockquote', s($exchange['answer']), ['class' => 'aicoach-source-text']);
-            if (!empty($exchange['reflection'])) {
-                echo html_writer::tag('p', s($exchange['reflection']));
-            }
-        }
-        echo html_writer::end_tag('details');
-    }
-    if ($turn['reflection'] && $turn['status'] !== 'retry') {
-        echo html_writer::tag('p', s($turn['reflection']), ['class' => 'aicoach-source-text']);
-    }
-    if ($turn['status'] === 'awaiting') {
-        echo html_writer::tag('p', s($turn['prompt']), ['class' => 'lead aicoach-source-text']);
-        $form->set_data((object) ['attempt' => $attemptid, 'revision' => $state['revision']]);
-        $form->display();
-    } else if ($turn['status'] === 'retry') {
-        echo $OUTPUT->notification(get_string('answerpending', 'mod_aicoach'), 'warning');
-        echo $OUTPUT->single_button(new moodle_url($actionurl, ['action' => 'retry']), get_string('retrycoaching', 'mod_aicoach'));
-    } else {
-        echo $OUTPUT->notification(get_string('outcome_' . $turn['outcome'], 'mod_aicoach'), 'info');
-        echo html_writer::link(new moodle_url($turn['sourceurl']), s($turn['sourcetitle']));
-        echo $OUTPUT->single_button(new moodle_url($actionurl, ['action' => 'next']), get_string('nextquestion', 'mod_aicoach'));
-    }
-    echo $OUTPUT->single_button(new moodle_url($actionurl, ['action' => 'finish']), get_string('finishattempt', 'mod_aicoach'));
 } else if ($state) {
-    echo $OUTPUT->heading(get_string('attemptsummary', 'mod_aicoach'), 3);
-    echo $OUTPUT->notification(get_string('summarynotice', 'mod_aicoach'), 'info');
-    foreach ($state['summary'] as $item) {
-        echo html_writer::start_div('card mb-3');
-        echo html_writer::start_div('card-body');
-        echo html_writer::tag('h4', s($item['question']), ['class' => 'h5']);
-        echo html_writer::tag('p', get_string('outcome_' . $item['outcome'], 'mod_aicoach'));
-        if (!empty($item['reflection'])) {
-            echo html_writer::tag('p', s($item['reflection']));
-        }
-        echo html_writer::link(new moodle_url($item['sourceurl']), s($item['sourcetitle']));
-        echo html_writer::end_div();
-        echo html_writer::end_div();
-    }
-    if (!$state['summary']) {
-        echo $OUTPUT->notification(get_string('nosavedsummary', 'mod_aicoach'), 'info');
-    }
-    echo $OUTPUT->single_button($url, get_string('attempts', 'mod_aicoach'), 'get');
+    $draft = $error && $error->errorcode === 'invalidlearneranswer' ? $draft : '';
+    echo \mod_aicoach\local\conversation::render($state, $id, $draft);
 } else if ($attemptid && isset($attempts[$attemptid]) && $attempts[$attemptid]->status === 'active') {
     // Changed or revoked sources must not strand an attempt: finishing never reveals their contents.
     echo $OUTPUT->single_button(new moodle_url($url, [
@@ -178,4 +137,5 @@ if (!$policyaccepted) {
         echo html_writer::tag('p', html_writer::link(new moodle_url($url, ['attempt' => $attempt->id]), $label));
     }
 }
+echo html_writer::end_div();
 echo $OUTPUT->footer();

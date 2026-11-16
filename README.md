@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.3.0-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.3.1-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et premier parcours apprenant socratique, à difficulté constante. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -13,10 +13,11 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 ## Déjà présent
 
 - Parcours apprenant : une question à la fois ; analyse avant choix d’approfondissement, reformulation, indice ou progression.
-- Trois relances maximum par question initiale ; réponse attendue et preuve interne jamais rendues par la page apprenant.
+- De 0 à 10 relances maximum par question initiale, 3 par défaut ; réponse attendue et preuve interne jamais rendues par la page apprenant.
 - Tentatives persistantes, reprise après interruption, réponse conservée si son analyse échoue, verrous et contrôles de révision.
 - Bilan des seules questions abordées, distinguant réussite autonome, réussite avec aide, révision et absence d’évaluation.
 - Conservation aucune/bilan/complète après la tentative, données de travail temporaires, purge et Privacy API.
+- Fil de discussion continu inspiré des messageries : bulles du coach et de l’apprenant, envoi sans rechargement.
 - Position et panneaux conservés dans la préparation après soumission ; les erreurs restent prioritaires.
 - Pictogramme de robot « Assistant IA » dans le sélecteur d’activités.
 - Structure d'activité Moodle, table de configuration, capacités et interfaces FR/EN.
@@ -58,6 +59,9 @@ La conversation ChatGPT ayant servi au développement n'est pas un fournisseur a
 6. Accepter la politique IA native si nécessaire, puis demander une question. Cet appel utilise le fournisseur Moodle et peut consommer du crédit.
 7. Choisir une progression constante. Avec un compte étudiant inscrit, ouvrir **Ouvrir le coach**, puis démarrer une tentative.
    Voir le [scénario d’essai socratique](docs/LEARNER_SESSION.md) pour la reprise, les relances et le bilan.
+
+La mise à jour **0.3.1-dev** ajoute le plafond de relances, fixé à 3 pour les activités et tentatives existantes.
+Les tentatives 0.3.0 en cours restent reprenables.
 
 La mise à jour **0.3.0-dev** ajoute les tables de tentatives et d’échanges, ainsi qu’une durée de conservation de 30 jours
 par défaut. Remplacer les fichiers et terminer **Administration du site > Notifications**, sans désinstaller l’activité.

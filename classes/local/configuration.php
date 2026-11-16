@@ -53,6 +53,10 @@ final class configuration {
         if (filter_var($days, FILTER_VALIDATE_INT) === false || $days < 1 || $days > 3650) {
             $errors['retentiondays'] = 'invalidretentiondays';
         }
+        $followups = $data['maxfollowups'] ?? 3;
+        if (filter_var($followups, FILTER_VALIDATE_INT) === false || $followups < 0 || $followups > 10) {
+            $errors['maxfollowups'] = 'invalidmaxfollowups';
+        }
         return $errors;
     }
 }

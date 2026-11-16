@@ -37,7 +37,7 @@ Ne jamais initialiser les tests sur une base de production. La documentation off
 - Génération enseignant simulée, relecture après modification, jetons expirés ou réutilisés, référence/citation falsifiées et contrat JSON.
 - Formulaires Moodle réels : affichage, soumission et erreur de sélection vide.
 - Migration du schéma initial et de 0.2.5 vers les tentatives, sans perte des réglages ni des sources.
-- Sessions socratiques : une question à la fois, choix des trois types de relance, réussite avec/sans aide, trois relances maximum.
+- Sessions socratiques : une question à la fois, choix des trois types de relance, réussite avec/sans aide, plafond de relances configurable de 0 à 10.
 - Reprise, erreurs fournisseur, doubles soumissions, anciens formulaires, limites de tentatives et isolation des utilisateurs.
 - Refus du format IA invalide, de la citation inventée et de plusieurs interrogations dans une réponse.
 - Conservation des dialogues/bilans, purge, export et suppression Privacy API limités aux utilisateurs concernés.
@@ -84,3 +84,8 @@ Un test DOM vérifie que les cases de sélection restent imbriquées dans le pan
 Les régressions d’encodage PDF utilisent une table ToUnicode volontairement incomplète, sans embarquer de document utilisateur.
 Elles vérifient la préservation des accents, le marquage des glyphes illisibles, les avertissements par page,
 le refus au-delà des seuils absolu et relatif, la restauration du réglage global mbstring et le contrôle des citations.
+
+Les tests de présentation du fil vérifient l’ordre des échanges sur plusieurs questions, l’unicité de chaque commentaire,
+le rendu échappé des messages et brouillons, la présence d’un seul champ obligatoire et de sesskey dans les formulaires,
+et l’absence de nouvelle saisie pendant une analyse à réessayer. Les tests de session couvrent les limites 0 et 10,
+la conservation du fil selon le mode choisi et la reprise d’une tentative 0.3.0 après migration.

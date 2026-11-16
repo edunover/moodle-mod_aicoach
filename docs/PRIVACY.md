@@ -1,4 +1,4 @@
-# Données et confidentialité — 0.3.0-dev
+# Données et confidentialité — 0.3.1-dev
 
 La configuration de l’activité et la sélection des sources restent dans `aicoach` et `aicoach_sources`.
 Le corpus complet n’est pas copié en base par le module. La préparation enseignant reste sans historique de prévisualisations.
@@ -41,3 +41,8 @@ ni les dialogues, ni les clés ou messages bruts du fournisseur. Leur affichage 
 
 La préparation mémorise dans sessionStorage des positions et états d’affichage, par onglet/utilisateur/activité, consommés
 au retour et ignorés après dix minutes. Aucun contenu de source, réponse ou jeton n’y est enregistré.
+
+Le fil de conversation 0.3.1 n’ajoute aucune conservation locale : ni dialogue ni brouillon dans localStorage ou sessionStorage.
+Il affiche les échanges de travail de la tentative active. Une fois terminée, seule la conservation complète permet de relire
+le fil ; les autres modes gardent leur comportement antérieur. La limite de relances est un paramètre de tentative exporté
+avec les autres réglages.

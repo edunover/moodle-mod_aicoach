@@ -26,7 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->dirroot . '/course/moodleform_mod.php');
 
 /**
- * Activity settings. Session options are stored now for later implementation.
+ * Activity settings. Shared settings for preparation and learner sessions.
  *
  * @package    mod_aicoach
  * @copyright  2026 Christophe Coussement, EDUNOVER
@@ -45,12 +45,13 @@ class mod_aicoach_mod_form extends moodleform_mod {
         $mform->addRule('name', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
         $this->standard_intro_elements();
         $mform->addElement('static', 'scaffoldnotice', '', get_string('scaffoldnotice', 'mod_aicoach'));
-        foreach (['maxattempts' => 3, 'maxquestions' => 10] as $field => $default) {
+        foreach (['maxattempts' => 3, 'maxquestions' => 10, 'maxfollowups' => 3] as $field => $default) {
             $mform->addElement('text', $field, get_string($field, 'mod_aicoach'), ['size' => 5]);
             $mform->setType($field, PARAM_INT);
             $mform->setDefault($field, $default);
             $mform->addRule($field, null, 'required', null, 'client');
         }
+        $mform->addHelpButton('maxfollowups', 'maxfollowups', 'mod_aicoach');
         $mform->addHelpButton('maxattempts', 'maxattempts', 'mod_aicoach');
         $mform->addElement('select', 'difficulty', get_string('difficulty', 'mod_aicoach'), [
             1 => get_string('easy', 'mod_aicoach'),
