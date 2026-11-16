@@ -222,6 +222,11 @@ final class moodle_text_generator_test extends \advanced_testcase {
             $this->assertSame(get_string($expected, 'mod_aicoach'), $exception->getMessage());
             $this->assertStringNotContainsString('sk-test-private', $exception->getMessage());
             $this->assertStringNotContainsString('<script>', $exception->getMessage());
+            $diagnostics = json_decode($exception->debuginfo, true);
+            $this->assertSame('native_action_failed', $diagnostics['reason']);
+            $this->assertSame($code, $diagnostics['native_error_code']);
+            $this->assertStringNotContainsString('sk-test-private', $exception->debuginfo);
+            $this->assertStringNotContainsString('Private provider detail', $exception->debuginfo);
         }
     }
 

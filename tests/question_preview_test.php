@@ -220,7 +220,7 @@ final class question_preview_test extends \advanced_testcase {
         $parsed = \mod_aicoach\local\question_preview::parse("```json\n" . $valid . "\n```", $snapshot['passages']);
         $this->assertSame('Quel est le rôle du cron ?', $parsed['question']);
         $extra = json_decode($valid, true) + ['url' => 'https://example.invalid'];
-        foreach (['not json', '{}', '[]', json_encode($extra), str_repeat('x', 24001)] as $invalid) {
+        foreach (['not json', '[]', json_encode($extra), str_repeat('x', 24001)] as $invalid) {
             try {
                 \mod_aicoach\local\question_preview::parse($invalid, $snapshot['passages']);
                 $this->fail('Invalid JSON contract accepted');
@@ -244,6 +244,31 @@ final class question_preview_test extends \advanced_testcase {
         $parsed = \mod_aicoach\local\question_preview::parse($response, $passages);
         $this->assertSame($text, $parsed['quote']);
         $this->assertSame($passages['cm24']['url'], $parsed['url']);
+    }
+
+    /**
+     * The visible Astra response transcribed from the report meets the JSON contract.
+     *
+     * A screenshot cannot establish the original bytes or hidden characters; this
+     * fixture does not claim to reproduce the still-unexplained live rejection.
+     */
+    public function test_transcribed_astra_response(): void {
+        $this->resetAfterTest();
+        $quote = 'The roots of critical thinking can be traced back to ancient Greece, where the philosopher Socrates '
+            . "emphasized the importance of questioning assumptions and beliefs.\n\n"
+            . 'Socrates believed that knowledge could only be gained through questioning and examining one\'s own beliefs '
+            . 'and the beliefs of others. He encouraged his students to challenge conventional wisdom and to use logic '
+            . 'and reason to arrive at their own conclusions. This approach, known as the Socratic method, has become a '
+            . 'cornerstone of critical thinking.';
+        $source = 'Critical thinking is the process of analyzing and evaluating information to make informed decisions '
+            . 'and judgments. It is a skill that has been prized throughout history, with many notable figures '
+            . 'emphasizing its importance. ' . $quote . "\n\nOver the centuries, critical thinking has been refined.";
+        $passages = ['cm24' => ['text' => $source, 'title' => 'Critical thinking', 'url' => '/source/24']];
+        $response = file_get_contents(__DIR__ . '/fixtures/astra_preview.json');
+        $parsed = \mod_aicoach\local\question_preview::parse($response, $passages);
+        $this->assertSame($quote, $parsed['quote']);
+        $this->assertSame('cm24', $parsed['sourceid']);
+        $this->assertStringStartsWith('Expliquez le rôle de Socrate', $parsed['question']);
     }
 
     /**

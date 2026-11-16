@@ -13,3 +13,7 @@ L’acceptation de la politique IA est explicite, utilise le texte natif de Mood
 Le paramètre de conservation concerne uniquement les futures sessions apprenantes du module : `none`, `summary` et `full`. Il ne désactive ni les journaux natifs ni la conservation éventuelle chez le fournisseur.
 
 Avant d’ajouter des sessions, réponses ou bilans persistants, compléter la Privacy API pour ces nouvelles tables, puis tester les exports, suppressions et droits d’accès. Les sources du futur parcours apprenant doivent être relues avec ses propres permissions ; les droits de l’enseignant ne sont pas transférables.
+
+## Diagnostics de développement
+
+Depuis 0.2.3-dev, les erreurs interceptées peuvent émettre un rapport au niveau développeur Moodle pour un utilisateur ayant `moodle/site:config`. Le rapport contient des codes, mesures, types, versions, une empreinte SHA-256 de la réponse et une trace technique sans arguments. Aucun prompt, contenu généré, source, clé API ou message brut du fournisseur n’y est recopié. L’affichage ou la journalisation suit la configuration Moodle/PHP ; si les rapports sont journalisés, leur accès et leur durée de conservation relèvent du serveur. Le module ne crée pas de table de diagnostics.

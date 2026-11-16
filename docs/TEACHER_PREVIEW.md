@@ -1,4 +1,4 @@
-# Essai de la préparation enseignant — 0.2.2-dev
+# Essai de la préparation enseignant — 0.2.3-dev
 
 Utiliser une instance de test avec des contenus fictifs. Aucun essai réel n’est déclenché par l’installation, l’enregistrement de la sélection ou l’affichage du texte.
 
@@ -34,6 +34,22 @@ Un manque de crédit confirmé par le fournisseur indique désormais qu’un rec
 Pour un cours multilingue, demander une question en français à partir d’une source anglaise. La question et les éléments de réponse doivent être en français, mais la citation affichée doit reprendre le texte anglais original. Une IA qui remplace un saut de paragraphe par un espace est désormais acceptée, avec restitution des sauts de paragraphe de la source. Le prompt l’indique explicitement. Une traduction ou une reformulation est toujours refusée.
 
 Le rejet distingue maintenant une référence inconnue, une citation absente du texte après uniformisation des espaces et une citation de moins de cinq caractères. Pour analyser un rejet, consulter la réponse générée dans le rapport d’utilisation IA et comparer les champs `sourceid` et `quote` au texte transmis. La précision des nouveaux messages ne garantit pas que le modèle respectera toujours la consigne ; seuls les espaces et retours à la ligne peuvent différer. Le Coach restitue l’extrait original, sans accepter les reformulations, traductions ou assemblages de passages disjoints. Aucun nouvel appel payant automatique n’a été ajouté.
+
+## Diagnostics développeur — 0.2.3-dev
+
+Installer le ZIP comme mise à jour, puis terminer **Administration du site > Notifications**. Les paramètres et sélections sont conservés ; aucun changement de schéma n’est nécessaire.
+
+1. Se connecter comme administrateur, ou avec la capacité système `moodle/site:config`.
+2. Dans **Administration du site > Développement > Débogage**, choisir le niveau **DÉVELOPPEUR**. Activer l’affichage des messages pour les lire dans la page ; sinon le débogage Moodle les dirige vers les journaux PHP/serveur selon sa configuration.
+3. Reproduire une seule génération. En cas d’échec, relever le bloc `mod_aicoach diagnostic` sous le message général et la trace technique. Il n’y a aucun nouvel appel automatique.
+4. Relever `reason`, le champ éventuel, les mesures, `json_error_code` / `json_error_message`, ainsi que la version installée. Le rapport comporte l’empreinte SHA-256 du texte reçu pour comparer deux occurrences sans y recopier le texte.
+5. Corréler avec la même tentative dans le rapport natif d’utilisation IA : heure, modèle, statut et contenu généré. La capture seule ne permet pas de vérifier les octets ou les caractères invisibles.
+
+Exemples de motifs : `invalid_json`, `missing_field`, `field_not_string`, `field_too_long`, `unexpected_fields`, `unknown_source`, `quote_not_found`, `native_action_failed`. Une réponse `{}` signifie que l’IA n’a proposé aucune question fondée, conformément à la consigne ; ce cas est distinct d’un JSON invalide.
+
+Les détails sont masqués aux enseignants sans droit de configuration du site et quand le niveau développeur est désactivé. Les diagnostics du Coach n’incluent ni le corpus, ni la question/réponse, ni les messages bruts du fournisseur ou les arguments de la trace. Les journaux IA natifs restent la référence pour consulter le contenu de la tentative.
+
+La réponse Astra visible dans la capture du 16 novembre a été retranscrite dans une fixture : le parseur de la 0.2.2 et celui de la 0.2.3 acceptent cette transcription (question 136 caractères, réponse 507, citation 515). Cela ne démontre pas que les octets reçus sur le site étaient identiques. Le rejet réel reste à diagnostiquer avec ce rapport.
 
 ## Essais complémentaires
 

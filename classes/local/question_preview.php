@@ -142,37 +142,71 @@ final class question_preview {
      * @return array Validated output, with a URL supplied by Moodle rather than the model.
      */
     public static function parse(string $response, array $passages): array {
+        $diagnostics = [
+            'stage' => 'response_validation', 'response_bytes' => strlen($response),
+            'response_sha256' => hash('sha256', $response),
+        ];
         if (strlen($response) > 24000) {
-            throw new \moodle_exception('invalidairesponse', 'mod_aicoach');
+            throw new diagnostic_exception('invalidairesponse', 'response_too_large', $diagnostics + ['maximum_bytes' => 24000]);
         }
         $response = trim($response);
         // phpcs:ignore moodle.Strings.ForbiddenStrings.Found -- Literal Markdown fence, never executed.
         if (preg_match('/\A```(?:json)?\s*(.*?)\s*```\z/s', $response, $match)) {
             $response = $match[1];
         }
-        $data = json_decode($response, true);
-        if (!is_array($data) || count($data) !== 4) {
-            throw new \moodle_exception('invalidairesponse', 'mod_aicoach');
+        $data = json_decode($response);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new diagnostic_exception('invalidairesponse', 'invalid_json', $diagnostics + [
+                'json_error_code' => json_last_error(), 'json_error_message' => json_last_error_msg(),
+                'utf8_bom' => str_starts_with($response, "\xEF\xBB\xBF"),
+            ]);
+        }
+        if (!$data instanceof \stdClass) {
+            throw new diagnostic_exception('invalidairesponse', 'json_not_object', $diagnostics + ['actual_type' => gettype($data)]);
+        }
+        $data = (array) $data;
+        $diagnostics['field_count'] = count($data);
+        if (!$data) {
+            throw new diagnostic_exception('ainogroundedquestion', 'no_grounded_question', $diagnostics);
         }
         foreach (['question' => 1000, 'answer' => 3000, 'sourceid' => 60, 'quote' => 2000] as $key => $maximum) {
-            if (!isset($data[$key]) || !is_string($data[$key])) {
-                throw new \moodle_exception('invalidairesponse', 'mod_aicoach');
+            $fielddiagnostics = $diagnostics + ['field' => $key];
+            if (!array_key_exists($key, $data)) {
+                throw new diagnostic_exception('invalidairesponse', 'missing_field', $fielddiagnostics);
+            }
+            if (!is_string($data[$key])) {
+                throw new diagnostic_exception('invalidairesponse', 'field_not_string', $fielddiagnostics + [
+                    'actual_type' => gettype($data[$key]),
+                ]);
             }
             $data[$key] = trim($data[$key]);
-            if ($data[$key] === '' || \core_text::strlen($data[$key]) > $maximum) {
-                throw new \moodle_exception('invalidairesponse', 'mod_aicoach');
+            $length = \core_text::strlen($data[$key]);
+            if ($data[$key] === '') {
+                throw new diagnostic_exception('invalidairesponse', 'empty_field', $fielddiagnostics);
             }
+            if ($length > $maximum) {
+                throw new diagnostic_exception('invalidairesponse', 'field_too_long', $fielddiagnostics + [
+                    'length' => $length, 'maximum_length' => $maximum,
+                ]);
+            }
+        }
+        if (count($data) !== 4) {
+            throw new diagnostic_exception('invalidairesponse', 'unexpected_fields', $diagnostics);
         }
         $source = $passages[$data['sourceid']] ?? null;
         if (!$source) {
-            throw new \moodle_exception('invalidaisource', 'mod_aicoach');
+            throw new diagnostic_exception('invalidaisource', 'unknown_source', $diagnostics + ['source_count' => count($passages)]);
         }
         if (\core_text::strlen($data['quote']) < 5) {
-            throw new \moodle_exception('invalidaiquoteshort', 'mod_aicoach');
+            throw new diagnostic_exception('invalidaiquoteshort', 'quote_too_short', $diagnostics + [
+                'length' => \core_text::strlen($data['quote']), 'minimum_length' => 5,
+            ]);
         }
         $quotation = self::source_quotation($source['text'], $data['quote']);
         if ($quotation === null) {
-            throw new \moodle_exception('invalidaiquote', 'mod_aicoach');
+            throw new diagnostic_exception('invalidaiquote', 'quote_not_found', $diagnostics + [
+                'quote_length' => \core_text::strlen($data['quote']), 'source_length' => \core_text::strlen($source['text']),
+            ]);
         }
         $data['quote'] = $quotation;
         $data['url'] = $source['url'];

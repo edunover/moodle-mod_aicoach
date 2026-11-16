@@ -39,6 +39,8 @@ $string['aiendpointunavailable'] = 'The AI provider could not find the requested
     . 'to check the text generation settings in Moodle.';
 $string['aifailed'] = 'AI generation failed without a cause that the Coach can identify. Ask the administrator to '
     . 'check the Moodle AI usage report and, if needed, the server logs.';
+$string['ainogroundedquestion'] = 'The AI returned no question grounded in the selected sources. Review the sources and '
+    . 'learning objectives before trying again.';
 $string['ainoprovider'] = 'No available AI provider supports text generation. Ask the administrator to check the '
     . 'provider, its configuration and whether the Generate text action is enabled.';
 $string['aipaymentrequired'] = 'The AI provider requires payment before continuing. Ask the administrator to check billing '
@@ -88,7 +90,7 @@ $string['invalidaiquote'] = 'The AI quotation does not match the cited source, e
 $string['invalidaiquoteshort'] = 'The AI returned a quotation too short to verify. No question was accepted. The quotation '
     . 'must contain at least five characters.';
 $string['invalidairesponse'] = 'The AI response does not match the expected question format. No question was '
-    . 'accepted. Review the objectives before trying again.';
+    . 'accepted. Ask the administrator to check the Moodle AI usage report and developer diagnostics.';
 $string['invalidaisource'] = 'The AI returned a reference that does not match any selected source. No question was '
     . 'accepted. The response details can be checked in the Moodle AI usage report.';
 $string['invaliddifficulty'] = 'Choose a difficulty from 1 to 3.';

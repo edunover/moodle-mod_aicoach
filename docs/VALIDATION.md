@@ -1,5 +1,11 @@
 # Vérifications du 16 novembre 2026
 
+## Diagnostics 0.2.3-dev : validation en cours
+
+La version `2026111602` ajoute des diagnostics aux erreurs de validation et du gestionnaire natif et conserve les exceptions dans la page de préparation. Les contrôles de format et de citation restent stricts. Le retour `{}` a un message distinct.
+
+Vérifications locales : 39 fichiers PHP sans erreur de syntaxe, 89 clés FR/EN concordantes, 13 contrôles autonomes réussis. La transcription de la réponse Astra fournie en capture est acceptée par les parseurs 0.2.2 et 0.2.3. Les octets réellement reçus sur le site ne sont pas disponibles : la cause de son rejet reste inconnue. La matrice CI doit encore être exécutée sur ce code. Aucun appel IA réel n’a été effectué pour cette modification.
+
 ## Messages IA et citations 0.2.2-dev : 13 combinaisons réussies
 
 [Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43870589501), sur le commit `b0e14ce2fa5347e7d75be05344307a03d32e4c01` de la [pull request n° 5](https://github.com/edunover/moodle-mod_aicoach/pull/5).

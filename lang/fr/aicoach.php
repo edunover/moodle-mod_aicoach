@@ -40,6 +40,8 @@ $string['aiendpointunavailable'] = 'Le fournisseur IA ne trouve pas le modèle o
 $string['aifailed'] = 'La génération IA a échoué sans cause identifiable par le Coach. Demandez à l’administrateur '
     . 'de consulter le rapport d’utilisation IA de Moodle et, si nécessaire, les journaux du '
     . 'serveur.';
+$string['ainogroundedquestion'] = 'L’IA n’a proposé aucune question fondée sur les sources sélectionnées. Vérifiez les sources '
+    . 'et les objectifs pédagogiques avant de réessayer.';
 $string['ainoprovider'] = 'Aucun fournisseur IA disponible ne prend en charge la génération de texte. Demandez à '
     . 'l’administrateur de vérifier le fournisseur, sa configuration et l’activation de l’action « '
     . 'Générer texte ».';
@@ -96,7 +98,7 @@ $string['invalidaiquote'] = 'L’extrait cité par l’IA ne correspond pas au t
 $string['invalidaiquoteshort'] = 'L’IA a renvoyé une citation trop courte pour être vérifiée. Aucune question n’a été '
     . 'acceptée. La citation doit contenir au moins cinq caractères.';
 $string['invalidairesponse'] = 'La réponse IA ne respecte pas le format attendu. Aucune question n’a été '
-    . 'acceptée. Vérifiez les objectifs avant de réessayer.';
+    . 'acceptée. Demandez à l’administrateur de consulter le rapport d’utilisation IA de Moodle et les diagnostics développeur.';
 $string['invalidaisource'] = 'L’IA a renvoyé une référence qui ne correspond à aucune source sélectionnée. Aucune '
     . 'question n’a été acceptée. Le détail de la réponse est consultable dans le rapport '
     . 'd’utilisation IA de Moodle.';

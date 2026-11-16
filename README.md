@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.2.2-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.2.3-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et prévisualisation d’une question IA. Le parcours apprenant reste à développer.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -51,6 +51,8 @@ La conversation ChatGPT ayant servi au développement n'est pas un fournisseur a
 6. Accepter la politique IA native si nécessaire, puis demander une question. Cet appel utilise le fournisseur Moodle et peut consommer du crédit.
 
 Pour mettre à jour une installation du socle `0.1.0-dev`, remplacer les fichiers puis lancer la mise à niveau Moodle. La migration `2026111501` crée la table des références de sources et préserve les paramètres existants. La nouvelle capacité `mod/aicoach:preview` est attribuée par défaut aux enseignants éditeurs et gestionnaires. [Procédure d’essai](docs/TEACHER_PREVIEW.md).
+
+La version `0.2.3-dev` ajoute des diagnostics précis aux erreurs interceptées : motif du rejet, erreur JSON, champ concerné, longueur et limite, taille et empreinte SHA-256 de la réponse, versions installées et trace sans arguments. Ils passent par le débogage natif de Moodle au niveau **DÉVELOPPEUR**, uniquement pour les utilisateurs autorisés à configurer le site. L’affichage ou l’envoi aux journaux du serveur suit le réglage Moodle. Aucun prompt, réponse complète, clé ou message brut du fournisseur n’est recopié dans ces diagnostics. Le message générique ne demande plus de modifier les objectifs sans preuve. Une réponse `{}` bénéficie d’un message distinct. [Diagnostic et essai](docs/TEACHER_PREVIEW.md#diagnostics-développeur--023-dev).
 
 La version `0.2.2-dev` distingue les erreurs de crédit API, de quota, de limitation temporaire et de configuration du fournisseur. Les messages proposent une action sans afficher les détails bruts du fournisseur. Les rejets distinguent une référence de source inconnue et une citation non conforme ; le prompt précise que la citation doit rester dans la langue originale de la source. Les différences d’espaces et de retours à la ligne sont tolérées, puis la citation est remplacée par l’extrait original vérifié. Les changements de mots restent refusés. Moodle peut masquer la cause précise : une réponse 429 sans détail reste alors décrite comme une limite d’utilisation à vérifier.
 
