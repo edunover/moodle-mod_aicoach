@@ -32,7 +32,7 @@ final class source_material {
      *
      * @param int $courseid Course ID.
      * @param int $cmid Source course module ID.
-     * @return \cm_info Accessible Page or Book.
+     * @return \cm_info Accessible Page, Book or PDF File resource.
      */
     public static function readable_module(int $courseid, int $cmid): \cm_info {
         course_access::require_access($courseid);
@@ -44,7 +44,7 @@ final class source_material {
         ) {
             throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
         }
-        $capability = $cm->modname === 'page' ? 'mod/page:view' : 'mod/book:read';
+        $capability = ['page' => 'mod/page:view', 'book' => 'mod/book:read', 'resource' => 'mod/resource:view'][$cm->modname];
         if (!has_capability($capability, \context_module::instance($cmid))) {
             throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
         }
@@ -52,7 +52,7 @@ final class source_material {
     }
 
     /**
-     * Extract complete text passages without fetching files or external content.
+     * Extract text passages from Moodle content without fetching external content.
      *
      * @param int $courseid Course ID.
      * @param int[] $ids Selected course module IDs.
@@ -81,6 +81,11 @@ final class source_material {
                         'title' => $name, 'text' => $text,
                         'url' => (new \moodle_url('/mod/page/view.php', ['id' => $id]))->out(false),
                     ];
+                }
+            } else if ($cm->modname === 'resource') {
+                foreach (pdf_source::extract($cm) as $key => $passage) {
+                    $passages[$key] = $passage;
+                    self::check_size($passages);
                 }
             } else {
                 $hiddenparent = false;

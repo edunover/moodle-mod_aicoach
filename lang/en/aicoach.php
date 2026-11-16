@@ -65,11 +65,11 @@ $string['emptysource'] = 'A selected source has no extractable text. Check for e
 $string['expectedanswer'] = 'Expected answer elements';
 $string['expiredpreview'] = 'This generation request has expired or has already been used. Reload the '
     . 'preparation page and review the text again.';
-$string['extractedtext'] = 'Text prepared for AI';
-$string['extractionnotice'] = 'Review the full text below before generation. Hidden Book chapters and their '
-    . 'subchapters are excluded. Empty chapters, files, images, audio, video and '
-    . 'external pages are not extracted. Dynamic content filters are not executed. This '
-    . 'preview uses your own access rights.';
+$string['extractedtext'] = 'Preview the information source';
+$string['extractionnotice'] = 'Review the text below before generation. Hidden Book chapters and their subchapters are '
+    . 'excluded. Only the PDF text layer is extracted: scanned pages, images, diagrams and media are '
+    . 'not read. External files are not downloaded and dynamic filters are not executed. This preview '
+    . 'uses your own access rights.';
 $string['generatedquestion'] = 'Generated question';
 $string['generatequestion'] = 'Generate one question from the reviewed text';
 $string['generationnotice'] = 'Generation sends the saved objectives and the text shown above to the AI '
@@ -109,12 +109,22 @@ $string['medium'] = 'Medium';
 $string['missingsources'] = 'Some saved sources are no longer available. Saving a new selection removes their '
     . 'references.';
 $string['modulename'] = 'AI Coach';
-$string['modulename_help'] = 'Formative coaching activity under development. Teachers can select Pages and '
-    . 'Books, inspect their text and generate a question preview. Learner sessions are '
-    . 'not available yet.';
+$string['modulename_help'] = 'Formative coaching activity under development. Teachers can select Pages, Books and PDF File '
+    . 'resources, inspect their text and generate a question preview. Learner sessions are not '
+    . 'available yet.';
 $string['modulenameplural'] = 'AI Coaches';
 $string['objectives'] = 'Learning objectives';
 $string['opensource'] = 'Open the source';
+$string['pdfencrypted'] = 'This PDF is protected or encrypted. Upload an unencrypted copy that you are authorised to use.';
+$string['pdfnotext'] = 'No usable text was found in this PDF. If the document is scanned, apply optical character '
+    . 'recognition (OCR), then replace the course file.';
+$string['pdfpage'] = 'page {$a}';
+$string['pdftoolarge'] = 'This PDF exceeds a reading limit: 5 MiB, 100 pages or excessive internal complexity. Split or '
+    . 'simplify the document and try again. No partial text has been accepted.';
+$string['pdfunavailable'] = 'The main file of this resource must be a PDF stored locally in Moodle. External file links and '
+    . 'aliases are not supported.';
+$string['pdfunreadable'] = 'The text could not be extracted from this PDF. It may be damaged or use an unsupported encoding. '
+    . 'Try exporting it again as a PDF with a text layer.';
 $string['pluginadministration'] = 'AI Coach administration';
 $string['pluginname'] = 'AI Coach';
 $string['preparation'] = 'Prepare sources and preview a question';
@@ -135,11 +145,13 @@ $string['progression_help'] = 'Constant keeps the initial difficulty. Progressiv
 $string['progression_progressive'] = 'Easy to difficult';
 $string['questionpreview'] = 'Question preview';
 $string['savedobjectives'] = 'Saved objectives:';
-$string['savesources'] = 'Save and preview the text';
-$string['scaffoldnotice'] = 'Teacher preparation is available: select Pages and Books, review their text and '
-    . 'preview an AI question. Learner dialogue and assessment are not yet enabled.';
-$string['selectionhelp'] = 'Select up to 20 Pages or Books. Other activity types are listed for information.';
-$string['selectsources'] = 'Select at least one Page or Book.';
+$string['savesources'] = 'Save and preview the information source';
+$string['scaffoldnotice'] = 'Teacher preparation is available: select Pages, Books and PDF File resources, review their text '
+    . 'and preview an AI question. Learner dialogue and assessment are not enabled yet.';
+$string['selectionhelp'] = 'Select up to 20 Pages, Books or File resources whose main file is a locally stored PDF. Other '
+    . 'content is listed for information. Each PDF is limited to 5 MiB and 100 pages. Scanned PDFs '
+    . 'require prior optical character recognition (OCR).';
+$string['selectsources'] = 'Select at least one Page, Book or PDF File resource.';
 $string['sourceinventory'] = 'Course source inventory';
 $string['sourcequotation'] = 'Verified source quotation';
 $string['sourcetoolarge'] = 'The selection exceeds the preview limit of 40000 bytes or 100 passages. Select '
@@ -154,4 +166,4 @@ $string['teacherreview'] = 'Teacher preview: review the question and expected an
     . 'taken place.';
 $string['toomanysources'] = 'Select no more than 20 sources.';
 $string['type'] = 'Type';
-$string['unsupported'] = 'Not supported in the first milestone';
+$string['unsupported'] = 'This content is not supported';

@@ -1,5 +1,39 @@
 # Vérifications du 16 novembre 2026
 
+## Version 0.2.4-dev : panneaux imbriqués et PDF
+
+[Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43885639111), sur le commit
+`39091b3843d10182ae9c1572011cb0ac6187bd96` de la [pull request n° 7](https://github.com/edunover/moodle-mod_aicoach/pull/7).
+
+| Moodle réellement installé | PHP réellement testé | Résultat PHPUnit par combinaison |
+| --- | --- | --- |
+| 4.5.16 LTS | 8.1.34, 8.2.35, 8.3.36 | 94 tests, 530 assertions : OK |
+| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 94 tests, 533 assertions : OK |
+| 5.1.9 | 8.2.35, 8.3.36, 8.4.27 | 94 tests, 533 assertions : OK |
+| 5.2.5 | 8.3.36, 8.4.27 | 94 tests, 533 assertions : OK |
+| 5.3.1 LTS | 8.3.36, 8.4.27 | 94 tests, 533 assertions : OK |
+
+Les 13 environnements ont réussi l’installation Moodle, la syntaxe PHP, Moodle Code Checker et PHPDoc Checker
+avec zéro avertissement autorisé, la structure du plugin et PHPUnit : **1 222 exécutions de tests réussies**.
+La suite compte 94 méthodes dans 15 fichiers. PHPUnit 9.6.34 sur Moodle 4.5 ; PHPUnit 11.5.55 sur 5.0 à 5.2,
+11.5.56 sur 5.3. Les appels IA sont simulés, sans consommation de crédit fournisseur.
+
+Un test DOM du formulaire Moodle confirme l’imbrication de deux sections et de leurs cases à cocher dans le panneau
+principal. Les panneaux de sources et de question utilisent des éléments HTML `details` natifs, ouverts au départ.
+Les libellés FR/EN sont adaptés ; la question générée reste dans son panneau.
+
+Les nouveaux tests utilisent de vrais PDF avec xref, streams compressés ou non, texte accentué et images : ordre et
+numéros des pages, absence de texte, chiffrement, document invalide, limites de fichier/pages/corpus/décompression/récursion,
+fichier principal non PDF, droits, autre cours, suppression et remplacement du PDF avant génération.
+La bibliothèque PDFParser 2.13.1 est embarquée et isolée ; les 48 fichiers amont ont été vérifiés contre leurs empreintes Git
+après retrait de la transformation d’espace de noms. Les adaptations de bornage restent dans le code du plugin.
+
+En local, la syntaxe des 92 fichiers PHP, les smoke tests existants et les essais du lecteur sur des PDF réels ont réussi.
+Le PDF synthétique multipage a également été relu avec `pdftotext`. Le ZIP inclut le lecteur et sa licence.
+La vérification visuelle dans le thème de l’instance utilisateur reste à faire. Les limites documentées sont 5 Mio et
+100 pages par PDF, 20 sources, 100 passages et 40 000 octets de corpus total. Les PDF scannés nécessitent un OCR préalable.
+Aucune session apprenant n’est ajoutée. Aucune migration de schéma n’est nécessaire.
+
 ## Version 0.2.3-dev : 13 combinaisons réussies
 
 [Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43878278178), sur le commit `39911b23ed3196e7df3e854ed4fd3079d3fb504d` de la [pull request n° 6](https://github.com/edunover/moodle-mod_aicoach/pull/6).

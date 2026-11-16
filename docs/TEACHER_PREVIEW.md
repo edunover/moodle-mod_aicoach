@@ -62,10 +62,29 @@ La réponse Astra visible dans la capture du 16 novembre a été retranscrite da
 
 ## Limites de cette version
 
-Maximum 20 sources, 100 passages et 40 000 octets de corpus sérialisé. Les chapitres masqués et leurs sous-chapitres sont toujours exclus. Les chapitres vides sont ignorés ; un Livre sans texte exploitable est refusé. Les fichiers, médias et pages externes ne sont pas téléchargés. Les filtres dynamiques ne sont pas exécutés ; vérifier notamment les contenus multilingues dans la prévisualisation.
+Maximum 20 sources, 100 passages et 40 000 octets de corpus sérialisé. Les chapitres masqués et leurs sous-chapitres sont toujours exclus. Les chapitres vides sont ignorés ; un Livre sans texte exploitable est refusé. Les PDF locaux des ressources Fichier sont lus sur le serveur. Les autres fichiers, médias et pages externes ne sont pas téléchargés. Les filtres dynamiques ne sont pas exécutés ; vérifier notamment les contenus multilingues dans la prévisualisation.
 
 La préparation utilise les droits de l’enseignant connecté. Elle ne constitue pas une autorisation de transmettre ces mêmes contenus à un apprenant. Le futur parcours apprenant devra utiliser ses propres droits à chaque requête.
 
 ## État des essais connectés
 
 Le propriétaire a confirmé un essai manuel réussi de la 0.2.2 sur Moodle 5.3 avec Astra, capture du résultat à l’appui. Cet essai valide ce parcours ponctuel ; il ne permet pas d’expliquer le rejet précédent. Aucun appel réel n’a été effectué par l’assistant pour la 0.2.3. L’affichage du diagnostic en situation d’échec reste à vérifier sur le site.
+
+## Panneaux et Fichiers PDF (0.2.4)
+
+1. Vérifier que les sections du cours sont à l’intérieur du panneau « Préparer les sources et prévisualiser une question ».
+   Replier ce panneau doit masquer les objectifs et toutes les sections. Les sections restent repliables individuellement.
+2. Utiliser « Enregistrer et prévisualiser la source d’information ». Les panneaux « Prévisualiser la source d’information »
+   et « Prévisualisation d’une question » sont ouverts au départ et repliables au clavier comme à la souris.
+   La question générée reste dans le troisième panneau.
+3. Ajouter une ressource Fichier avec un PDF de quelques pages contenant du texte accentué, une page illustrée et une page de texte.
+   Cocher le PDF, enregistrer et comparer le texte avec le document. Vérifier les numéros des pages et le lien vers la ressource.
+   Les pages sans texte sont ignorées, sans décaler les numéros suivants. Vérifier l’ordre de lecture, notamment pour les colonnes.
+4. Essayer un PDF entièrement scanné : message demandant un OCR préalable. Essayer un PDF chiffré, endommagé, supérieur à 5 Mio
+   ou 100 pages : refus explicite. Un corpus dépassant 40 000 octets/100 passages est refusé, jamais tronqué.
+5. Remplacer le PDF dans un autre onglet après la prévisualisation : l’ancien bouton de génération doit refuser l’appel IA.
+6. Vérifier qu’un fichier HTML avec un PDF secondaire n’est pas proposé comme PDF, qu’un PDF supprimé n’est plus lisible et que
+   le retrait du droit `mod/resource:view` bloque l’extraction. Les fichiers référencés dans un dépôt externe ne sont pas extraits.
+
+Ces tests portent sur les ressources Fichier du cours, pas sur les PDF incorporés dans une Page, les dossiers ou les URL externes.
+La lecture est locale et ne consomme pas de crédit IA ; seul le bouton de génération fait appel au fournisseur Moodle.

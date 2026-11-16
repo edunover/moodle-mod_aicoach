@@ -2,3 +2,13 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
+.aicoach-source-section > summary,
+.aicoach-panel > summary {
+    cursor: pointer;
+    padding: .5rem;
+    border-bottom: 1px solid #dee2e6;
+}
+.aicoach-source-section {
+    margin-left: 1rem;
+}

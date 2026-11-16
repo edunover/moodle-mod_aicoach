@@ -1,6 +1,6 @@
 # Données et confidentialité
 
-La version 0.2.0-dev conserve les paramètres de l’activité, les objectifs et les identifiants des ressources sélectionnées (`aicoach_sources`). Elle ne stocke ni copie du corpus extrait, ni question générée, ni dialogue apprenant.
+La version 0.2.4-dev conserve les paramètres de l’activité, les objectifs et les identifiants des ressources sélectionnées (`aicoach_sources`). Elle ne stocke ni copie du corpus extrait, ni question générée, ni dialogue apprenant.
 
 La génération enseignant transmet l’utilisateur et le contexte courants au sous-système natif `core_ai`. Le prompt contient les objectifs, la difficulté, la langue et le texte des sources sélectionnées. Le plugin n’ajoute ni nom ni courriel de l’utilisateur. Les sources elles-mêmes peuvent contenir des informations personnelles : leur prévisualisation permet à l’enseignant de vérifier ce qu’il transmet.
 
@@ -17,3 +17,12 @@ Avant d’ajouter des sessions, réponses ou bilans persistants, compléter la P
 ## Diagnostics de développement
 
 Depuis 0.2.3-dev, les erreurs interceptées peuvent émettre un rapport au niveau développeur Moodle pour un utilisateur ayant `moodle/site:config`. Le rapport contient des codes, mesures, types, versions, une empreinte SHA-256 de la réponse et une trace technique sans arguments. Aucun prompt, contenu généré, source, clé API ou message brut du fournisseur n’y est recopié. L’affichage ou la journalisation suit la configuration Moodle/PHP ; si les rapports sont journalisés, leur accès et leur durée de conservation relèvent du serveur. Le module ne crée pas de table de diagnostics.
+
+## Lecture des PDF
+
+Le PDF principal d’une ressource Fichier est lu depuis le stockage Moodle avec les droits de l’utilisateur courant.
+Seul son texte extrait entre dans le corpus affiché puis, après demande de génération, dans le prompt natif `core_ai`.
+Le PDF binaire, ses pièces jointes et son empreinte de fichier ne sont pas transmis au fournisseur.
+L’extraction n’effectue aucune requête à un service externe et n’enregistre pas de copie persistante du texte.
+Les alias de dépôts externes sont refusés sans synchronisation. Les données et permissions du fichier d’origine
+restent gérées par la ressource Fichier Moodle.

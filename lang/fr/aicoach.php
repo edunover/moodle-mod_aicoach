@@ -69,12 +69,12 @@ $string['emptysource'] = 'Une source sélectionnée ne contient aucun texte expl
 $string['expectedanswer'] = 'Éléments de réponse attendus';
 $string['expiredpreview'] = 'Cette demande de génération a expiré ou a déjà été utilisée. Rechargez la page '
     . 'de préparation et vérifiez à nouveau le texte.';
-$string['extractedtext'] = 'Texte préparé pour l’IA';
-$string['extractionnotice'] = 'Vérifiez le texte complet ci-dessous avant la génération. Les chapitres masqués '
-    . 'des Livres et leurs sous-chapitres sont exclus. Les chapitres vides, fichiers, '
-    . 'images, sons, vidéos et pages externes ne sont pas extraits. Les filtres de '
-    . 'contenu dynamique ne sont pas exécutés. Cette prévisualisation utilise vos '
-    . 'propres droits d’accès.';
+$string['extractedtext'] = 'Prévisualiser la source d’information';
+$string['extractionnotice'] = 'Vérifiez le texte ci-dessous avant la génération. Les chapitres masqués des Livres et leurs '
+    . 'sous-chapitres sont exclus. Seule la couche de texte des PDF est extraite : les pages scannées, '
+    . 'images, schémas et médias ne sont pas lus. Les fichiers externes ne sont pas téléchargés et les '
+    . 'filtres dynamiques ne sont pas exécutés. Cette prévisualisation utilise vos propres droits '
+    . 'd’accès.';
 $string['generatedquestion'] = 'Question générée';
 $string['generatequestion'] = 'Générer une question à partir du texte vérifié';
 $string['generationnotice'] = 'La génération transmet les objectifs enregistrés et le texte affiché ci-dessus '
@@ -118,12 +118,22 @@ $string['medium'] = 'Intermédiaire';
 $string['missingsources'] = 'Certaines sources enregistrées ne sont plus disponibles. L’enregistrement d’une '
     . 'nouvelle sélection supprime leurs références.';
 $string['modulename'] = 'Coach IA';
-$string['modulename_help'] = 'Activité de coaching formatif en développement. L’enseignant peut sélectionner '
-    . 'des Pages et Livres, vérifier leur texte et générer une question de '
-    . 'prévisualisation. Les sessions apprenantes ne sont pas encore disponibles.';
+$string['modulename_help'] = 'Activité de coaching formatif en développement. Les enseignants peuvent sélectionner des Pages, '
+    . 'Livres et Fichiers PDF, vérifier leur texte et générer une question de prévisualisation. Les '
+    . 'sessions apprenants ne sont pas encore disponibles.';
 $string['modulenameplural'] = 'Coachs IA';
 $string['objectives'] = 'Objectifs pédagogiques';
 $string['opensource'] = 'Ouvrir la source';
+$string['pdfencrypted'] = 'Ce PDF est protégé ou chiffré. Déposez une copie non chiffrée que vous êtes autorisé à utiliser.';
+$string['pdfnotext'] = 'Aucun texte exploitable n’a été trouvé dans ce PDF. Si le document est scanné, appliquez une '
+    . 'reconnaissance de texte (OCR), puis remplacez le fichier dans le cours.';
+$string['pdfpage'] = 'page {$a}';
+$string['pdftoolarge'] = 'Ce PDF dépasse une limite de lecture : 5 Mio, 100 pages ou un volume interne trop important. '
+    . 'Divisez ou simplifiez le document, puis réessayez. Aucun texte partiel n’a été accepté.';
+$string['pdfunavailable'] = 'Le fichier principal de cette ressource doit être un PDF déposé localement dans Moodle. Les '
+    . 'liens et alias vers des fichiers externes ne sont pas pris en charge.';
+$string['pdfunreadable'] = 'Le texte de ce PDF n’a pas pu être extrait. Le fichier peut être endommagé ou utiliser un '
+    . 'encodage non pris en charge. Essayez de le réexporter en PDF avec une couche de texte.';
 $string['pluginadministration'] = 'Administration du Coach IA';
 $string['pluginname'] = 'Coach IA';
 $string['preparation'] = 'Préparer les sources et prévisualiser une question';
@@ -147,13 +157,14 @@ $string['progression_help'] = 'Constante conserve la difficulté initiale. Progr
 $string['progression_progressive'] = 'Du facile au difficile';
 $string['questionpreview'] = 'Prévisualisation d’une question';
 $string['savedobjectives'] = 'Objectifs enregistrés :';
-$string['savesources'] = 'Enregistrer et prévisualiser le texte';
-$string['scaffoldnotice'] = 'La préparation enseignant est disponible : sélection de Pages et Livres, '
-    . 'vérification du texte et prévisualisation d’une question IA. Le dialogue et '
-    . 'l’évaluation des apprenants ne sont pas encore activés.';
-$string['selectionhelp'] = 'Sélectionnez au maximum 20 Pages ou Livres. Les autres types d’activités sont '
-    . 'affichés à titre indicatif.';
-$string['selectsources'] = 'Sélectionnez au moins une Page ou un Livre.';
+$string['savesources'] = 'Enregistrer et prévisualiser la source d’information';
+$string['scaffoldnotice'] = 'La préparation enseignant est disponible : sélection de Pages, Livres et Fichiers PDF, '
+    . 'vérification du texte et prévisualisation d’une question IA. Le dialogue et l’évaluation des '
+    . 'apprenants ne sont pas encore activés.';
+$string['selectionhelp'] = 'Sélectionnez au maximum 20 Pages, Livres ou ressources Fichier dont le fichier principal est un '
+    . 'PDF local. Les autres contenus sont affichés à titre indicatif. Limites par PDF : 5 Mio et 100 '
+    . 'pages. Les PDF scannés nécessitent une reconnaissance de texte (OCR) préalable.';
+$string['selectsources'] = 'Sélectionnez au moins une Page, un Livre ou un Fichier PDF.';
 $string['sourceinventory'] = 'Inventaire des sources du cours';
 $string['sourcequotation'] = 'Citation vérifiée dans la source';
 $string['sourcetoolarge'] = 'La sélection dépasse la limite de prévisualisation de 40 000 octets ou de 100 '
@@ -169,4 +180,4 @@ $string['teacherreview'] = 'Prévisualisation enseignant : relisez la question e
     . 'évaluation d’apprenant n’a eu lieu.';
 $string['toomanysources'] = 'Sélectionnez au maximum 20 sources.';
 $string['type'] = 'Type';
-$string['unsupported'] = 'Non pris en charge dans la première étape';
+$string['unsupported'] = 'Ce contenu n’est pas pris en charge';

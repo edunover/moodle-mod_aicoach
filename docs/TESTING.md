@@ -33,7 +33,7 @@ Ne jamais initialiser les tests sur une base de production. La documentation off
 - Inventaire limité au cours et refus d'accès aux apprenants.
 - Appel natif avec contexte/utilisateur/prompt exacts, politique IA, usurpation d’utilisateur, échec fournisseur et réponse vide.
 - Sélection persistante, isolation inter-cours, remplacement et nettoyage lors de la suppression.
-- Extraction Page/Livre, chapitres masqués, restrictions de disponibilité, capacités, suppression de sources et limites de volume.
+- Extraction Page/Livre/PDF, chapitres masqués, restrictions de disponibilité, capacités, suppression de sources et limites de volume.
 - Génération enseignant simulée, relecture après modification, jetons expirés ou réutilisés, référence/citation falsifiées et contrat JSON.
 - Formulaires Moodle réels : affichage, soumission et erreur de sélection vide.
 - Migration du schéma initial et déclaration des métadonnées de confidentialité.
@@ -71,3 +71,8 @@ Références : https://moodledev.io/general/development/tools/phpunit et https:/
 ## Essais réels autorisés
 
 Le propriétaire a préparé une instance Moodle 5.3 avec un fournisseur OpenAI natif et a autorisé l'utilisation de son crédit API pour des essais ciblés. La clé reste dans la configuration Moodle. L'URL et l'accès à cette instance restent à fournir avant un essai connecté. Commencer avec des échanges courts et des contenus fictifs. Cette autorisation ne transforme pas la CI en tests payants.
+
+Les PDF de test sont de vrais documents générés en mémoire : tables xref, encodage WinAnsi, streams Flate ou non compressés,
+plusieurs pages et images XObject. Les tests couvrent l’extraction accentuée, les numéros de page, les erreurs de lecture/chiffrement,
+les bornes de taille/pages/texte/décompression/récursion, le fichier principal, les permissions, la suppression et les révisions.
+Un test DOM vérifie que les cases de sélection restent imbriquées dans le panneau de préparation.
