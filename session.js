@@ -126,7 +126,8 @@
             if (busy) {
                 return;
             }
-            const destination = new URL(form.action, window.location.href);
+            // The hidden field named "action" shadows HTMLFormElement.action.
+            const destination = new URL(form.getAttribute('action'), window.location.href);
             if (destination.origin !== window.location.origin) {
                 return;
             }

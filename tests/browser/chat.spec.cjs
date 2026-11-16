@@ -81,8 +81,8 @@ for (const [label, width, height, footer, internal] of [
         await page.setViewportSize({width, height: Math.max(480, height - 240)});
         await expect.poll(() => page.evaluate(() => {
             const footer = document.getElementById('sticky-footer');
-            return document.querySelector('.aicoach-chat-composer').getBoundingClientRect().bottom <=
-                (footer ? footer.getBoundingClientRect().top : innerHeight);
-        })).toBe(true);
+            return Math.ceil(document.querySelector('.aicoach-chat-composer').getBoundingClientRect().bottom -
+                (footer ? footer.getBoundingClientRect().top : innerHeight));
+        })).toBeLessThanOrEqual(0);
     });
 }

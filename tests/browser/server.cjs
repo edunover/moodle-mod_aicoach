@@ -63,6 +63,9 @@ http.createServer(async (req, res) => {
     if (url.pathname === '/login/index.php') {
         return res.end('<form id="login">Please sign in. PRIVATE_RESPONSE</form>');
     }
+    if (!['/', '/session.php'].includes(url.pathname)) {
+        res.writeHead(404); return res.end('Unexpected form destination');
+    }
     if (req.method === 'GET' && !states.has(key)) {
         states.set(key, {revision: 0, posts: 0, analyses: 0, messages: []});
     }
