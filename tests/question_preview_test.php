@@ -193,11 +193,12 @@ final class question_preview_test extends \advanced_testcase {
      */
     public function test_unfounded_response(): void {
         [$activity, $page, $snapshot] = $this->reviewed();
-        foreach ([
+        $cases = [
             ['sourceid', 'outside', 'invalidaisource'],
             ['quote', 'Une citation inventée.', 'invalidaiquote'],
             ['quote', 'cron', 'invalidaiquoteshort'],
-        ] as [$key, $value, $expected]) {
+        ];
+        foreach ($cases as [$key, $value, $expected]) {
             $response = json_decode($this->response($snapshot), true);
             $response[$key] = $value;
             try {
@@ -254,10 +255,11 @@ final class question_preview_test extends \advanced_testcase {
             'cm24' => ['text' => 'Socrates is known for his method of questioning.', 'title' => 'Socrates', 'url' => '/source/24'],
             'cm25' => ['text' => 'Aristotle was a student of Plato.', 'title' => 'Aristotle', 'url' => '/source/25'],
         ];
-        foreach ([
+        $cases = [
             'Socrate est connu pour sa méthode de questionnement.',
             'Aristotle was a student of Plato.',
-        ] as $quote) {
+        ];
+        foreach ($cases as $quote) {
             $response = json_encode([
                 'question' => 'Pour quelle méthode Socrate est-il connu ?',
                 'answer' => 'Sa méthode de questionnement.', 'sourceid' => 'cm24', 'quote' => $quote,
@@ -313,12 +315,13 @@ final class question_preview_test extends \advanced_testcase {
         $this->resetAfterTest();
         $source = "Socrates questioned beliefs.\n\nPlato taught Aristotle.\n\nKant studied reason.";
         $passages = ['cm24' => ['text' => $source, 'title' => 'Philosophers', 'url' => '/source/24']];
-        foreach ([
+        $cases = [
             'Socrates questioned beliefs. Kant studied reason.',
             'Socrates questioned beliefs. Plato never taught Aristotle.',
             'Socrates questioned beliefs! Plato taught Aristotle.',
             'socrates questioned beliefs. Plato taught Aristotle.',
-        ] as $quote) {
+        ];
+        foreach ($cases as $quote) {
             $response = json_encode([
                 'question' => 'Expliquez les liens entre ces philosophes.', 'answer' => 'Ils questionnent les idées.',
                 'sourceid' => 'cm24', 'quote' => $quote,

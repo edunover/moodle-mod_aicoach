@@ -244,14 +244,15 @@ final class moodle_text_generator_test extends \advanced_testcase {
     public function test_usage_limits_are_not_confused(): void {
         [$user, $context] = $this->actor();
         manager::user_policy_accepted($user->id, $context->id);
-        foreach ([
+        $cases = [
             ['insufficient_quota', 'aiquotaexhausted'],
             ['You exceeded your current quota, please check your plan and billing details.', 'aiquotaexhausted'],
             ['Rate limit reached for requests per minute.', 'airatelimited'],
             ['Too many requests.', 'airatelimited'],
             ['An error occurred. Contact your administrator.', 'aiusagelimit'],
             ['This AI service has reached its request limit. Try again later.', 'aiusagelimit'],
-        ] as [$detail, $expected]) {
+        ];
+        foreach ($cases as [$detail, $expected]) {
             $this->assert_failure_message($user, $context, 429, $detail, $expected);
         }
     }
@@ -262,11 +263,12 @@ final class moodle_text_generator_test extends \advanced_testcase {
     public function test_other_provider_failures(): void {
         [$user, $context] = $this->actor();
         manager::user_policy_accepted($user->id, $context->id);
-        foreach ([
+        $cases = [
             -1 => 'ainoprovider', 400 => 'airequestrejected', 401 => 'aiauthfailed',
             402 => 'aipaymentrequired', 403 => 'aiaccessdenied', 404 => 'aiendpointunavailable',
             500 => 'aiserviceunavailable', 503 => 'aiserviceunavailable', 418 => 'aifailed',
-        ] as $code => $expected) {
+        ];
+        foreach ($cases as $code => $expected) {
             $this->assert_failure_message($user, $context, $code, 'Private provider detail', $expected);
         }
     }
