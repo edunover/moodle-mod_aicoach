@@ -359,4 +359,35 @@ final class question_preview_test extends \advanced_testcase {
             }
         }
     }
+
+    /**
+     * A quotation cannot rely on a repaired PDF glyph whose original meaning is unknown.
+     */
+    public function test_quote_with_unreadable_pdf_glyph_is_rejected(): void {
+        $text = 'Une notion � expliquée.';
+        $passages = ['cm1p1' => [
+            'text' => $text, 'title' => 'PDF', 'url' => '/mod/resource/view.php?id=1', 'pdftextrepaired' => true,
+        ]];
+        $response = json_encode([
+            'question' => 'Quelle notion ?', 'answer' => 'Une notion.', 'sourceid' => 'cm1p1', 'quote' => $text,
+        ]);
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('invalidaiquote', 'mod_aicoach'));
+        \mod_aicoach\local\question_preview::parse($response, $passages);
+    }
+
+    /**
+     * Intact text elsewhere on a repaired PDF page remains usable as a verified quotation.
+     */
+    public function test_clean_quote_on_repaired_pdf_is_accepted(): void {
+        $quote = 'Une notion expliquée.';
+        $passages = ['cm1p1' => [
+            'text' => '� ' . $quote, 'title' => 'PDF', 'url' => '/mod/resource/view.php?id=1', 'pdftextrepaired' => true,
+        ]];
+        $response = json_encode([
+            'question' => 'Quelle notion ?', 'answer' => 'Une notion.', 'sourceid' => 'cm1p1', 'quote' => $quote,
+        ]);
+        $parsed = \mod_aicoach\local\question_preview::parse($response, $passages);
+        $this->assertSame($quote, $parsed['quote']);
+    }
 }

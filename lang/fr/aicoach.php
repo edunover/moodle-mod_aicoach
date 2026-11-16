@@ -128,6 +128,12 @@ $string['pdfencrypted'] = 'Ce PDF est protégé ou chiffré. Déposez une copie 
 $string['pdfnotext'] = 'Aucun texte exploitable n’a été trouvé dans ce PDF. Si le document est scanné, appliquez une '
     . 'reconnaissance de texte (OCR), puis remplacez le fichier dans le cours.';
 $string['pdfpage'] = 'page {$a}';
+$string['pdfpagerepaired'] = 'Cette page contient quelques caractères non reconnus. Ils sont signalés par � ; les caractères '
+    . 'de contrôle ont été remplacés par des espaces. Vérifiez le texte avant de générer une question.';
+$string['pdftextrepaired'] = 'Quelques caractères du PDF n’ont pas pu être décodés. Les pages concernées sont signalées '
+    . 'ci-dessous. Les caractères illisibles sont marqués � et les caractères de contrôle remplacés '
+    . 'par des espaces. Relisez ces pages avant la génération ; si la perte change le sens du texte, '
+    . 'utilisez une autre version du document.';
 $string['pdftoolarge'] = 'Ce PDF dépasse une limite de lecture : 5 Mio, 100 pages ou un volume interne trop important. '
     . 'Divisez ou simplifiez le document, puis réessayez. Aucun texte partiel n’a été accepté.';
 $string['pdfunavailable'] = 'Le fichier principal de cette ressource doit être un PDF déposé localement dans Moodle. Les '

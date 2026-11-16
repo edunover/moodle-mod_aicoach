@@ -39,9 +39,10 @@ final class pdf_source_test extends \advanced_testcase {
     /**
      * Create a local PDF and an editing teacher in the same course as the coach.
      *
+     * @param string|null $content Optional PDF bytes.
      * @return array Coach, resource, PDF stored file and teacher.
      */
-    private function fixture(): array {
+    private function fixture(?string $content = null): array {
         $this->resetAfterTest();
         $this->setAdminUser();
         $generator = $this->getDataGenerator();
@@ -56,7 +57,7 @@ final class pdf_source_test extends \advanced_testcase {
         $file = $fs->create_file_from_string([
             'contextid' => $context->id, 'component' => 'mod_resource', 'filearea' => 'content',
             'itemid' => 0, 'filepath' => '/', 'filename' => 'sources.pdf', 'mimetype' => 'application/pdf', 'sortorder' => 1,
-        ], pdf_fixture::make(['Première notion : pensée critique.', null, 'Deuxième notion : Socrate.']));
+        ], $content ?? pdf_fixture::make(['Première notion : pensée critique.', null, 'Deuxième notion : Socrate.']));
         $this->setUser($teacher);
         return [$activity, $resource, $file, $teacher];
     }
@@ -251,5 +252,69 @@ final class pdf_source_test extends \advanced_testcase {
         $this->expectException(\moodle_exception::class);
         $this->expectExceptionMessage(get_string('stalesources', 'mod_aicoach'));
         question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $generator);
+    }
+
+    /**
+     * Retain valid accents and flag isolated unmapped glyphs without leaking mbstring settings.
+     */
+    public function test_isolated_unmapped_glyphs(): void {
+        $text = str_repeat('Texte expliqué et lisible. ', 12);
+        $pdf = pdf_fixture::make([$text . "\0ß Fin."], true, '', true);
+        $before = mb_substitute_character();
+        try {
+            mb_substitute_character('none');
+            $pages = pdf_source::page_texts($pdf, $warnings);
+            $this->assertSame('none', mb_substitute_character());
+            $this->assertSame([1 => 2], $warnings);
+            $this->assertSame($text . " \u{FFFD} Fin.", $pages[1]);
+            $this->assertTrue(mb_check_encoding($pages[1], 'UTF-8'));
+            $this->assertStringNotContainsString("\0", $pages[1]);
+            pdf_source::page_texts(pdf_fixture::make(['Un texte valide.']), $warnings);
+            $this->assertSame([], $warnings);
+        } finally {
+            mb_substitute_character($before);
+        }
+    }
+
+    /**
+     * The preview snapshot identifies only the pages needing teacher review.
+     */
+    public function test_repaired_pages_are_flagged(): void {
+        $pdf = pdf_fixture::make(['Page valide.', str_repeat('Texte expliqué. ', 20) . 'ß'], true, '', true);
+        [$activity, $resource] = $this->fixture($pdf);
+        source_selection::save($activity->cmid, [$resource->cmid], 'Objectif');
+        $passages = question_preview::snapshot($activity->cmid)['passages'];
+        $this->assertFalse($passages['cm' . $resource->cmid . 'p1']['pdftextrepaired']);
+        $this->assertTrue($passages['cm' . $resource->cmid . 'p2']['pdftextrepaired']);
+        $this->assertStringContainsString("\u{FFFD}", $passages['cm' . $resource->cmid . 'p2']['text']);
+    }
+
+    /**
+     * Significant encoding loss is rejected with page-level counts, not guessed as another encoding.
+     */
+    public function test_damaged_encoding_still_rejected(): void {
+        $before = mb_substitute_character();
+        try {
+            pdf_source::page_texts(pdf_fixture::make(['Un texte ßßß.'], true, '', true));
+            $this->fail('Substantial glyph loss was accepted.');
+        } catch (\moodle_exception $exception) {
+            $this->assertSame('pdfunreadable', $exception->errorcode);
+            $details = json_decode($exception->debuginfo, true);
+            $this->assertSame('pdf_invalid_text_encoding', $details['reason']);
+            $this->assertSame(1, $details['page']);
+            $this->assertSame(3, $details['invalid_sequences']);
+            $this->assertArrayNotHasKey('text', $details);
+            $this->assertSame($before, mb_substitute_character());
+        }
+    }
+
+    /**
+     * The absolute repair cap also applies to large pages below the percentage threshold.
+     */
+    public function test_repair_count_limit(): void {
+        $text = str_repeat('Texte expliqué. ', 300) . str_repeat('ß', 33);
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('pdfunreadable', 'mod_aicoach'));
+        pdf_source::page_texts(pdf_fixture::make([$text], true, '', true));
     }
 }

@@ -1,4 +1,4 @@
-# Essai de la préparation enseignant — 0.2.3-dev
+# Essai de la préparation enseignant — 0.2.5-dev
 
 Utiliser une instance de test avec des contenus fictifs. Aucun essai réel n’est déclenché par l’installation, l’enregistrement de la sélection ou l’affichage du texte.
 
@@ -19,7 +19,7 @@ Ouvrir la préparation une première fois sans source, puis sélectionner ensemb
 
 1. Ouvrir l’activité, puis **Préparer les sources et prévisualiser une question**.
 2. Cocher la Page et le Livre dans leurs sections. Les autres activités sont affichées sans case à cocher.
-3. Cliquer sur **Enregistrer et prévisualiser le texte**. Déplier chaque passage et comparer son texte à la source.
+3. Cliquer sur **Enregistrer et prévisualiser la source d’information**. Déplier chaque passage et comparer son texte à la source.
 4. Vérifier les objectifs enregistrés et le niveau de difficulté affichés. Les modifications du formulaire doivent être enregistrées avant la génération.
 5. Lire et accepter la politique IA native si elle n’a pas encore été acceptée.
 6. Cliquer sur **Générer une question à partir du texte vérifié**. Cette action peut consommer du crédit fournisseur.
@@ -88,3 +88,19 @@ Le propriétaire a confirmé un essai manuel réussi de la 0.2.2 sur Moodle 5.3 
 
 Ces tests portent sur les ressources Fichier du cours, pas sur les PDF incorporés dans une Page, les dossiers ou les URL externes.
 La lecture est locale et ne consomme pas de crédit IA ; seul le bouton de génération fait appel au fournisseur Moodle.
+
+## Caractères PDF isolés non reconnus (0.2.5)
+
+1. Installer la mise à jour et terminer **Administration du site > Notifications**, puis rouvrir la préparation.
+2. Sélectionner le PDF `socrate.pdf` utilisé pour le signalement et enregistrer la sélection.
+   Les huit pages doivent être proposées. Un avertissement général indique que quelques caractères ont été remplacés.
+3. Déplier les pages 4, 6, 7 et 8 : chacune indique une anomalie de décodage. Comparer les titres et leurs symboles au PDF.
+   Les caractères illisibles sont marqués `�` ; les caractères de contrôle sont remplacés par des espaces.
+   Les accents du texte doivent rester lisibles. Les autres pages ne doivent pas porter cet avertissement.
+4. Ne demander une question qu’après avoir vérifié que les caractères manquants ne changent pas le sens des sources.
+   Si leur sens est nécessaire, remplacer le PDF par une version mieux encodée.
+   Une citation contenant un marqueur illisible est refusée ; les passages intacts restent utilisables.
+
+La tolérance reste limitée à 32 caractères et 1 % du texte par page. En cas de dépassement, le mode développeur indique
+`pdf_invalid_text_encoding`, le numéro de page et les comptes de séquences invalides et de caractères de contrôle,
+sans recopier le document. Cette correction ne fournit pas d’OCR et ne garantit pas l’ordre de lecture de toute mise en page.

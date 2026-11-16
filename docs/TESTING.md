@@ -76,3 +76,7 @@ Les PDF de test sont de vrais documents générés en mémoire : tables xref, en
 plusieurs pages et images XObject. Les tests couvrent l’extraction accentuée, les numéros de page, les erreurs de lecture/chiffrement,
 les bornes de taille/pages/texte/décompression/récursion, le fichier principal, les permissions, la suppression et les révisions.
 Un test DOM vérifie que les cases de sélection restent imbriquées dans le panneau de préparation.
+
+Les régressions d’encodage PDF utilisent une table ToUnicode volontairement incomplète, sans embarquer de document utilisateur.
+Elles vérifient la préservation des accents, le marquage des glyphes illisibles, les avertissements par page,
+le refus au-delà des seuils absolu et relatif, la restauration du réglage global mbstring et le contrôle des citations.
