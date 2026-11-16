@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.2.3-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.2.5-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et prévisualisation d’une question IA. Le parcours apprenant reste à développer.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -25,7 +25,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 
 ## Pas encore implémenté
 
-Écran de dialogue apprenant, sessions et compteurs atomiques, analyse des réponses de l’apprenant, bilan, conservation des échanges, export/suppression des futures données apprenantes, sauvegarde/restauration et règles d’achèvement. Les PDF, fichiers, H5P, médias et pages externes ne sont pas extraits.
+Écran de dialogue apprenant, sessions et compteurs atomiques, analyse des réponses de l’apprenant, bilan, conservation des échanges, export/suppression des futures données apprenantes, sauvegarde/restauration et règles d’achèvement. Les fichiers autres que les PDF locaux, les H5P, médias et pages externes ne sont pas extraits.
 
 ## Dépendances
 
@@ -87,3 +87,11 @@ avant son dépôt. Les PDF chiffrés, illisibles ou trop complexes ont des messa
 
 La bibliothèque embarquée est Smalot PDFParser 2.13.1 (LGPL v3+), isolée dans l’espace de noms du plugin ; provenance et adaptations
 sont documentées dans `thirdparty/pdfparser/README.aicoach.md`. Les extensions PHP mbstring, iconv et zlib sont requises.
+
+Depuis `0.2.5-dev`, quelques glyphes indéchiffrables ne bloquent plus un PDF par ailleurs lisible :
+les séquences invalides sont marquées `�`, les caractères de contrôle remplacés par des espaces.
+Un avertissement global et un avertissement par page invitent à relire le texte avant la génération.
+La tolérance est limitée à 32 caractères et 1 % du texte de chaque page ; au-delà, le document reste refusé.
+Les accents valides ne sont pas convertis. Une citation contenant le marqueur `�` d’une page réparée est refusée.
+Le lecteur ne reconstitue pas les symboles perdus : utiliser une autre version du PDF si leur absence change le sens.
+Installer cette version comme mise à jour, sans désinstaller l’activité ; aucun changement de schéma.

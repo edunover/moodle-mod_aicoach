@@ -1,6 +1,6 @@
 # Données et confidentialité
 
-La version 0.2.4-dev conserve les paramètres de l’activité, les objectifs et les identifiants des ressources sélectionnées (`aicoach_sources`). Elle ne stocke ni copie du corpus extrait, ni question générée, ni dialogue apprenant.
+La version 0.2.5-dev conserve les paramètres de l’activité, les objectifs et les identifiants des ressources sélectionnées (`aicoach_sources`). Elle ne stocke ni copie du corpus extrait, ni question générée, ni dialogue apprenant.
 
 La génération enseignant transmet l’utilisateur et le contexte courants au sous-système natif `core_ai`. Le prompt contient les objectifs, la difficulté, la langue et le texte des sources sélectionnées. Le plugin n’ajoute ni nom ni courriel de l’utilisateur. Les sources elles-mêmes peuvent contenir des informations personnelles : leur prévisualisation permet à l’enseignant de vérifier ce qu’il transmet.
 
@@ -26,3 +26,7 @@ Le PDF binaire, ses pièces jointes et son empreinte de fichier ne sont pas tran
 L’extraction n’effectue aucune requête à un service externe et n’enregistre pas de copie persistante du texte.
 Les alias de dépôts externes sont refusés sans synchronisation. Les données et permissions du fichier d’origine
 restent gérées par la ressource Fichier Moodle.
+
+Les avertissements de décodage PDF sont calculés à la lecture et ne sont pas stockés. Les diagnostics en cas de refus
+ajoutent uniquement le numéro de page et des comptes de caractères, sans texte du document. Le marqueur `�` fait partie
+du texte prévisualisé puis transmis lors d’une demande de génération ; les citations qui le contiennent sont refusées.

@@ -120,12 +120,18 @@ if ($snapshot) {
     echo html_writer::tag('summary', get_string('extractedtext', 'mod_aicoach'), ['class' => 'h3']);
     echo html_writer::start_div('pt-3');
     echo $OUTPUT->notification(get_string('extractionnotice', 'mod_aicoach'), 'info');
+    if (array_filter($snapshot['passages'], static fn(array $passage): bool => !empty($passage['pdftextrepaired']))) {
+        echo $OUTPUT->notification(get_string('pdftextrepaired', 'mod_aicoach'), 'warning');
+    }
     echo html_writer::tag('p', s(get_string('savedobjectives', 'mod_aicoach')) . ' ' . s($snapshot['objectives']));
     echo html_writer::tag('p', s(get_string('difficulty', 'mod_aicoach')) . ' : '
         . s(get_string([1 => 'easy', 2 => 'medium', 3 => 'hard'][$snapshot['difficulty']], 'mod_aicoach')));
     foreach ($snapshot['passages'] as $passage) {
         echo html_writer::start_tag('details', ['class' => 'mb-3']);
         echo html_writer::tag('summary', s($passage['title']));
+        if (!empty($passage['pdftextrepaired'])) {
+            echo $OUTPUT->notification(get_string('pdfpagerepaired', 'mod_aicoach'), 'warning');
+        }
         echo html_writer::tag('pre', s($passage['text']), ['class' => 'aicoach-source-text']);
         echo html_writer::link(new moodle_url($passage['url']), get_string('opensource', 'mod_aicoach'));
         echo html_writer::end_tag('details');

@@ -129,6 +129,7 @@ final class question_preview {
             . 'Recopie dans quote un extrait textuel exact et continu de cette même source, '
             . 'dans sa langue originale, sans titre ni ajout. Ne traduis pas et ne reformule pas quote, '
             . 'même si la question est dans une autre langue. Conserve sa ponctuation et ses espaces. Pas de HTML. '
+            . 'Le caractère � signale un symbole illisible : ne le devine pas et ne cite pas un extrait qui le contient. '
             . 'Limites : question 1000 caractères, answer 3000, quote 2000. '
             . 'Si les sources ne permettent pas une question fondée, retourne {}. Données : '
             . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -205,6 +206,9 @@ final class question_preview {
             throw new diagnostic_exception('invalidaiquoteshort', 'quote_too_short', $diagnostics + [
                 'length' => \core_text::strlen($data['quote']), 'minimum_length' => 5,
             ]);
+        }
+        if (!empty($source['pdftextrepaired']) && str_contains($data['quote'], "\u{FFFD}")) {
+            throw new diagnostic_exception('invalidaiquote', 'quote_contains_unreadable_character', $diagnostics);
         }
         $quotation = self::source_quotation($source['text'], $data['quote']);
         if ($quotation === null) {

@@ -119,6 +119,11 @@ $string['pdfencrypted'] = 'This PDF is protected or encrypted. Upload an unencry
 $string['pdfnotext'] = 'No usable text was found in this PDF. If the document is scanned, apply optical character '
     . 'recognition (OCR), then replace the course file.';
 $string['pdfpage'] = 'page {$a}';
+$string['pdfpagerepaired'] = 'This page contains a few unrecognised characters, marked as �; control characters were replaced '
+    . 'with spaces. Review the text before generating a question.';
+$string['pdftextrepaired'] = 'A few PDF characters could not be decoded. The affected pages are flagged below. Unreadable '
+    . 'characters are marked as � and control characters replaced with spaces. Review these pages '
+    . 'before generation; if the loss changes the meaning, use another version of the document.';
 $string['pdftoolarge'] = 'This PDF exceeds a reading limit: 5 MiB, 100 pages or excessive internal complexity. Split or '
     . 'simplify the document and try again. No partial text has been accepted.';
 $string['pdfunavailable'] = 'The main file of this resource must be a PDF stored locally in Moodle. External file links and '

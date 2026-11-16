@@ -1,5 +1,39 @@
 # Vérifications du 16 novembre 2026
 
+## Version 0.2.5-dev : glyphes PDF isolés non reconnus
+
+[Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43894327361), sur le commit
+`5929e437236ad357c37ae443f696077efb200490` de la [pull request n° 8](https://github.com/edunover/moodle-mod_aicoach/pull/8).
+
+| Moodle réellement installé | PHP réellement testé | Résultat PHPUnit par combinaison |
+| --- | --- | --- |
+| 4.5.16 LTS | 8.1.34, 8.2.35, 8.3.36 | 100 tests, 550 assertions : OK |
+| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 100 tests, 553 assertions : OK |
+| 5.1.9 | 8.2.35, 8.3.36, 8.4.27 | 100 tests, 553 assertions : OK |
+| 5.2.5 | 8.3.36, 8.4.27 | 100 tests, 553 assertions : OK |
+| 5.3.1 LTS | 8.3.36, 8.4.27 | 100 tests, 553 assertions : OK |
+
+Les 13 environnements ont réussi l’installation, la syntaxe PHP, les contrôles Moodle de code, PHPDoc et structure,
+puis PHPUnit : **1 300 exécutions de tests réussies**. La suite compte 100 méthodes dans 15 fichiers.
+PostgreSQL 17.12 ; PHPUnit 9.6.34 sur Moodle 4.5, 11.5.55 sur Moodle 5.0 à 5.2 et 11.5.56 sur Moodle 5.3.
+Aucun appel à un fournisseur IA réel.
+
+Le refus de `socrate.pdf` a été reproduit localement avec la 0.2.4 : `pdf_invalid_text_encoding`.
+Ce PDF non chiffré de 100 018 octets comporte huit pages de texte. Quelques symboles devant des titres et listes
+sont extraits en séquences UTF-8 invalides ou en caractères de contrôle ; le contrôle précédent rejetait tout le document.
+Le lecteur corrigé extrait les huit pages, pour 24 211 octets de texte. Les pages 4, 6, 7 et 8 sont signalées ;
+les quatre autres sont inchangées. Un corpus simulé avec les métadonnées de page reste sous la borne de 40 000 octets.
+Le document utilisateur n’est pas incorporé au dépôt.
+
+Six régressions automatisées utilisent une fixture PDF synthétique à table ToUnicode incomplète : conservation des accents,
+marquage des caractères illisibles, avertissements dans le snapshot, restauration du réglage global mbstring,
+refus au-delà de 32 caractères ou 1 % par page, refus d’une citation contenant un marqueur et acceptation d’un passage intact.
+Les avertissements demandent une relecture avant génération. Le lecteur ne devine pas le sens des symboles perdus.
+Les PDF très endommagés, chiffrés, scannés ou dépassant les bornes restent traités par les contrôles existants.
+
+Les smoke tests locaux et les 97 clés FR/EN concordantes ont été vérifiés. Aucun changement de schéma ; aucune session apprenant
+n’est ajoutée. La mise à jour et l’affichage des avertissements sur le site du propriétaire restent à confirmer manuellement.
+
 ## Version 0.2.4-dev : panneaux imbriqués et PDF
 
 [Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43885639111), sur le commit

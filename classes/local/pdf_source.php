@@ -64,7 +64,7 @@ final class pdf_source {
                 'cmid' => $cm->id, 'file_bytes' => $file->get_filesize(), 'maximum_bytes' => self::MAX_FILE_BYTES,
             ]);
         }
-        $texts = self::page_texts($file->get_content());
+        $texts = self::page_texts($file->get_content(), $warnings);
         $passages = [];
         $name = trim(html_to_text($cm->name, 0));
         foreach ($texts as $number => $text) {
@@ -73,6 +73,7 @@ final class pdf_source {
                 'text' => $text,
                 'url' => (new \moodle_url('/mod/resource/view.php', ['id' => $cm->id]))->out(false),
                 'revision' => $file->get_contenthash(),
+                'pdftextrepaired' => isset($warnings[$number]),
             ];
         }
         return $passages;
@@ -82,9 +83,11 @@ final class pdf_source {
      * Read complete textual pages locally; no OCR, attachments, scripts or remote fetches.
      *
      * @param string $content PDF bytes.
+     * @param array|null $warnings Receives affected page numbers and counts of unreadable characters.
      * @return array Nonempty page texts, indexed from one.
      */
-    public static function page_texts(string $content): array {
+    public static function page_texts(string $content, ?array &$warnings = null): array {
+        $warnings = [];
         if (strlen($content) > self::MAX_FILE_BYTES) {
             throw new diagnostic_exception('pdftoolarge', 'pdf_file_too_large');
         }
@@ -98,10 +101,8 @@ final class pdf_source {
             $texts = [];
             $bytes = 0;
             foreach ($pages as $index => $page) {
-                $text = trim($page->getText());
-                if (!mb_check_encoding($text, 'UTF-8') || str_contains($text, "\0")) {
-                    throw new diagnostic_exception('pdfunreadable', 'pdf_invalid_text_encoding', $diagnostics);
-                }
+                $number = $index + 1;
+                $text = self::readable_text($page->getText(), $number, $warnings, $diagnostics);
                 $bytes += strlen($text);
                 if ($bytes > source_material::MAX_BYTES) {
                     throw new diagnostic_exception('sourcetoolarge', 'pdf_text_too_large', $diagnostics);
@@ -124,5 +125,44 @@ final class pdf_source {
             throw new diagnostic_exception('pdfnotext', 'pdf_no_text', $diagnostics);
         }
         return $texts;
+    }
+
+    /**
+     * Mark rare undecodable glyphs without guessing their encoding or altering valid accents.
+     *
+     * At most 32 affected characters and one percent of a page are tolerated.
+     * Control bytes are replaced by spaces; invalid UTF-8 sequences become U+FFFD.
+     * All repairs are reported to the teacher before any AI request.
+     *
+     * @param string $text Raw extracted page text.
+     * @param int $page Physical page number.
+     * @param array $warnings Affected pages, updated by reference.
+     * @param array $diagnostics Content-free document metadata.
+     * @return string Readable UTF-8 text.
+     */
+    private static function readable_text(string $text, int $page, array &$warnings, array $diagnostics): string {
+        $marker = "\u{FFFD}";
+        $existingmarkers = substr_count($text, $marker);
+        $previous = mb_substitute_character();
+        try {
+            mb_substitute_character(0xFFFD);
+            $decoded = mb_convert_encoding($text, 'UTF-8', 'UTF-8');
+        } finally {
+            mb_substitute_character($previous);
+        }
+        $invalid = substr_count($decoded, $marker) - $existingmarkers;
+        $length = mb_strlen($decoded, 'UTF-8');
+        $decoded = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', ' ', $decoded, -1, $controls);
+        $affected = $invalid + $controls;
+        if ($affected > 32 || $affected * 100 > $length) {
+            throw new diagnostic_exception('pdfunreadable', 'pdf_invalid_text_encoding', $diagnostics + [
+                'page' => $page, 'invalid_sequences' => $invalid, 'control_characters' => $controls,
+                'page_characters' => $length, 'maximum_affected_characters' => 32, 'maximum_affected_percent' => 1,
+            ]);
+        }
+        if ($affected) {
+            $warnings[$page] = $affected;
+        }
+        return trim($decoded);
     }
 }

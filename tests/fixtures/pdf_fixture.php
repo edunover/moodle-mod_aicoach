@@ -30,9 +30,15 @@ final class pdf_fixture {
      * @param array $texts UTF-8 page strings; null creates an image-only page.
      * @param bool $compressed Compress text streams with FlateDecode.
      * @param string $catalogextra Additional PDF tokens for structural limit tests.
+     * @param bool $partialmap Use an intentionally incomplete Unicode map for glyph regression tests.
      * @return string Complete PDF bytes.
      */
-    public static function make(array $texts, bool $compressed = true, string $catalogextra = ''): string {
+    public static function make(
+        array $texts,
+        bool $compressed = true,
+        string $catalogextra = '',
+        bool $partialmap = false
+    ): string {
         $kids = [];
         $imageid = 4 + 2 * count($texts);
         $objects = [
@@ -57,6 +63,18 @@ final class pdf_fixture {
         $image = gzcompress("\xFF\x00\x00");
         $objects[$imageid] = '<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB '
             . '/BitsPerComponent 8 /Filter /FlateDecode /Length ' . strlen($image) . ">>\nstream\n" . $image . "\nendstream";
+        if ($partialmap) {
+            $cmap = "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n"
+                . "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n"
+                . "/CMapName /Partial def\n/CMapType 2 def\n"
+                . "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n"
+                . "1 beginbfrange\n<20> <7E> <0020>\nendbfrange\n"
+                . "1 beginbfchar\n<E9> <00E9>\nendbfchar\nendcmap\n"
+                . "CMapName currentdict /CMap defineresource pop\nend\nend";
+            $mapid = $imageid + 1;
+            $objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode ' . $mapid . ' 0 R >>';
+            $objects[$mapid] = '<< /Length ' . strlen($cmap) . ">>\nstream\n" . $cmap . "\nendstream";
+        }
         $pdf = "%PDF-1.4\n";
         $offsets = [0];
         foreach ($objects as $id => $object) {
