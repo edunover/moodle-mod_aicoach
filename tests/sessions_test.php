@@ -20,6 +20,7 @@ use mod_aicoach\local\sessions;
 use mod_aicoach\local\session_ai;
 use mod_aicoach\local\learner_access;
 
+#[\PHPUnit\Framework\Attributes\CoversFunction('xmldb_aicoach_upgrade')]
 #[\PHPUnit\Framework\Attributes\CoversClass(sessions::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(session_ai::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(learner_access::class)]
@@ -30,6 +31,7 @@ use mod_aicoach\local\learner_access;
  * @package    mod_aicoach
  * @copyright  2026 Christophe Coussement, EDUNOVER
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     ::xmldb_aicoach_upgrade
  * @covers     \mod_aicoach\local\sessions
  * @covers     \mod_aicoach\local\session_ai
  * @covers     \mod_aicoach\local\learner_access
@@ -250,6 +252,9 @@ final class sessions_test extends \advanced_testcase {
         sessions::act($activity->cmid, $id, $view['revision'], 'next', '', $ai);
         $view = sessions::view($activity->cmid, $id);
         $this->assertEquals(2, $view['turn']['position']);
+        $this->assertCount(2, $view['turns']);
+        $this->assertSame('Le cron exécute les tâches.', $view['turns'][0]['dialogue'][0]['answer']);
+        $this->assertStringNotContainsString('CORRIGE_PRIVE', json_encode($view));
         sessions::act($activity->cmid, $id, $view['revision'], 'answer', 'Pour les exécuter au moment prévu.', $ai);
         $this->assertCount(2, sessions::view($activity->cmid, $id)['summary']);
     }
@@ -278,6 +283,7 @@ final class sessions_test extends \advanced_testcase {
         $this->assertNull($DB->get_field('aicoach_attempts', 'summary', ['id' => $id]));
         $this->assertFalse($DB->record_exists('aicoach_turns', ['attemptid' => $id]));
         $this->assertCount(1, sessions::view($activity->cmid, $id)['summary']);
+        $this->assertSame([], sessions::view($activity->cmid, $id)['turns']);
     }
 
     /**
@@ -290,6 +296,7 @@ final class sessions_test extends \advanced_testcase {
         $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
         sessions::act($activity->cmid, $id, 0, 'answer', 'Réponse à purger.', $ai);
         $this->assertTrue($DB->record_exists('aicoach_turns', ['attemptid' => $id]));
+        $this->assertCount(1, sessions::view($activity->cmid, $id)['turns']);
         $DB->set_field('aicoach_attempts', 'timemodified', time() - 2 * DAYSECS, ['id' => $id]);
         (new \mod_aicoach\task\purge_history())->execute();
         $this->assertFalse($DB->record_exists('aicoach_turns', ['attemptid' => $id]));
@@ -392,5 +399,69 @@ final class sessions_test extends \advanced_testcase {
             $this->assertSame($move, $result['move']);
             $this->assertSame(1, substr_count($result['question'], '?'));
         }
+    }
+
+    /**
+     * Zero follow-ups analyses the initial response and closes without asking another question.
+     */
+    public function test_zero_followups(): void {
+        [$activity, $page] = $this->fixture(['maxfollowups' => 0]);
+        $ai = $this->generator($this->question($page), $this->coaching('hint', 'Une relance ignorée ?'));
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        sessions::act($activity->cmid, $id, 0, 'answer', 'Je ne sais pas.', $ai);
+        $view = sessions::view($activity->cmid, $id);
+        $this->assertSame('completed', $view['status']);
+        $this->assertSame('review', $view['summary'][0]['outcome']);
+    }
+
+    /**
+     * The configured ceiling permits ten distinct follow-ups instead of stopping at the old limit.
+     */
+    public function test_ten_followups(): void {
+        [$activity, $page] = $this->fixture(['maxfollowups' => 10]);
+        $responses = [$this->question($page)];
+        for ($i = 0; $i < 11; $i++) {
+            $responses[] = $this->coaching('deepen', 'Quel est le lien ' . $i . ' ?');
+        }
+        $ai = $this->generator(...$responses);
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        for ($i = 0; $i < 11; $i++) {
+            $view = sessions::view($activity->cmid, $id);
+            $this->assertSame('active', $view['status']);
+            $this->assertEquals($i, $view['turn']['relances']);
+            sessions::act($activity->cmid, $id, $view['revision'], 'answer', 'Réponse partielle.', $ai);
+        }
+        $this->assertSame('completed', sessions::view($activity->cmid, $id)['status']);
+    }
+
+    /**
+     * Changing the teacher's limit cannot silently alter an existing attempt's agreed behaviour.
+     */
+    public function test_changed_followup_limit_blocks_attempt(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture();
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->generator($this->question($page)));
+        $DB->set_field('aicoach', 'maxfollowups', 5, ['id' => $activity->id]);
+        $this->expectExceptionMessage(get_string('sessionchanged', 'mod_aicoach'));
+        sessions::view($activity->cmid, $id);
+    }
+
+    /**
+     * Upgrading an active 0.3.0 attempt keeps its source fingerprint and three-follow-up behaviour.
+     */
+    public function test_upgrade_keeps_active_conversation(): void {
+        global $CFG, $DB;
+        require_once($CFG->libdir . '/upgradelib.php');
+        require_once($CFG->dirroot . '/mod/aicoach/db/upgrade.php');
+        [$activity, $page] = $this->fixture();
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->generator($this->question($page)));
+        foreach (['aicoach', 'aicoach_attempts'] as $name) {
+            $DB->get_manager()->drop_field(new \xmldb_table($name), new \xmldb_field('maxfollowups'));
+        }
+        set_config('version', 2026111605, 'mod_aicoach');
+        $this->assertTrue(xmldb_aicoach_upgrade(2026111605));
+        $this->assertEquals(3, $DB->get_field('aicoach_attempts', 'maxfollowups', ['id' => $id]));
+        $this->assertSame('active', sessions::view($activity->cmid, $id)['status']);
+        $this->assertCount(1, sessions::view($activity->cmid, $id)['turns']);
     }
 }

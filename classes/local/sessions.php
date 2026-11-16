@@ -24,9 +24,6 @@ namespace mod_aicoach\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class sessions {
-    /** @var int Maximum narrower questions after the initial question. */
-    public const MAX_RELANCES = 3;
-
     /**
      * Serialize operations for one learner and activity, including native AI calls.
      *
@@ -98,7 +95,8 @@ final class sessions {
             $attempt = (object) ($where + [
                 'attemptno' => $used + 1, 'status' => 'active', 'startkey' => $key,
                 'fingerprint' => $snapshot['fingerprint'], 'language' => $snapshot['language'],
-                'questioncount' => $activity->maxquestions, 'answered' => 0, 'revision' => 0,
+                'questioncount' => $activity->maxquestions, 'maxfollowups' => $snapshot['maxfollowups'],
+                'answered' => 0, 'revision' => 0,
                 'difficulty' => $activity->difficulty, 'initialdifficulty' => $activity->difficulty,
                 'progression' => 'constant', 'historymode' => $activity->historymode,
                 'retentiondays' => $activity->retentiondays, 'timecreated' => time(), 'timemodified' => time(),
@@ -187,7 +185,7 @@ final class sessions {
             $turn->feedback = json_encode($result, JSON_UNESCAPED_UNICODE);
             $turn->assessment = $result['assessment'];
             $turn->assisted = (int) ($turn->relances > 0);
-            if ($result['assessment'] === 'correct' || $turn->relances >= self::MAX_RELANCES) {
+            if ($result['assessment'] === 'correct' || $turn->relances >= $attempt->maxfollowups) {
                 $turn->status = 'closed';
                 $attempt->answered++;
             } else {
@@ -217,13 +215,17 @@ final class sessions {
      * @return array Safe presentation data.
      */
     public static function view(int $cmid, int $attemptid): array {
-        global $SESSION;
+        global $DB, $SESSION;
         $attempt = self::owned($cmid, $attemptid);
         learner_access::unchanged($cmid, $attempt);
         $data = [
             'id' => $attempt->id, 'attemptno' => $attempt->attemptno, 'status' => $attempt->status,
             'revision' => $attempt->revision, 'questioncount' => $attempt->questioncount, 'answered' => $attempt->answered,
         ];
+        $data['turns'] = [];
+        foreach ($DB->get_records('aicoach_turns', ['attemptid' => $attempt->id], 'position') as $turn) {
+            $data['turns'][] = self::visible_turn($turn);
+        }
         if ($attempt->status !== 'active') {
             $temporary = $SESSION->aicoachsummary[$attemptid] ?? [];
             $data['summary'] = json_decode($attempt->summary ?? '[]', true) ?? [];
@@ -234,16 +236,28 @@ final class sessions {
             }
             return $data;
         }
-        $turn = self::turn($attempt);
+        if (!$data['turns']) {
+            throw new \moodle_exception('stalesession', 'mod_aicoach');
+        }
+        $data['turn'] = end($data['turns']);
+        return $data;
+    }
+
+    /**
+     * Whitelist one turn for the conversation; private answer and evidence remain server-side.
+     *
+     * @param \stdClass $turn Stored turn.
+     * @return array Presentation data only.
+     */
+    private static function visible_turn(\stdClass $turn): array {
         $question = json_decode($turn->questiondata, true);
-        $data['turn'] = [
+        return [
             'position' => $turn->position, 'status' => $turn->status, 'question' => $question['question'],
             'prompt' => $turn->prompt, 'dialogue' => json_decode($turn->dialogue ?? '[]', true),
             'relances' => $turn->relances, 'outcome' => self::outcome($turn),
             'reflection' => json_decode($turn->feedback ?? '[]', true)['reflection'] ?? '',
             'sourcetitle' => $question['title'], 'sourceurl' => $question['url'],
         ];
-        return $data;
     }
 
     /**

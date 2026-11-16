@@ -82,6 +82,8 @@ final class learner_access {
             'passages' => source_material::extract($activity->course, $ids),
         ];
         $snapshot['fingerprint'] = hash('sha256', json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        // Keep the 0.3.0 fingerprint stable; this new setting is compared separately on resume.
+        $snapshot['maxfollowups'] = (int) ($activity->maxfollowups ?? 3);
         return $snapshot;
     }
 
@@ -94,7 +96,10 @@ final class learner_access {
      */
     public static function unchanged(int $cmid, \stdClass $attempt): array {
         $snapshot = self::snapshot($cmid, $attempt->language);
-        if (!hash_equals($attempt->fingerprint, $snapshot['fingerprint'])) {
+        if (
+            !hash_equals($attempt->fingerprint, $snapshot['fingerprint'])
+            || (int) $attempt->maxfollowups !== $snapshot['maxfollowups']
+        ) {
             throw new \moodle_exception('sessionchanged', 'mod_aicoach');
         }
         return $snapshot;

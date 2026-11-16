@@ -63,6 +63,22 @@ $string['attemptnumber'] = 'Attempt {$a}';
 $string['attempts'] = 'Attempts';
 $string['attemptsummary'] = 'Attempt summary';
 $string['backtoactivity'] = 'Back to the activity';
+$string['chatabout'] = 'How does the coach work?';
+$string['chatanswerhelp'] = 'Up to 4,000 characters.';
+$string['chatanswerlabel'] = 'Your answer (required)';
+$string['chatcoach'] = 'AI Coach';
+$string['chatconversation'] = 'Conversation with the coach';
+$string['chatlearner'] = 'You';
+$string['chatnetworkerror'] = 'The connection was interrupted. Your text remains in the field. You can try '
+    . 'again; if the answer was already saved, the conversation will refresh without '
+    . 'another analysis.';
+$string['chatonestep'] = 'One question at a time, at your pace.';
+$string['chatplaceholder'] = 'Write your answer…';
+$string['chatpreparing'] = 'The coach is preparing the next question…';
+$string['chatsaving'] = 'Saving…';
+$string['chatsend'] = 'Send';
+$string['chatshortcuts'] = 'Enter to send · Shift+Enter for a new line.';
+$string['chatthinking'] = 'The coach is analysing your answer…';
 $string['coachnotready'] = 'Your teacher must prepare sources and objectives before coaching can begin.';
 $string['constantonly'] = 'This first learner journey requires constant difficulty. Progressive and adaptive modes are not '
     . 'yet available.';
@@ -108,6 +124,7 @@ $string['invaliddifficulty'] = 'Choose a difficulty from 1 to 3.';
 $string['invalidhistorymode'] = 'Choose a valid activity retention mode.';
 $string['invalidlearneranswer'] = 'Enter an answer containing 1 to 4,000 characters.';
 $string['invalidmaxattempts'] = 'Enter an integer between 0 and 100.';
+$string['invalidmaxfollowups'] = 'Choose a whole number of follow-up questions from 0 to 10.';
 $string['invalidmaxquestions'] = 'Enter an integer between 1 and 50.';
 $string['invalidobjectives'] = 'Enter the learning objectives, using a shorter text if necessary (maximum 4000 '
     . 'bytes).';
@@ -116,18 +133,26 @@ $string['invalidprompt'] = 'The prompt must contain between 1 and 60000 bytes.';
 $string['invalidretentiondays'] = 'Enter a duration from 1 to 3,650 days.';
 $string['learnercoach'] = 'Open the coach';
 $string['maxattempts'] = 'Maximum attempts';
-$string['maxattempts_help'] = '0 means unlimited; otherwise 1 to 100. This setting will apply when learner sessions are '
-    . 'implemented.';
+$string['maxattempts_help'] = '0 means unlimited; otherwise, from 1 to 100. A started attempt counts even '
+    . 'when stopped voluntarily. An error before the first question does not consume '
+    . 'an attempt.';
+$string['maxfollowups'] = 'Maximum follow-ups per question';
+$string['maxfollowups_help'] = 'From 0 to 10 follow-ups after each initial question. The default is 3. A '
+    . 'follow-up deepens, rephrases or offers a hint. With 0, the coach analyses the '
+    . 'answer then closes the question. A larger limit allows longer guidance and may '
+    . 'increase AI requests. Changing this setting prevents ongoing attempts from '
+    . 'continuing.';
 $string['maxquestions'] = 'Questions per session';
-$string['maxquestions_help'] = 'Number of initial questions. Each may have up to three Socratic follow-ups. The tutor asks '
-    . 'one question at a time and analyses your answer before choosing the next step.';
+$string['maxquestions_help'] = 'Number of initial questions. Each may have follow-ups, up to the configured '
+    . 'limit above. The tutor asks only one question at a time and waits for an '
+    . 'answer before deciding what comes next.';
 $string['medium'] = 'Medium';
 $string['missingsources'] = 'Some saved sources are no longer available. Saving a new selection removes their '
     . 'references.';
 $string['modulename'] = 'AI Coach';
-$string['modulename_help'] = 'Formative coaching activity under development. Teachers can select Pages, Books and PDF File '
-    . 'resources, inspect their text and generate a question preview. Learner sessions are not '
-    . 'available yet.';
+$string['modulename_help'] = 'Formative coaching activity. Teachers select Pages, Books and PDF Files, check '
+    . 'their text and prepare objectives. The coach then guides learners through '
+    . 'Socratic questions, one at a time.';
 $string['modulenameplural'] = 'AI Coaches';
 $string['nextquestion'] = 'Go to the next question';
 $string['nosavedsummary'] = 'No summary is retained for this attempt, according to the retention mode or elapsed time.';
@@ -160,10 +185,10 @@ $string['previousexchanges'] = 'Previous exchanges for this question';
 $string['privacy:metadata:attempts'] = 'Attempts, counters, resumption settings and optional summaries.';
 $string['privacy:metadata:attempts:state'] = 'Owner, configuration, state, timestamp, resumption control or summary of an '
     . 'attempt. Counters remain after content purging.';
-$string['privacy:metadata:core_ai'] = 'Teacher previews pass the current user and context, objectives and selected '
-    . 'course text to the native AI subsystem. It stores policy acceptance and '
-    . 'request/response logs and handles their export and deletion. The configured '
-    . 'provider may retain data. No generated question is stored by this activity.';
+$string['privacy:metadata:core_ai'] = 'Previews and conversations send the current user and context, objectives, '
+    . 'selected text and learner answers to the native AI subsystem. It stores policy '
+    . 'acceptance and its own logs and manages their export and deletion. The '
+    . 'configured provider has independent retention settings.';
 $string['privacy:metadata:core_ai:contextid'] = 'The activity context ID.';
 $string['privacy:metadata:core_ai:generatedcontent'] = 'The response generated by the configured AI provider.';
 $string['privacy:metadata:core_ai:prompt'] = 'The instruction, objectives, sources and, during a session, the learner’s '
@@ -201,9 +226,9 @@ $string['sendanswer'] = 'Send my answer';
 $string['sessionbusy'] = 'An operation is already running for your coach. Wait, then reload the page.';
 $string['sessionchanged'] = 'Sources, access or settings have changed. Finish this attempt, then start again using the '
     . 'updated preparation.';
-$string['socraticnotice'] = 'The coach helps you build your answer: one question at a time, followed by an analysis of your '
-    . 'reasoning. It then deepens, rephrases, offers a hint or moves on. Each initial question allows '
-    . 'up to three follow-ups.';
+$string['socraticnotice'] = 'The coach helps you build your answer: one question at a time, then an '
+    . 'analysis of your reasoning. It chooses to deepen, rephrase, offer a hint or '
+    . 'move on based on your answer. Maximum follow-ups per initial question: {$a}.';
 $string['sourceinventory'] = 'Course source inventory';
 $string['sourcequotation'] = 'Verified source quotation';
 $string['sourcetoolarge'] = 'The selection exceeds the preview limit of 40000 bytes or 100 passages. Select '

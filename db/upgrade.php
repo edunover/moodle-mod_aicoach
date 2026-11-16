@@ -104,5 +104,15 @@ function xmldb_aicoach_upgrade(int $oldversion): bool {
         }
         upgrade_mod_savepoint(true, 2026111605, 'aicoach');
     }
+    if ($oldversion < 2026111606) {
+        foreach (['aicoach', 'aicoach_attempts'] as $name) {
+            $table = new xmldb_table($name);
+            $field = new xmldb_field('maxfollowups', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '3');
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        upgrade_mod_savepoint(true, 2026111606, 'aicoach');
+    }
     return true;
 }

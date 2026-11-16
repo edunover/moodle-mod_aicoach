@@ -1,0 +1,93 @@
+{{!
+    @template mod_aicoach/conversation
+    Continuous learner conversation. All generated text is escaped by Mustache.
+    No JavaScript is embedded: session.js progressively enhances the POST forms.
+    Example context (json): {
+        "cmid": 1, "attempt": 2, "revision": 0, "sesskey": "example", "actionurl": "#",
+        "progress": "Question 1 of 3", "active": true, "awaiting": true, "hasmessages": true,
+        "messages": [{"key": "turn-1-coach-0", "bubble": true, "speaker": "coach", "author": "Coach", "text": "Why?"}]
+    }
+}}
+<div class="aicoach-chat">
+    <header class="aicoach-chat-header">
+        <span class="aicoach-chat-avatar" aria-hidden="true">{{#pix}} icon, mod_aicoach {{/pix}}</span>
+        <div>
+            <h3 class="aicoach-chat-title">{{#str}} chatcoach, mod_aicoach {{/str}}</h3>
+            <p class="aicoach-chat-progress">{{progress}}</p>
+        </div>
+    </header>
+    {{#hasmessages}}
+    <div class="aicoach-chat-thread" data-chat-thread role="region" tabindex="0"
+         aria-label="{{#str}} chatconversation, mod_aicoach {{/str}}">
+        <ol class="aicoach-chat-messages">
+            {{#messages}}
+            <li data-message-key="{{key}}" class="aicoach-message {{#bubble}}aicoach-message-{{speaker}}{{/bubble}}{{#marker}}aicoach-message-marker{{/marker}}{{#result}}aicoach-message-result{{/result}}">
+                {{#bubble}}<span class="aicoach-message-author">{{author}}</span>{{/bubble}}
+                <div class="aicoach-message-text">{{text}}</div>
+                {{#sourceurl}}<a class="aicoach-message-source" href="{{sourceurl}}">{{sourcetitle}}</a>{{/sourceurl}}
+            </li>
+            {{/messages}}
+        </ol>
+    </div>
+    {{/hasmessages}}
+    {{#active}}
+    <div class="aicoach-chat-composer">
+        {{#awaiting}}
+        <form method="post" action="{{actionurl}}" data-chat-action="answer">
+            {{> mod_aicoach/chat_fields }}
+            <input type="hidden" name="action" value="answer">
+            <label for="aicoach-answer">{{#str}} chatanswerlabel, mod_aicoach {{/str}}</label>
+            <div class="aicoach-chat-inputrow">
+                <textarea id="aicoach-answer" name="answer" rows="2" maxlength="4000" required
+                          aria-required="true" aria-describedby="aicoach-answer-help" placeholder="{{#str}} chatplaceholder, mod_aicoach {{/str}}">{{draft}}</textarea>
+                <button type="submit" class="btn aicoach-send" aria-label="{{#str}} sendanswer, mod_aicoach {{/str}}">
+                    <span aria-hidden="true">➤</span><span>{{#str}} chatsend, mod_aicoach {{/str}}</span>
+                </button>
+            </div>
+            <p id="aicoach-answer-help" class="aicoach-chat-help">{{#str}} chatanswerhelp, mod_aicoach {{/str}} <span data-chat-shortcuts hidden>{{#str}} chatshortcuts, mod_aicoach {{/str}}</span></p>
+        </form>
+        {{/awaiting}}
+        {{#retry}}
+        <p>{{#str}} answerpending, mod_aicoach {{/str}}</p>
+        <form method="post" action="{{actionurl}}" data-chat-action="retry">
+            {{> mod_aicoach/chat_fields }}
+            <input type="hidden" name="action" value="retry">
+            <button type="submit" class="btn aicoach-send">{{#str}} retrycoaching, mod_aicoach {{/str}}</button>
+        </form>
+        {{/retry}}
+        {{#next}}
+        <form method="post" action="{{actionurl}}" data-chat-action="next">
+            {{> mod_aicoach/chat_fields }}
+            <input type="hidden" name="action" value="next">
+            <button type="submit" class="btn aicoach-send">{{#str}} nextquestion, mod_aicoach {{/str}}</button>
+        </form>
+        {{/next}}
+        <p class="aicoach-chat-pending" data-chat-pending hidden>{{#str}} chatthinking, mod_aicoach {{/str}}</p>
+    </div>
+    {{/active}}
+</div>
+{{#active}}
+<div class="aicoach-chat-footer">
+    <span>{{#str}} chatonestep, mod_aicoach {{/str}}</span>
+    <form method="post" action="{{actionurl}}" data-chat-action="finish">
+        {{> mod_aicoach/chat_fields }}
+        <input type="hidden" name="action" value="finish">
+        <button type="submit" class="btn btn-link">{{#str}} finishattempt, mod_aicoach {{/str}}</button>
+    </form>
+</div>
+{{/active}}
+{{#finished}}
+<section class="aicoach-chat-summary" aria-labelledby="aicoach-summary-title">
+    <h3 id="aicoach-summary-title" tabindex="-1">{{#str}} attemptsummary, mod_aicoach {{/str}}</h3>
+    <p>{{#str}} summarynotice, mod_aicoach {{/str}}</p>
+    {{#summary}}
+    <div class="card mb-3"><div class="card-body">
+        <h4 class="h5">{{question}}</h4><p>{{outcome}}</p>
+        {{#reflection}}<p>{{reflection}}</p>{{/reflection}}
+        <a href="{{sourceurl}}">{{sourcetitle}}</a>
+    </div></div>
+    {{/summary}}
+    {{#nosummary}}<p>{{#str}} nosavedsummary, mod_aicoach {{/str}}</p>{{/nosummary}}
+    <a href="{{attemptsurl}}" class="btn btn-secondary">{{#str}} attempts, mod_aicoach {{/str}}</a>
+</section>
+{{/finished}}

@@ -1,0 +1,9 @@
+{{!
+    @template mod_aicoach/chat_fields
+    Hidden fields shared by ordinary conversation POST forms.
+    Example context (json): {"cmid": 1, "attempt": 2, "revision": 3, "sesskey": "example"}
+}}
+<input type="hidden" name="id" value="{{cmid}}">
+<input type="hidden" name="attempt" value="{{attempt}}">
+<input type="hidden" name="revision" value="{{revision}}">
+<input type="hidden" name="sesskey" value="{{sesskey}}">

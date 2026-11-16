@@ -1,0 +1,119 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace mod_aicoach;
+
+use mod_aicoach\local\conversation;
+
+#[\PHPUnit\Framework\Attributes\CoversClass(conversation::class)]
+/**
+ * Conversation ordering, duplicate regression, escaped output and usable forms.
+ *
+ * @package    mod_aicoach
+ * @copyright  2026 Christophe Coussement, EDUNOVER
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \mod_aicoach\local\conversation
+ */
+final class conversation_test extends \advanced_testcase {
+    /**
+     * Build a completed root and a current Socratic exchange from safe presentation data.
+     *
+     * @return array State and course module ID.
+     */
+    private function fixture(): array {
+        global $PAGE;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $activity = $this->getDataGenerator()->create_module('aicoach', ['course' => $course->id]);
+        $PAGE->set_context(\context_module::instance($activity->cmid));
+        $PAGE->set_url('/mod/aicoach/session.php', ['id' => $activity->cmid]);
+        $first = [
+            'position' => 1, 'status' => 'closed', 'question' => 'Question initiale ?', 'prompt' => 'Question initiale ?',
+            'outcome' => 'independent', 'reflection' => 'Premier retour.', 'sourcetitle' => 'Source',
+            'sourceurl' => '/mod/page/view.php?id=1',
+            'dialogue' => [[
+                'question' => 'Question initiale ?', 'answer' => 'Première réponse.', 'reflection' => 'Premier retour.',
+            ]],
+        ];
+        $current = $first;
+        $current['position'] = 2;
+        $current['status'] = 'awaiting';
+        $current['prompt'] = 'Quel lien faites-vous ?';
+        $current['reflection'] = 'Le lien de cause à effet reste à préciser.';
+        $current['dialogue'] = [[
+            'question' => 'Quelle était la cause ?', 'answer' => 'La guerre.',
+            'reflection' => $current['reflection'],
+        ]];
+        return [[
+            'id' => 12, 'revision' => 4, 'status' => 'active', 'questioncount' => 10,
+            'turn' => $current, 'turns' => [$first, $current],
+        ], $activity->cmid];
+    }
+
+    /**
+     * Previously completed questions remain visible and the last reflection appears exactly once.
+     */
+    public function test_continuous_history_without_duplicate(): void {
+        [$state, $cmid] = $this->fixture();
+        $html = conversation::render($state, $cmid);
+        $this->assertSame(1, substr_count($html, 'Le lien de cause à effet reste à préciser.'));
+        $this->assertSame(1, substr_count($html, 'Premier retour.'));
+        $this->assertSame(1, substr_count($html, 'Question initiale ?'));
+        $this->assertSame(1, substr_count($html, 'Quel lien faites-vous ?'));
+        $this->assertLessThan(strpos($html, 'La guerre.'), strpos($html, 'Première réponse.'));
+        $dom = new \DOMDocument();
+        $dom->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+        $xpath = new \DOMXPath($dom);
+        $this->assertSame(1, $xpath->query('//textarea[@required and @name="answer"]')->length);
+        $this->assertSame(1, $xpath->query('//label[@for="aicoach-answer"]')->length);
+        $this->assertSame(0, $xpath->query('//details')->length);
+        $this->assertSame(0, $xpath->query('//*[contains(@class, "fdescription")]')->length);
+        $this->assertSame(2, $xpath->query('//form[@method="post"]/input[@name="sesskey"]')->length);
+        $this->assertSame(1, $xpath->query('//form[@data-chat-action="finish"]')->length);
+    }
+
+    /**
+     * Learner and AI text cannot inject markup into the conversation template or the draft field.
+     */
+    public function test_untrusted_text_is_escaped(): void {
+        [$state, $cmid] = $this->fixture();
+        $state['turns'][1]['dialogue'][0]['answer'] = '<script>alert(1)</script>';
+        $state['turns'][1]['prompt'] = '<img src=x onerror=alert(2)>';
+        $html = conversation::render($state, $cmid, '</textarea><script>alert(3)</script>');
+        $dom = new \DOMDocument();
+        $dom->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+        $xpath = new \DOMXPath($dom);
+        $this->assertSame(0, $xpath->query('//script | //*[@onerror]')->length);
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
+        $this->assertSame('</textarea><script>alert(3)</script>', $xpath->query('//textarea')->item(0)->textContent);
+    }
+
+    /**
+     * An answer awaiting analysis does not repeat the previous feedback or show another answer field.
+     */
+    public function test_pending_analysis_does_not_repeat_feedback(): void {
+        [$state, $cmid] = $this->fixture();
+        $state['turns'][1]['dialogue'][] = ['question' => 'Quel lien faites-vous ?', 'answer' => 'Deuxième essai.'];
+        $state['turns'][1]['status'] = 'retry';
+        $state['turn'] = $state['turns'][1];
+        $html = conversation::render($state, $cmid);
+        $this->assertSame(1, substr_count($html, 'Le lien de cause à effet reste à préciser.'));
+        $this->assertSame(1, substr_count($html, 'Deuxième essai.'));
+        $this->assertStringContainsString('data-chat-action="retry"', $html);
+        $this->assertStringNotContainsString('<textarea', $html);
+    }
+}
