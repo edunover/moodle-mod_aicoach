@@ -1,5 +1,43 @@
 # Vérifications du 16 novembre 2026
 
+## Version 0.3.1-dev : fil continu et relances configurables
+
+[Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43919439567), sur le commit
+`a19f5c57f3c61133213fae8a24598bdad8382707` de la [pull request n° 10](https://github.com/edunover/moodle-mod_aicoach/pull/10).
+
+| Moodle réellement installé | PHP réellement testé | Résultat PHPUnit par combinaison |
+| --- | --- | --- |
+| 4.5.16 LTS | 8.1.34, 8.2.35, 8.3.36 | 129 tests, 703 assertions : OK |
+| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 129 tests, 706 assertions : OK |
+| 5.1.9 | 8.2.35, 8.3.36, 8.4.27 | 129 tests, 706 assertions : OK |
+| 5.2.5 | 8.3.36, 8.4.27 | 129 tests, 706 assertions : OK |
+| 5.3.1 LTS | 8.3.36, 8.4.27 | 129 tests, 706 assertions : OK |
+
+Les 13 environnements ont réussi installation, syntaxe PHP et JavaScript (`prepare.js`, `session.js`), contrôles Moodle
+de code, PHPDoc, structure et PHPUnit : **1 677 exécutions de tests réussies**, 129 méthodes dans 17 fichiers.
+PHPUnit 9.6.34 sur Moodle 4.5 ; 11.5.55 sur Moodle 5.0 à 5.2 ; 11.5.56 sur Moodle 5.3.
+Les appels IA sont simulés. Aucun crédit fournisseur n’a été consommé par ces tests.
+
+Le doublon signalé venait de l’affichage du dernier retour à la fois dans l’historique et au-dessus de la question.
+Le rendu regroupe maintenant ce retour avec la relance suivante, exactement une fois, et conserve les questions antérieures
+pendant la tentative. Les tests DOM vérifient l’ordre des messages, l’unicité des commentaires, l’échappement des textes
+IA/apprenants et des brouillons, la saisie unique obligatoire, les champs sesskey et l’absence de légende Moodle isolée.
+Ils vérifient aussi la présentation d’une réponse dont l’analyse a échoué.
+
+Les tests de service couvrent les plafonds de 0 et 10 relances, le rejet des valeurs invalides et fractions, le blocage
+après changement du réglage, la conservation du fil selon le mode, ainsi que la migration d’une tentative active 0.3.0
+sans invalidation de son empreinte. La limite reste 3 pour les données existantes. Le premier essai du test de reprise
+omettait de terminer le cycle de mise à jour Moodle avant de relire le cours ; ce scénario de test a été corrigé.
+
+Vérifications locales : 55 fichiers PHP propres au plugin valides, syntaxe des deux scripts JavaScript,
+13 contrôles autonomes, 157 clés FR/EN concordantes et ordonnées.
+
+**Limites :** le rendu Mustache est testé dans Moodle, mais la géométrie visuelle, les échanges fetch et le comportement
+clavier/mobile n’ont pas été exécutés dans un navigateur automatisé. Ces essais, ainsi que la qualité pédagogique avec
+le modèle réel, restent à réaliser sur l’instance du propriétaire. Les formulaires ordinaires restent disponibles sans JS.
+Voir [le scénario d’essai](LEARNER_SESSION.md#fil-de-conversation-031). Les ajouts après le commit testé ne concernent
+que ce compte rendu ; le code et le workflow livrés restent ceux de l’exécution de référence.
+
 ## Version 0.3.0-dev : premier parcours socratique
 
 [Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43912975255), sur le commit
