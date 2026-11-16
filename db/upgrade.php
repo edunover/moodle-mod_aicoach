@@ -45,5 +45,64 @@ function xmldb_aicoach_upgrade(int $oldversion): bool {
         }
         upgrade_mod_savepoint(true, 2026111501, 'aicoach');
     }
+    if ($oldversion < 2026111605) {
+        $field = new xmldb_field('retentiondays', XMLDB_TYPE_INTEGER, '4', null, XMLDB_NOTNULL, null, '30');
+        $table = new xmldb_table('aicoach');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $table = new xmldb_table('aicoach_attempts');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+        $table->add_field('aicoachid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('userid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('attemptno', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('status', XMLDB_TYPE_CHAR, '16', null, XMLDB_NOTNULL, null, 'active');
+        $table->add_field('startkey', XMLDB_TYPE_CHAR, '64', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('fingerprint', XMLDB_TYPE_CHAR, '64', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('language', XMLDB_TYPE_CHAR, '30', null, XMLDB_NOTNULL, null, 'en');
+        $table->add_field('questioncount', XMLDB_TYPE_INTEGER, '4', null, XMLDB_NOTNULL, null, '10');
+        $table->add_field('answered', XMLDB_TYPE_INTEGER, '4', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('revision', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('difficulty', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '1');
+        $table->add_field('initialdifficulty', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '1');
+        $table->add_field('progression', XMLDB_TYPE_CHAR, '16', null, XMLDB_NOTNULL, null, 'constant');
+        $table->add_field('historymode', XMLDB_TYPE_CHAR, '16', null, XMLDB_NOTNULL, null, 'summary');
+        $table->add_field('retentiondays', XMLDB_TYPE_INTEGER, '4', null, XMLDB_NOTNULL, null, '30');
+        $table->add_field('summary', XMLDB_TYPE_TEXT, null, null, null, null, null);
+        $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timefinished', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('aicoach', XMLDB_KEY_FOREIGN, ['aicoachid'], 'aicoach', ['id']);
+        $table->add_key('user', XMLDB_KEY_FOREIGN, ['userid'], 'user', ['id']);
+        $table->add_index('activity-user-number', XMLDB_INDEX_UNIQUE, ['aicoachid', 'userid', 'attemptno']);
+        $table->add_index('startkey', XMLDB_INDEX_UNIQUE, ['startkey']);
+        $table->add_index('status-modified', XMLDB_INDEX_NOTUNIQUE, ['status', 'timemodified']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+        $table = new xmldb_table('aicoach_turns');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+        $table->add_field('attemptid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('position', XMLDB_TYPE_INTEGER, '4', null, XMLDB_NOTNULL, null, '1');
+        $table->add_field('difficulty', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '1');
+        $table->add_field('questiondata', XMLDB_TYPE_TEXT, null, null, XMLDB_NOTNULL, null, null);
+        $table->add_field('feedback', XMLDB_TYPE_TEXT, null, null, null, null, null);
+        $table->add_field('assessment', XMLDB_TYPE_CHAR, '16', null, null, null, null);
+        $table->add_field('assisted', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('dialogue', XMLDB_TYPE_TEXT, null, null, null, null, null);
+        $table->add_field('prompt', XMLDB_TYPE_TEXT, null, null, XMLDB_NOTNULL, null, null);
+        $table->add_field('relances', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('status', XMLDB_TYPE_CHAR, '16', null, XMLDB_NOTNULL, null, 'awaiting');
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('attempt', XMLDB_KEY_FOREIGN, ['attemptid'], 'aicoach_attempts', ['id']);
+        $table->add_index('attempt-position', XMLDB_INDEX_UNIQUE, ['attemptid', 'position']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+        upgrade_mod_savepoint(true, 2026111605, 'aicoach');
+    }
     return true;
 }

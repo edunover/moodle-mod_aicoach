@@ -1,32 +1,43 @@
-# Données et confidentialité
+# Données et confidentialité — 0.3.0-dev
 
-La version 0.2.5-dev conserve les paramètres de l’activité, les objectifs et les identifiants des ressources sélectionnées (`aicoach_sources`). Elle ne stocke ni copie du corpus extrait, ni question générée, ni dialogue apprenant.
+La configuration de l’activité et la sélection des sources restent dans `aicoach` et `aicoach_sources`.
+Le corpus complet n’est pas copié en base par le module. La préparation enseignant reste sans historique de prévisualisations.
 
-La génération enseignant transmet l’utilisateur et le contexte courants au sous-système natif `core_ai`. Le prompt contient les objectifs, la difficulté, la langue et le texte des sources sélectionnées. Le plugin n’ajoute ni nom ni courriel de l’utilisateur. Les sources elles-mêmes peuvent contenir des informations personnelles : leur prévisualisation permet à l’enseignant de vérifier ce qu’il transmet.
+## Sessions apprenantes
 
-Le fournisseur Privacy API déclare ce lien avec `core_ai`. Le cœur gère ses propres journaux de prompts/réponses et d’acceptation de politique, ainsi que leurs opérations d’export et de suppression. Les callbacks du module ne suppriment pas ces tables partagées. Aucun enregistrement personnel persistant n’est actuellement détenu par le module.
+`aicoach_attempts` contient le propriétaire, le numéro et l’état de tentative, les paramètres figés, les contrôles de reprise,
+les dates et le bilan éventuel. `aicoach_turns` contient les questions, les réponses attendues privées, les réponses de l’apprenant,
+les retours du coach, la preuve interne et les indications d’aide. Ces données de travail permettent la reprise après interruption.
 
-Un jeton temporaire est conservé dans la session Moodle avec l’identifiant de l’utilisateur, l’activité, une empreinte du contenu et la date d’émission. Sa validité est limitée à quinze minutes ; il est supprimé avant l’appel IA, remplacé par une nouvelle prévisualisation ou éliminé avec la session. Il ne contient pas le corpus ni la question.
+- Aucune conservation : suppression du dialogue et du bilan en base à la fin ; affichage temporaire du bilan pendant 15 minutes
+  dans la session Moodle courante, limité aux cinq derniers bilans.
+- Bilan : conservation des questions initiales, résultats, commentaires synthétiques et références, sans dialogue complet.
+- Complète : conservation du dialogue et du bilan.
 
-L’acceptation de la politique IA est explicite, utilise le texte natif de Moodle et vérifie `moodle/ai:acceptpolicy`. La génération est limitée aux enseignants autorisés (`moodle/course:manageactivities`, `mod/aicoach:preview` et les contrôles de l’adaptateur natif). Le fournisseur reste celui configuré par l’administrateur.
+Le travail en cours est temporairement stocké dans les trois modes. La durée choisie s’applique après la dernière action,
+y compris aux tentatives inactives ; la tâche quotidienne purge les contenus échus. Elle conserve les compteurs, propriétaires,
+dates et états minimaux afin d’appliquer le nombre de tentatives autorisé. La suppression Privacy API supprime aussi ces compteurs.
+Les exports et suppressions sont limités au propriétaire et aux contextes approuvés. Supprimer l’activité efface ses deux tables de session.
 
-Le paramètre de conservation concerne uniquement les futures sessions apprenantes du module : `none`, `summary` et `full`. Il ne désactive ni les journaux natifs ni la conservation éventuelle chez le fournisseur.
+## Sous-système IA natif
 
-Avant d’ajouter des sessions, réponses ou bilans persistants, compléter la Privacy API pour ces nouvelles tables, puis tester les exports, suppressions et droits d’accès. Les sources du futur parcours apprenant doivent être relues avec ses propres permissions ; les droits de l’enseignant ne sont pas transférables.
+Le texte autorisé des sources, les objectifs, la question et les réponses de l’apprenant sont transmis au générateur natif
+avec l’utilisateur et le contexte Moodle courants. Les fournisseurs et modèles sont configurés par l’administrateur.
+La politique native doit être acceptée avant un appel. Le module n’ajoute ni nom ni adresse électronique au prompt.
+Les sources et les réponses peuvent contenir des données personnelles ; l’interface explique le traitement et la conservation.
 
-## Diagnostics de développement
+core_ai détient ses propres journaux de prompts/réponses et de consentement. Il gère leur export et suppression.
+Le réglage de conservation du module ne désactive ni ces journaux ni la conservation éventuelle chez le fournisseur.
+Le module ne supprime jamais directement les tables IA partagées.
 
-Depuis 0.2.3-dev, les erreurs interceptées peuvent émettre un rapport au niveau développeur Moodle pour un utilisateur ayant `moodle/site:config`. Le rapport contient des codes, mesures, types, versions, une empreinte SHA-256 de la réponse et une trace technique sans arguments. Aucun prompt, contenu généré, source, clé API ou message brut du fournisseur n’y est recopié. L’affichage ou la journalisation suit la configuration Moodle/PHP ; si les rapports sont journalisés, leur accès et leur durée de conservation relèvent du serveur. Le module ne crée pas de table de diagnostics.
+## Sources, diagnostics et affichage
 
-## Lecture des PDF
+Les sources sont relues avec les droits actuels de l’apprenant, sans héritage des autorisations enseignant. Les modifications
+de contenu, configuration ou accès bloquent la poursuite. Les fichiers PDF sont lus localement ; seul le texte est transmis.
+Les binaires et pièces jointes ne sont pas envoyés au fournisseur.
 
-Le PDF principal d’une ressource Fichier est lu depuis le stockage Moodle avec les droits de l’utilisateur courant.
-Seul son texte extrait entre dans le corpus affiché puis, après demande de génération, dans le prompt natif `core_ai`.
-Le PDF binaire, ses pièces jointes et son empreinte de fichier ne sont pas transmis au fournisseur.
-L’extraction n’effectue aucune requête à un service externe et n’enregistre pas de copie persistante du texte.
-Les alias de dépôts externes sont refusés sans synchronisation. Les données et permissions du fichier d’origine
-restent gérées par la ressource Fichier Moodle.
+Les diagnostics développeur conservent des motifs, mesures, versions et traces sans arguments. Ils ne recopient ni les sources,
+ni les dialogues, ni les clés ou messages bruts du fournisseur. Leur affichage suit Moodle et exige `moodle/site:config`.
 
-Les avertissements de décodage PDF sont calculés à la lecture et ne sont pas stockés. Les diagnostics en cas de refus
-ajoutent uniquement le numéro de page et des comptes de caractères, sans texte du document. Le marqueur `�` fait partie
-du texte prévisualisé puis transmis lors d’une demande de génération ; les citations qui le contiennent sont refusées.
+La préparation mémorise dans sessionStorage des positions et états d’affichage, par onglet/utilisateur/activité, consommés
+au retour et ignorés après dix minutes. Aucun contenu de source, réponse ou jeton n’y est enregistré.

@@ -1,9 +1,9 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.2.5-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.3.0-dev` · auteur : Christophe Coussement / EDUNOVER.
 
-**État : préparation enseignant et prévisualisation d’une question IA. Le parcours apprenant reste à développer.**
+**État : préparation enseignant et premier parcours apprenant socratique, à difficulté constante. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
 
 ## Objectif
@@ -11,6 +11,13 @@ Les résultats des contrôles sont visibles dans [GitHub Actions](https://github
 L'enseignant sélectionne les contenus pertinents du cours et valide les objectifs. Le coach conduit une session de questions/réponses, adapte la difficulté et produit un bilan de compréhension par notion, avec références aux sources. Évaluation formative, sans note certificative automatique.
 
 ## Déjà présent
+
+- Parcours apprenant : une question à la fois ; analyse avant choix d’approfondissement, reformulation, indice ou progression.
+- Trois relances maximum par question initiale ; réponse attendue et preuve interne jamais rendues par la page apprenant.
+- Tentatives persistantes, reprise après interruption, réponse conservée si son analyse échoue, verrous et contrôles de révision.
+- Bilan des seules questions abordées, distinguant réussite autonome, réussite avec aide, révision et absence d’évaluation.
+- Conservation aucune/bilan/complète après la tentative, données de travail temporaires, purge et Privacy API.
+- Position et panneaux conservés dans la préparation après soumission ; les erreurs restent prioritaires.
 
 - Structure d'activité Moodle, table de configuration, capacités et interfaces FR/EN.
 - Paramètres : tentatives, nombre de questions, difficulté, progression, conservation prévue. Les objectifs sont saisis dans la préparation des sources.
@@ -25,7 +32,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 
 ## Pas encore implémenté
 
-Écran de dialogue apprenant, sessions et compteurs atomiques, analyse des réponses de l’apprenant, bilan, conservation des échanges, export/suppression des futures données apprenantes, sauvegarde/restauration et règles d’achèvement. Les fichiers autres que les PDF locaux, les H5P, médias et pages externes ne sont pas extraits.
+Progression croissante/adaptative dans le parcours apprenant, rapport enseignant des sessions, sauvegarde/restauration et règles d’achèvement. Les fichiers autres que les PDF locaux, les H5P, médias et pages externes ne sont pas extraits.
 
 ## Dépendances
 
@@ -63,6 +70,8 @@ La version `0.2.1-dev` corrige une erreur de programmation lors de la préparati
 Le nom du dossier installé doit être `aicoach`, pas `moodle-mod_aicoach`.
 
 ## Documents
+
+- [Parcours apprenant socratique et essais](docs/LEARNER_SESSION.md)
 
 - [Architecture et décisions](docs/ARCHITECTURE.md)
 - [Plan de développement et critères d'acceptation](docs/ROADMAP.md)

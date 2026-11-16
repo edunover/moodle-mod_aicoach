@@ -1,0 +1,357 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace mod_aicoach\local;
+
+/**
+ * Locked, resumable Socratic attempts with private assessment data.
+ *
+ * @package    mod_aicoach
+ * @copyright  2026 Christophe Coussement, EDUNOVER
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class sessions {
+    /** @var int Maximum narrower questions after the initial question. */
+    public const MAX_RELANCES = 3;
+
+    /**
+     * Serialize operations for one learner and activity, including native AI calls.
+     *
+     * @param int $activityid Activity instance ID.
+     * @param int $userid Owner ID.
+     * @return \core\lock\lock Acquired lock; caller must release it.
+     */
+    public static function lock(int $activityid, int $userid): \core\lock\lock {
+        $factory = \core\lock\lock_config::get_lock_factory('mod_aicoach');
+        $lock = $factory->get_lock($activityid . ':' . $userid, 2);
+        if (!$lock) {
+            throw new \moodle_exception('sessionbusy', 'mod_aicoach');
+        }
+        return $lock;
+    }
+
+    /**
+     * Return the authenticated learner's attempts, without dialogue data.
+     *
+     * @param int $cmid Course module ID.
+     * @return array Attempts keyed by ID, most recent first.
+     */
+    public static function listing(int $cmid): array {
+        global $DB, $USER;
+        $activity = learner_access::activity($cmid);
+        return $DB->get_records('aicoach_attempts', ['aicoachid' => $activity->id, 'userid' => $USER->id], 'attemptno DESC',
+            'id, attemptno, status, revision, timecreated, timefinished');
+    }
+
+    /**
+     * Start only after the first question succeeds, or return the existing attempt for this key.
+     *
+     * @param int $cmid Course module ID.
+     * @param string $key Idempotency key from the start form.
+     * @param ai\text_generator|null $generator Optional test double.
+     * @return int Attempt ID.
+     */
+    public static function start(int $cmid, string $key, ?ai\text_generator $generator = null): int {
+        global $DB, $USER;
+        $activity = learner_access::activity($cmid);
+        if (!preg_match('/\A[a-f0-9]{64}\z/', $key)) {
+            throw new \moodle_exception('stalesession', 'mod_aicoach');
+        }
+        $lock = self::lock((int) $activity->id, (int) $USER->id);
+        try {
+            $key = hash('sha256', $activity->id . ':' . $USER->id . ':' . $key);
+            if ($old = $DB->get_record('aicoach_attempts', ['startkey' => $key])) {
+                return (int) $old->id;
+            }
+            $where = ['aicoachid' => $activity->id, 'userid' => $USER->id];
+            if ($active = $DB->get_record('aicoach_attempts', $where + ['status' => 'active'])) {
+                return (int) $active->id;
+            }
+            $used = $DB->count_records('aicoach_attempts', $where);
+            if (!attempt_policy::can_start((int) $activity->maxattempts, $used, false)) {
+                throw new \moodle_exception('attemptlimit', 'mod_aicoach');
+            }
+            $snapshot = learner_access::snapshot($cmid);
+            $question = session_ai::question($snapshot, (int) $activity->difficulty, [], self::generator($generator));
+            // Recheck access/content after the provider call, before storing or displaying its output.
+            if ($snapshot['fingerprint'] !== learner_access::snapshot($cmid)['fingerprint']) {
+                throw new \moodle_exception('sessionchanged', 'mod_aicoach');
+            }
+            $transaction = $DB->start_delegated_transaction();
+            $attempt = (object) ($where + [
+                'attemptno' => $used + 1, 'status' => 'active', 'startkey' => $key,
+                'fingerprint' => $snapshot['fingerprint'], 'language' => $snapshot['language'],
+                'questioncount' => $activity->maxquestions, 'answered' => 0, 'revision' => 0,
+                'difficulty' => $activity->difficulty, 'initialdifficulty' => $activity->difficulty,
+                'progression' => 'constant', 'historymode' => $activity->historymode,
+                'retentiondays' => $activity->retentiondays, 'timecreated' => time(), 'timemodified' => time(),
+            ]);
+            $attempt->id = $DB->insert_record('aicoach_attempts', $attempt);
+            self::insert_question($attempt, $question);
+            $transaction->allow_commit();
+            return (int) $attempt->id;
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * Apply one revision-checked action. Failed feedback leaves the submitted answer available for retry.
+     *
+     * @param int $cmid Course module ID.
+     * @param int $attemptid Attempt ID belonging to the current user.
+     * @param int $revision Revision printed in the submitted form.
+     * @param string $action answer, retry, next or finish.
+     * @param string $answer Learner text for an answer action.
+     * @param ai\text_generator|null $generator Optional test double.
+     */
+    public static function act(
+        int $cmid,
+        int $attemptid,
+        int $revision,
+        string $action,
+        string $answer = '',
+        ?ai\text_generator $generator = null
+    ): void {
+        global $DB, $USER;
+        $attempt = self::owned($cmid, $attemptid);
+        $lock = self::lock((int) $attempt->aicoachid, (int) $attempt->userid);
+        try {
+            $attempt = self::owned($cmid, $attemptid);
+            if ($attempt->status !== 'active' || (int) $attempt->revision !== $revision) {
+                throw new \moodle_exception('stalesession', 'mod_aicoach');
+            }
+            if ($action === 'finish') {
+                $transaction = $DB->start_delegated_transaction();
+                self::finish($attempt, 'abandoned');
+                $transaction->allow_commit();
+                return;
+            }
+            if (!\core_ai\manager::get_user_policy_status($USER->id)) {
+                throw new \moodle_exception('aipolicyrequired', 'mod_aicoach');
+            }
+            $snapshot = learner_access::unchanged($cmid, $attempt);
+            $turn = self::turn($attempt);
+            if ($action === 'next' && $turn->status === 'closed' && $attempt->answered < $attempt->questioncount) {
+                self::advance($attempt);
+                $previous = [];
+                foreach ($DB->get_records('aicoach_turns', ['attemptid' => $attempt->id], 'position') as $old) {
+                    $previous[] = json_decode($old->questiondata, true)['question'];
+                }
+                $question = session_ai::question($snapshot, (int) $attempt->difficulty, $previous, self::generator($generator));
+                learner_access::unchanged($cmid, $attempt);
+                self::insert_question($attempt, $question);
+                return;
+            }
+            $dialogue = json_decode($turn->dialogue ?? '[]', true);
+            if ($action === 'answer' && $turn->status === 'awaiting') {
+                $answer = trim($answer);
+                if ($answer === '' || \core_text::strlen($answer) > 4000 || strlen($answer) > 16000) {
+                    throw new \moodle_exception('invalidlearneranswer', 'mod_aicoach');
+                }
+                $dialogue[] = ['question' => $turn->prompt, 'answer' => $answer];
+                $turn->dialogue = json_encode($dialogue, JSON_UNESCAPED_UNICODE);
+                $turn->status = 'retry';
+                $turn->timemodified = time();
+                $transaction = $DB->start_delegated_transaction();
+                $DB->update_record('aicoach_turns', $turn);
+                self::advance($attempt);
+                $transaction->allow_commit();
+            } else if ($action === 'retry' && $turn->status === 'retry') {
+                self::advance($attempt);
+            } else {
+                throw new \moodle_exception('stalesession', 'mod_aicoach');
+            }
+            $question = json_decode($turn->questiondata, true);
+            $result = session_ai::coach($snapshot, $question, $dialogue, self::generator($generator));
+            learner_access::unchanged($cmid, $attempt);
+            $dialogue[count($dialogue) - 1]['reflection'] = $result['reflection'];
+            $turn->dialogue = json_encode($dialogue, JSON_UNESCAPED_UNICODE);
+            $turn->feedback = json_encode($result, JSON_UNESCAPED_UNICODE);
+            $turn->assessment = $result['assessment'];
+            $turn->assisted = (int) ($turn->relances > 0);
+            if ($result['assessment'] === 'correct' || $turn->relances >= self::MAX_RELANCES) {
+                $turn->status = 'closed';
+                $attempt->answered++;
+            } else {
+                $turn->status = 'awaiting';
+                $turn->prompt = $result['question'];
+                $turn->relances++;
+            }
+            $turn->timemodified = time();
+            $transaction = $DB->start_delegated_transaction();
+            $DB->update_record('aicoach_turns', $turn);
+            if ($attempt->answered >= $attempt->questioncount) {
+                self::finish($attempt, 'completed');
+            } else {
+                self::advance($attempt);
+            }
+            $transaction->allow_commit();
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * Read only learner-visible fields; the expected answer and internal citation never reach the page.
+     *
+     * @param int $cmid Course module ID.
+     * @param int $attemptid Attempt ID.
+     * @return array Safe presentation data.
+     */
+    public static function view(int $cmid, int $attemptid): array {
+        global $SESSION;
+        $attempt = self::owned($cmid, $attemptid);
+        learner_access::unchanged($cmid, $attempt);
+        $data = [
+            'id' => $attempt->id, 'attemptno' => $attempt->attemptno, 'status' => $attempt->status,
+            'revision' => $attempt->revision, 'questioncount' => $attempt->questioncount, 'answered' => $attempt->answered,
+        ];
+        if ($attempt->status !== 'active') {
+            $temporary = $SESSION->aicoachsummary[$attemptid] ?? [];
+            $data['summary'] = json_decode($attempt->summary ?? '[]', true) ?? [];
+            if (!$data['summary'] && ($temporary['time'] ?? 0) >= time() - 900) {
+                $data['summary'] = $temporary['summary'];
+            } else if (($temporary['time'] ?? 0) < time() - 900) {
+                unset($SESSION->aicoachsummary[$attemptid]);
+            }
+            return $data;
+        }
+        $turn = self::turn($attempt);
+        $question = json_decode($turn->questiondata, true);
+        $data['turn'] = [
+            'position' => $turn->position, 'status' => $turn->status, 'question' => $question['question'],
+            'prompt' => $turn->prompt, 'dialogue' => json_decode($turn->dialogue ?? '[]', true),
+            'relances' => $turn->relances, 'outcome' => self::outcome($turn),
+            'reflection' => json_decode($turn->feedback ?? '[]', true)['reflection'] ?? '',
+            'sourcetitle' => $question['title'], 'sourceurl' => $question['url'],
+        ];
+        return $data;
+    }
+
+    /**
+     * Fetch an attempt only after checking the activity and authenticated owner.
+     *
+     * @param int $cmid Course module ID.
+     * @param int $attemptid Attempt ID.
+     * @return \stdClass Owned attempt.
+     */
+    private static function owned(int $cmid, int $attemptid): \stdClass {
+        global $DB, $USER;
+        $activity = learner_access::activity($cmid);
+        return $DB->get_record('aicoach_attempts', [
+            'id' => $attemptid, 'aicoachid' => $activity->id, 'userid' => $USER->id,
+        ], '*', MUST_EXIST);
+    }
+
+    /**
+     * Get the latest root question, including its private working data.
+     *
+     * @param \stdClass $attempt Owned attempt.
+     * @return \stdClass Latest question record.
+     */
+    private static function turn(\stdClass $attempt): \stdClass {
+        global $DB;
+        $turns = $DB->get_records('aicoach_turns', ['attemptid' => $attempt->id], 'position DESC', '*', 0, 1);
+        if (!$turns) {
+            throw new \moodle_exception('stalesession', 'mod_aicoach');
+        }
+        return reset($turns);
+    }
+
+    /**
+     * Store a new root question once its native generation succeeded.
+     *
+     * @param \stdClass $attempt Current attempt.
+     * @param array $question Validated question with private answer.
+     */
+    private static function insert_question(\stdClass $attempt, array $question): void {
+        global $DB;
+        $DB->insert_record('aicoach_turns', (object) [
+            'attemptid' => $attempt->id, 'position' => $attempt->answered + 1, 'difficulty' => $attempt->difficulty,
+            'questiondata' => json_encode($question, JSON_UNESCAPED_UNICODE), 'dialogue' => '[]',
+            'prompt' => $question['question'], 'status' => 'awaiting', 'timecreated' => time(), 'timemodified' => time(),
+        ]);
+    }
+
+    /**
+     * Invalidate previously printed action forms without storing their tokens.
+     *
+     * @param \stdClass $attempt Mutable attempt record.
+     */
+    private static function advance(\stdClass $attempt): void {
+        global $DB;
+        $attempt->revision++;
+        $attempt->timemodified = time();
+        $DB->update_record('aicoach_attempts', $attempt);
+    }
+
+    /**
+     * Map observed performance to a non-certifying, assistance-aware outcome.
+     *
+     * @param \stdClass $turn Stored root question.
+     * @return string Fixed outcome identifier.
+     */
+    private static function outcome(\stdClass $turn): string {
+        if (!$turn->assessment || $turn->assessment === 'notassessed') {
+            return 'notassessed';
+        }
+        if ($turn->assessment === 'correct') {
+            return $turn->assisted ? 'assisted' : 'independent';
+        }
+        return 'review';
+    }
+
+    /**
+     * Finish with a deterministic summary and apply the activity's retention policy.
+     *
+     * @param \stdClass $attempt Mutable owned attempt.
+     * @param string $status completed or abandoned.
+     */
+    private static function finish(\stdClass $attempt, string $status): void {
+        global $DB, $SESSION;
+        $summary = [];
+        foreach ($DB->get_records('aicoach_turns', ['attemptid' => $attempt->id], 'position') as $turn) {
+            $question = json_decode($turn->questiondata, true);
+            $summary[] = [
+                'question' => $question['question'], 'outcome' => self::outcome($turn),
+                'reflection' => json_decode($turn->feedback ?? '[]', true)['reflection'] ?? '',
+                'sourceid' => $question['sourceid'], 'sourcetitle' => $question['title'], 'sourceurl' => $question['url'],
+            ];
+        }
+        $attempt->status = $status;
+        $attempt->timefinished = time();
+        $attempt->summary = $attempt->historymode === 'none' ? null : json_encode($summary, JSON_UNESCAPED_UNICODE);
+        self::advance($attempt);
+        if ($attempt->historymode !== 'full') {
+            $DB->delete_records('aicoach_turns', ['attemptid' => $attempt->id]);
+        }
+        if ($attempt->historymode === 'none') {
+            $SESSION->aicoachsummary = array_slice($SESSION->aicoachsummary ?? [], -4, null, true);
+            $SESSION->aicoachsummary[$attempt->id] = ['time' => time(), 'summary' => $summary];
+        }
+    }
+
+    /**
+     * Resolve the native generator without introducing a provider-specific dependency.
+     *
+     * @param ai\text_generator|null $generator Optional test double.
+     * @return ai\text_generator Generator.
+     */
+    private static function generator(?ai\text_generator $generator): ai\text_generator {
+        return $generator ?? new ai\moodle_text_generator();
+    }
+}

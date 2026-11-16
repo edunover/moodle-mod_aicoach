@@ -14,6 +14,25 @@ Structure, configuration, inventaire enseignant, adaptateur IA natif, règles pu
 
 La préparation est réservée à l’enseignant. Avant ouverture du parcours apprenant, chaque extraction devra réévaluer ses propres droits : un apprenant ne peut recevoir aucun contenu qu’il n’est pas autorisé à lire.
 
+## Prochain jalon : premier parcours apprenant utilisable
+
+La préparation enseignant et l’extraction Page/Livre/PDF sont disponibles. Les essais manuels du propriétaire ont confirmé
+la génération et la lecture du PDF signalé après correction. La conservation de la position de préparation est prête en branche
+locale pour validation, sans nouvelle publication.
+
+Un début de code pour les droits apprenant, les requêtes IA et les tables existe dans la branche `feature/learner-sessions`.
+Il reste à intégrer et à valider avec les derniers correctifs du parcours enseignant ; il ne constitue pas une session fonctionnelle.
+
+Le prochain lot doit permettre de démarrer ou reprendre une tentative, recevoir une question à la fois, envoyer une réponse,
+consulter un feedback lié aux sources et terminer par un bilan des notions effectivement interrogées. Les compteurs de tentatives,
+la reprise après erreur fournisseur, les droits propres à l’apprenant et la protection contre les doubles envois en font partie.
+Commencer par la progression constante ; intégrer ensuite les progressions croissante et adaptative au même parcours validé.
+Les modes de conservation et les opérations Privacy API doivent accompagner les premières données personnelles persistantes.
+
+Critère de démonstration : un apprenant réalise une courte session, reçoit un feedback sur chaque réponse et un bilan final ;
+un rechargement ou une panne ne lui fait perdre ni son travail ni une tentative supplémentaire. Les tests utilisent d’abord
+un fournisseur simulé ; les essais réels restent séparés.
+
 ## 2 — Session et tentatives
 
 - Création/reprise avec verrou Moodle et jetons d'idempotence.
@@ -50,4 +69,4 @@ Acceptation : suppression d'un utilisateur sans effet sur les autres et aucune i
 - Essais contrôlés avec fournisseur réel, explicitement séparés de la CI.
 - Documentation enseignant/administrateur, langues FR/NL/EN, tests de mise à jour et désinstallation.
 
-Les PDF, H5P, SCORM, vidéos et ressources externes viendront après validation des extracteurs textuels. Aucun moteur d'analyse universel n'est annoncé.
+Les PDF locaux des ressources Fichier sont déjà extraits. Les H5P, SCORM, vidéos et ressources externes restent à développer. Aucun moteur d'analyse universel n'est annoncé.

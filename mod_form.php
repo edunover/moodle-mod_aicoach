@@ -72,6 +72,11 @@ class mod_aicoach_mod_form extends moodleform_mod {
         $mform->addElement('select', 'historymode', get_string('historymode', 'mod_aicoach'), $options);
         $mform->setDefault('historymode', 'summary');
         $mform->addHelpButton('historymode', 'historymode', 'mod_aicoach');
+        $mform->addElement('text', 'retentiondays', get_string('retentiondays', 'mod_aicoach'), ['size' => 5]);
+        $mform->setType('retentiondays', PARAM_INT);
+        $mform->setDefault('retentiondays', 30);
+        $mform->addHelpButton('retentiondays', 'retentiondays', 'mod_aicoach');
+        $mform->addHelpButton('maxquestions', 'maxquestions', 'mod_aicoach');
         $this->standard_coursemodule_elements();
         $this->add_action_buttons();
     }

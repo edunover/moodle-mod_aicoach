@@ -1,0 +1,386 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace mod_aicoach;
+
+use mod_aicoach\local\sessions;
+use mod_aicoach\local\session_ai;
+use mod_aicoach\local\learner_access;
+
+#[\PHPUnit\Framework\Attributes\CoversClass(sessions::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(session_ai::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(learner_access::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\task\purge_history::class)]
+/**
+ * Real learner permissions, durable attempts and Socratic dialogue transitions.
+ *
+ * @package    mod_aicoach
+ * @copyright  2026 Christophe Coussement, EDUNOVER
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \mod_aicoach\local\sessions
+ * @covers     \mod_aicoach\local\session_ai
+ * @covers     \mod_aicoach\local\learner_access
+ * @covers     \mod_aicoach\task\purge_history
+ */
+final class sessions_test extends \advanced_testcase {
+    /** @var string Synthetic source shared by questions and internal evidence. */
+    private const SOURCE = 'Le cron exécute les tâches planifiées de Moodle.';
+
+    /**
+     * Create a real enrolled student with one teacher-selected Page.
+     *
+     * @param array $settings Activity overrides.
+     * @param bool $accept Whether the learner accepted the native policy.
+     * @return array Activity, Page and student.
+     */
+    private function fixture(array $settings = [], bool $accept = true): array {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $activity = $generator->create_module('aicoach', $settings + [
+            'course' => $course->id, 'maxquestions' => 1, 'maxattempts' => 1,
+        ]);
+        $page = $generator->create_module('page', [
+            'course' => $course->id, 'content' => '<p>' . self::SOURCE . '</p>', 'contentformat' => FORMAT_HTML,
+        ]);
+        \mod_aicoach\local\source_selection::save($activity->cmid, [$page->cmid], 'Comprendre le cron');
+        $student = $generator->create_user();
+        $generator->enrol_user($student->id, $course->id, 'student');
+        $this->setUser($student);
+        if ($accept) {
+            \core_ai\manager::user_policy_accepted($student->id, \context_module::instance($activity->cmid)->id);
+        }
+        return [$activity, $page, $student];
+    }
+
+    /**
+     * Construct a grounded initial question with an explicitly private answer.
+     *
+     * @param \stdClass $page Selected source.
+     * @param string $question Initial question text.
+     * @return string Provider JSON.
+     */
+    private function question(\stdClass $page, string $question = 'Quel rôle joue le cron ?'): string {
+        return json_encode([
+            'question' => $question, 'answer' => 'CORRIGE_PRIVE_NE_PAS_AFFICHER',
+            'sourceid' => 'cm' . $page->cmid, 'quote' => self::SOURCE,
+        ]);
+    }
+
+    /**
+     * Construct one grounded coaching decision.
+     *
+     * @param string $move Coaching move.
+     * @param string $question Single follow-up or empty when advancing.
+     * @return string Provider JSON.
+     */
+    private function coaching(string $move = 'advance', string $question = ''): string {
+        return json_encode([
+            'move' => $move, 'assessment' => $move === 'advance' ? 'correct' : 'partial',
+            'reflection' => 'Votre raisonnement prend en compte la planification.',
+            'question' => $question, 'quote' => self::SOURCE,
+        ]);
+    }
+
+    /**
+     * Expect exactly the explicit user-triggered native requests and return synthetic responses.
+     *
+     * @param string ...$responses Ordered provider responses.
+     * @return \mod_aicoach\local\ai\text_generator Mocked generator.
+     */
+    private function generator(string ...$responses): \mod_aicoach\local\ai\text_generator {
+        $mock = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $mock->expects($this->exactly(count($responses)))->method('generate')->willReturnOnConsecutiveCalls(...$responses);
+        return $mock;
+    }
+
+    /**
+     * Successful unaided reasoning closes the attempt without exposing its private answer.
+     */
+    public function test_independent_session_and_summary(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture();
+        $ai = $this->generator($this->question($page), $this->coaching());
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        $view = sessions::view($activity->cmid, $id);
+        $this->assertStringNotContainsString('CORRIGE_PRIVE', json_encode($view));
+        $this->assertStringNotContainsString(self::SOURCE, json_encode($view, JSON_UNESCAPED_UNICODE));
+        sessions::act($activity->cmid, $id, $view['revision'], 'answer', 'MA_REPONSE_PERSONNELLE', $ai);
+        $view = sessions::view($activity->cmid, $id);
+        $this->assertSame('completed', $view['status']);
+        $this->assertSame('independent', $view['summary'][0]['outcome']);
+        $this->assertStringNotContainsString('MA_REPONSE_PERSONNELLE', json_encode($view));
+        $this->assertFalse($DB->record_exists('aicoach_turns', ['attemptid' => $id]));
+    }
+
+    /**
+     * One narrower question follows each analysed answer; assistance stays visible in the outcome.
+     */
+    public function test_socratic_guidance_before_success(): void {
+        [$activity, $page] = $this->fixture();
+        $ai = $this->generator($this->question($page), $this->coaching('hint', 'Que signifie une tâche planifiée ?'),
+            $this->coaching());
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        sessions::act($activity->cmid, $id, 0, 'answer', 'Je ne sais pas.', $ai);
+        $view = sessions::view($activity->cmid, $id);
+        $this->assertSame('active', $view['status']);
+        $this->assertSame('awaiting', $view['turn']['status']);
+        $this->assertSame('Que signifie une tâche planifiée ?', $view['turn']['prompt']);
+        $this->assertEquals(1, $view['turn']['relances']);
+        $this->assertCount(1, $view['turn']['dialogue']);
+        sessions::act($activity->cmid, $id, $view['revision'], 'answer', 'Le cron exécute ces tâches automatiquement.', $ai);
+        $this->assertSame('assisted', sessions::view($activity->cmid, $id)['summary'][0]['outcome']);
+    }
+
+    /**
+     * Four unsuccessful answers stop the funnel without inventing mastery or revealing a correction.
+     */
+    public function test_three_followups_limit(): void {
+        [$activity, $page] = $this->fixture();
+        $ai = $this->generator($this->question($page),
+            $this->coaching('rephrase', 'Comment comprenez-vous le mot tâche ?'),
+            $this->coaching('deepen', 'Quel lien faites-vous avec la planification ?'),
+            $this->coaching('hint', 'Qui déclenche le travail prévu ?'),
+            $this->coaching('rephrase', 'Quel est votre raisonnement complet ?'));
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        for ($i = 0; $i < 4; $i++) {
+            $view = sessions::view($activity->cmid, $id);
+            sessions::act($activity->cmid, $id, $view['revision'], 'answer', 'Je ne sais pas encore.', $ai);
+        }
+        $view = sessions::view($activity->cmid, $id);
+        $this->assertSame('completed', $view['status']);
+        $this->assertSame('review', $view['summary'][0]['outcome']);
+        $this->assertStringNotContainsString('CORRIGE_PRIVE', json_encode($view));
+    }
+
+    /**
+     * Replayed start keys and another start while active never invoke the provider twice.
+     */
+    public function test_idempotent_start_and_resume(): void {
+        [$activity, $page] = $this->fixture();
+        $ai = $this->generator($this->question($page));
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        $this->assertSame($id, sessions::start($activity->cmid, str_repeat('a', 64), $ai));
+        $this->assertSame($id, sessions::start($activity->cmid, str_repeat('b', 64), $ai));
+        $this->assertCount(1, sessions::listing($activity->cmid));
+    }
+
+    /**
+     * A double submission of the old answer form cannot trigger a second paid analysis.
+     */
+    public function test_stale_answer_is_not_reprocessed(): void {
+        [$activity, $page] = $this->fixture();
+        $ai = $this->generator($this->question($page), $this->coaching('deepen', 'Comment la planification intervient-elle ?'));
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        sessions::act($activity->cmid, $id, 0, 'answer', 'Une tâche.', $ai);
+        $this->expectExceptionMessage(get_string('stalesession', 'mod_aicoach'));
+        sessions::act($activity->cmid, $id, 0, 'answer', 'Une tâche.', $ai);
+    }
+
+    /**
+     * A provider failure before the first question does not consume an attempt.
+     */
+    public function test_initial_failure_preserves_entitlement(): void {
+        [$activity] = $this->fixture();
+        $ai = $this->generator('{}');
+        try {
+            sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+            $this->fail('Invalid first question accepted.');
+        } catch (\moodle_exception $exception) {
+            $this->assertSame('ainogroundedquestion', $exception->errorcode);
+        }
+        $this->assertSame([], sessions::listing($activity->cmid));
+    }
+
+    /**
+     * Failed feedback keeps the answer and retries only that same analysis.
+     */
+    public function test_failed_analysis_is_resumable(): void {
+        [$activity, $page] = $this->fixture();
+        $ai = $this->generator($this->question($page), 'not JSON', $this->coaching());
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        try {
+            sessions::act($activity->cmid, $id, 0, 'answer', 'Ma réponse conservée.', $ai);
+            $this->fail('Invalid analysis accepted.');
+        } catch (\moodle_exception $exception) {
+            $this->assertSame('invalidairesponse', $exception->errorcode);
+        }
+        $view = sessions::view($activity->cmid, $id);
+        $this->assertSame('retry', $view['turn']['status']);
+        $this->assertSame('Ma réponse conservée.', $view['turn']['dialogue'][0]['answer']);
+        sessions::act($activity->cmid, $id, $view['revision'], 'retry', '', $ai);
+        $this->assertSame('completed', sessions::view($activity->cmid, $id)['status']);
+    }
+
+    /**
+     * Completing a root question does not automatically request another question.
+     */
+    public function test_explicit_next_question(): void {
+        [$activity, $page] = $this->fixture(['maxquestions' => 2]);
+        $ai = $this->generator($this->question($page), $this->coaching(),
+            $this->question($page, 'Pourquoi faut-il planifier les tâches ?'), $this->coaching());
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        sessions::act($activity->cmid, $id, 0, 'answer', 'Le cron exécute les tâches.', $ai);
+        $view = sessions::view($activity->cmid, $id);
+        $this->assertSame('closed', $view['turn']['status']);
+        $this->assertEquals(1, $view['answered']);
+        sessions::act($activity->cmid, $id, $view['revision'], 'next', '', $ai);
+        $view = sessions::view($activity->cmid, $id);
+        $this->assertEquals(2, $view['turn']['position']);
+        sessions::act($activity->cmid, $id, $view['revision'], 'answer', 'Pour les exécuter au moment prévu.', $ai);
+        $this->assertCount(2, sessions::view($activity->cmid, $id)['summary']);
+    }
+
+    /**
+     * Attempts already started, including stopped attempts, count toward the configured limit.
+     */
+    public function test_limit_after_stopping(): void {
+        [$activity, $page] = $this->fixture();
+        $ai = $this->generator($this->question($page));
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        sessions::act($activity->cmid, $id, 0, 'finish');
+        $this->expectExceptionMessage(get_string('attemptlimit', 'mod_aicoach'));
+        sessions::start($activity->cmid, str_repeat('b', 64), $ai);
+    }
+
+    /**
+     * No-history mode removes stored dialogue and summary but allows a short-lived final display.
+     */
+    public function test_no_history_mode(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture(['historymode' => 'none']);
+        $ai = $this->generator($this->question($page), $this->coaching());
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        sessions::act($activity->cmid, $id, 0, 'answer', 'Une réponse.', $ai);
+        $this->assertNull($DB->get_field('aicoach_attempts', 'summary', ['id' => $id]));
+        $this->assertFalse($DB->record_exists('aicoach_turns', ['attemptid' => $id]));
+        $this->assertCount(1, sessions::view($activity->cmid, $id)['summary']);
+    }
+
+    /**
+     * The purge removes expired full dialogue without allowing an extra attempt.
+     */
+    public function test_full_history_and_purge(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture(['historymode' => 'full', 'retentiondays' => 1]);
+        $ai = $this->generator($this->question($page), $this->coaching());
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        sessions::act($activity->cmid, $id, 0, 'answer', 'Réponse à purger.', $ai);
+        $this->assertTrue($DB->record_exists('aicoach_turns', ['attemptid' => $id]));
+        $DB->set_field('aicoach_attempts', 'timemodified', time() - 2 * DAYSECS, ['id' => $id]);
+        (new \mod_aicoach\task\purge_history())->execute();
+        $this->assertFalse($DB->record_exists('aicoach_turns', ['attemptid' => $id]));
+        $this->assertNull($DB->get_field('aicoach_attempts', 'summary', ['id' => $id]));
+        $this->assertCount(1, sessions::listing($activity->cmid));
+    }
+
+    /**
+     * A changed source blocks analysis before a provider call but still permits safely stopping.
+     */
+    public function test_source_change_blocks_analysis(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture();
+        $ai = $this->generator($this->question($page));
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        $DB->set_field('page', 'content', '<p>Texte modifié.</p>', ['id' => $page->id]);
+        try {
+            sessions::act($activity->cmid, $id, 0, 'answer', 'Une réponse.', $ai);
+            $this->fail('Changed sources accepted.');
+        } catch (\moodle_exception $exception) {
+            $this->assertSame('sessionchanged', $exception->errorcode);
+        }
+        sessions::act($activity->cmid, $id, 0, 'finish');
+        $this->assertSame('abandoned', $DB->get_field('aicoach_attempts', 'status', ['id' => $id]));
+    }
+
+    /**
+     * A second enrolled learner cannot read another learner's attempt.
+     */
+    public function test_owner_isolation(): void {
+        [$activity, $page] = $this->fixture();
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->generator($this->question($page)));
+        $other = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($other->id, $activity->course, 'student');
+        $this->setUser($other);
+        $this->assertSame([], sessions::listing($activity->cmid));
+        $this->expectException(\dml_missing_record_exception::class);
+        sessions::view($activity->cmid, $id);
+    }
+
+    /**
+     * Learners cannot use a source whose view capability has been revoked.
+     */
+    public function test_learner_source_permissions(): void {
+        global $DB;
+        [$activity, $page, $student] = $this->fixture();
+        $roleid = $DB->get_field('role', 'id', ['shortname' => 'student'], MUST_EXIST);
+        assign_capability('mod/page:view', CAP_PROHIBIT, $roleid, \context_module::instance($page->cmid)->id);
+        accesslib_clear_all_caches_for_unit_testing();
+        $this->setUser($student);
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->never())->method('generate');
+        $this->expectExceptionMessage(get_string('sourceunavailable', 'mod_aicoach'));
+        sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+    }
+
+    /**
+     * Native AI policy acceptance is required before the first billable request.
+     */
+    public function test_policy_required(): void {
+        [$activity] = $this->fixture([], false);
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->never())->method('generate');
+        $this->expectExceptionMessage(get_string('aipolicyrequired', 'mod_aicoach'));
+        sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+    }
+
+    /**
+     * Structural checks reject multiple questions, contradictory advances and ungrounded evidence.
+     */
+    public function test_invalid_coaching_contracts(): void {
+        $this->resetAfterTest();
+        $source = ['title' => 'Source', 'text' => self::SOURCE, 'url' => '/mod/page/view.php?id=1'];
+        foreach ([
+            ['move' => 'hint', 'assessment' => 'partial', 'question' => 'Pourquoi ? Comment ?'],
+            ['move' => 'advance', 'assessment' => 'partial', 'question' => 'Pourquoi ?'],
+            ['move' => 'hint', 'assessment' => 'correct', 'question' => 'Pourquoi ?'],
+            ['reflection' => 'Une autre question ?'],
+            ['quote' => 'Citation inventée et absente de la source.'],
+        ] as $overrides) {
+            $data = $overrides + json_decode($this->coaching(), true);
+            try {
+                session_ai::parse_coaching(json_encode($data), $source);
+                $this->fail('Invalid coaching contract accepted.');
+            } catch (\moodle_exception $exception) {
+                $this->assertContains($exception->errorcode, ['invalidairesponse', 'invalidaiquote']);
+            }
+        }
+    }
+
+    /**
+     * The model can select any appropriate non-final move; no fixed funnel sequence is imposed.
+     */
+    public function test_each_socratic_move(): void {
+        $this->resetAfterTest();
+        $source = ['title' => 'Source', 'text' => self::SOURCE, 'url' => '/mod/page/view.php?id=1'];
+        foreach (['deepen', 'rephrase', 'hint'] as $move) {
+            $result = session_ai::parse_coaching($this->coaching($move, 'Quel lien faites-vous ?'), $source);
+            $this->assertSame($move, $result['move']);
+            $this->assertSame(1, substr_count($result['question'], '?'));
+        }
+    }
+}

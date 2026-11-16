@@ -100,6 +100,8 @@ function aicoach_delete_instance(int $id): bool {
     if (!$DB->record_exists('aicoach', ['id' => $id])) {
         return false;
     }
+    $DB->delete_records_select('aicoach_turns', 'attemptid IN (SELECT id FROM {aicoach_attempts} WHERE aicoachid = ?)', [$id]);
+    $DB->delete_records('aicoach_attempts', ['aicoachid' => $id]);
     $DB->delete_records('aicoach_sources', ['aicoachid' => $id]);
     $DB->delete_records('aicoach', ['id' => $id]);
     return true;

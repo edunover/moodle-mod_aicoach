@@ -104,3 +104,27 @@ La lecture est locale et ne consomme pas de crédit IA ; seul le bouton de gén�
 La tolérance reste limitée à 32 caractères et 1 % du texte par page. En cas de dépassement, le mode développeur indique
 `pdf_invalid_text_encoding`, le numéro de page et les comptes de séquences invalides et de caractères de contrôle,
 sans recopier le document. Cette correction ne fournit pas d’OCR et ne garantit pas l’ordre de lecture de toute mise en page.
+
+## En préparation : conservation de la position après soumission
+
+Cette amélioration est préparée sur la branche de travail `feature/prepare-scroll-position` ; elle n’est pas incluse
+dans le ZIP 0.2.5-dev. Aucun changement du numéro de version ni de la base de données.
+
+Après l’enregistrement des sources, l’acceptation de la politique IA ou la génération d’une question, la page retrouve
+sa position et l’état ouvert/replié de ses panneaux, sections et passages. Le code prend en compte le défilement
+de la fenêtre et celui des conteneurs du thème. Une nouvelle erreur reste prioritaire et reçoit le focus.
+
+Seules des positions et des états d’affichage sont conservés temporairement dans le navigateur, par onglet,
+utilisateur et activité. Ils sont consommés au retour et ignorés après dix minutes. Aucun texte de source, objectif,
+réponse ou jeton n’est enregistré dans ce mécanisme. Le blocage du stockage navigateur laisse les formulaires fonctionner normalement.
+
+À vérifier avant inclusion dans une version :
+
+1. Enregistrer les sources depuis le bas du formulaire, avec plusieurs sections repliées.
+2. Déplier un passage, replier le panneau des sources, puis générer une question en bas de page.
+3. Accepter la politique IA et vérifier le retour à la même partie de l’écran.
+4. Refaire les soumissions au clavier ; vérifier qu’une erreur de formulaire ou du fournisseur reste visible et accessible.
+5. Essayer deux activités dans deux onglets, l’annulation et les boutons précédent/suivant du navigateur.
+6. Vérifier le thème Boost (zone de défilement interne), un thème à défilement de fenêtre et une fenêtre étroite.
+
+Vérification locale : syntaxe PHP et JavaScript. La vérification visuelle sur une instance Moodle reste à réaliser.
