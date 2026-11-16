@@ -460,6 +460,8 @@ final class sessions_test extends \advanced_testcase {
         }
         set_config('version', 2026111605, 'mod_aicoach');
         $this->assertTrue(xmldb_aicoach_upgrade(2026111605));
+        // Simulate the end of the administration upgrade before accessing course module caches.
+        upgrade_finished();
         $this->assertEquals(3, $DB->get_field('aicoach_attempts', 'maxfollowups', ['id' => $id]));
         $this->assertSame('active', sessions::view($activity->cmid, $id)['status']);
         $this->assertCount(1, sessions::view($activity->cmid, $id)['turns']);

@@ -1,4 +1,4 @@
-# Architecture — 0.3.0-dev
+# Architecture — 0.3.1-dev
 
 ## Décisions retenues
 
@@ -26,7 +26,8 @@
 | `local/session_ai` | Une question, puis analyse et choix de relance socratique | Implémenté ; sorties structurées et citation vérifiées |
 | `local/sessions` | Verrou par utilisateur/activité, tentatives, révisions, reprise et bilan | Implémenté |
 | `classes/privacy/provider`, `task/purge_history` | Export, suppression et durée de conservation | Implémenté |
-| `session.php`, `form/learner_answer` | Parcours à une question en attente, actions POST et sesskey | Implémenté ; essais visuels à réaliser |
+| `session.php`, `local/conversation`, templates | Fil continu et saisie unique, formulaires POST et sesskey | Implémenté ; essais visuels à réaliser |
+| `session.js` | Envoi sans navigation, remplacement du seul fil, clavier et focus | Amélioration progressive sans stockage navigateur |
 | Rapports enseignant, sauvegarde/restauration et achèvement | Intégration Moodle complémentaire | À développer |
 
 ## Contrat pédagogique initial
@@ -61,3 +62,7 @@ Date d'inspection des contrats : 15 novembre 2026. Les branches sont évolutives
 PDF : `local/pdf_source` utilise l’API des fichiers Moodle et le lecteur isolé déclaré dans `thirdpartylibs.xml`.
 Le contenu reste en mémoire pour la requête, sans corpus persistant. Les empreintes de fichiers participent au snapshot
 mais ne sont pas transmises au fournisseur IA. Le lecteur n’ouvre ni URL ni alias de dépôt et ne traite pas les images/OCR.
+
+Depuis 0.3.1, `maxfollowups` (0–10, défaut 3) est conservé sur l’activité et sur chaque tentative.
+Le contrôle compare ce paramètre séparément de l’empreinte antérieure, afin de préserver la reprise des tentatives 0.3.0.
+Les données affichées comprennent tous les échanges autorisés de la tentative, sans corrigés ni citations privées.
