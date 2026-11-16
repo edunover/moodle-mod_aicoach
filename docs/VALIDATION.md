@@ -1,5 +1,44 @@
 # Vérifications du 16 novembre 2026
 
+## Version 0.3.0-dev : premier parcours socratique
+
+[Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43912975255), sur le commit
+`ad077992a7e86a4da68f27003a57af10dbed9d07` de la [pull request n° 9](https://github.com/edunover/moodle-mod_aicoach/pull/9).
+
+| Moodle réellement installé | PHP réellement testé | Résultat PHPUnit par combinaison |
+| --- | --- | --- |
+| 4.5.16 LTS | 8.1.34, 8.2.35, 8.3.36 | 121 tests, 639 assertions : OK |
+| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 121 tests, 642 assertions : OK |
+| 5.1.9 | 8.2.35, 8.3.36, 8.4.27 | 121 tests, 642 assertions : OK |
+| 5.2.5 | 8.3.36, 8.4.27 | 121 tests, 642 assertions : OK |
+| 5.3.1 LTS | 8.3.36, 8.4.27 | 121 tests, 642 assertions : OK |
+
+Les 13 environnements ont réussi installation, syntaxe PHP et JavaScript, contrôles Moodle de code/PHPDoc/structure
+et PHPUnit : **1 573 exécutions de tests réussies**. La suite compte 121 méthodes dans 16 fichiers.
+PostgreSQL 17.12 ; PHPUnit 9.6.34 sur Moodle 4.5, 11.5.55 sur Moodle 5.0 à 5.2 et 11.5.56 sur Moodle 5.3.
+Le code livré correspond au commit testé ; les ajouts ultérieurs concernent uniquement la documentation de cette validation.
+
+Les nouveaux tests couvrent les tentatives d’un vrai utilisateur inscrit via le générateur Moodle : une question en attente,
+analyse puis approfondissement/reformulation/indice, réussite sans relance ou avec aide, arrêt après trois relances,
+refus des réponses contenant plusieurs interrogations, reprise et double soumission, panne avant la première question,
+réponse conservée après échec d’analyse, passage explicite à la question suivante, limites de tentatives,
+changement ou retrait d’accès aux sources, isolation entre utilisateurs et acceptation de la politique IA.
+Les données privées de correction et de preuve sont absentes du modèle de présentation apprenant.
+
+Les tests vérifient aussi la migration depuis 0.2.5, les modes de conservation, l’expiration des contenus et la conservation
+des compteurs, ainsi que l’export et la suppression Privacy API limités aux contextes/utilisateurs approuvés.
+La première exécution avait révélé un ancien test de migration rejouant un mauvais numéro de version et des écarts de style ;
+ils ont été corrigés avant l’exécution de référence ci-dessus.
+
+Contrôles locaux : syntaxe des 54 fichiers PHP propres au plugin, syntaxe de `prepare.js`, 13 règles autonomes,
+140 clés FR/EN concordantes sans doublons. Le pictogramme de robot Bootstrap Icons 1.13.1 est embarqué avec sa licence MIT.
+
+**Portée :** les appels IA des tests sont simulés, sans consommation de crédit. Ils vérifient les contrats et transitions,
+pas la pertinence d’une décision pédagogique produite par un modèle réel. La qualité du dialogue socratique, les formulaires
+apprenants, la restauration visuelle du défilement et l’icône restent à essayer sur le site du propriétaire.
+La progression constante est la seule disponible dans ce premier parcours ; les autres modes sont explicitement refusés.
+Voir [le scénario d’essai](LEARNER_SESSION.md), [la préparation](TEACHER_PREVIEW.md) et [la conservation](PRIVACY.md).
+
 ## Version 0.2.5-dev : glyphes PDF isolés non reconnus
 
 [Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43894327361), sur le commit

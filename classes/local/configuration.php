@@ -49,6 +49,10 @@ final class configuration {
         if (!in_array($data['historymode'] ?? '', self::HISTORYMODES, true)) {
             $errors['historymode'] = 'invalidhistorymode';
         }
+        $days = $data['retentiondays'] ?? 30;
+        if (filter_var($days, FILTER_VALIDATE_INT) === false || $days < 1 || $days > 3650) {
+            $errors['retentiondays'] = 'invalidretentiondays';
+        }
         return $errors;
     }
 }

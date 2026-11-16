@@ -48,6 +48,7 @@ final class sources extends \moodleform {
                 }
                 $section = $source['section'];
                 $mform->addElement('html', \html_writer::start_tag('details', [
+                    'id' => 'aicoach-section-' . $section,
                     'class' => 'aicoach-source-section mb-3', 'open' => 'open',
                 ]) . \html_writer::tag('summary', $this->_customdata['sectionnames'][$section])
                     . \html_writer::start_div('pt-2'));

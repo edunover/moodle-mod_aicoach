@@ -1,9 +1,9 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.2.5-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.3.0-dev` · auteur : Christophe Coussement / EDUNOVER.
 
-**État : préparation enseignant et prévisualisation d’une question IA. Le parcours apprenant reste à développer.**
+**État : préparation enseignant et premier parcours apprenant socratique, à difficulté constante. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
 
 ## Objectif
@@ -12,8 +12,15 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 
 ## Déjà présent
 
+- Parcours apprenant : une question à la fois ; analyse avant choix d’approfondissement, reformulation, indice ou progression.
+- Trois relances maximum par question initiale ; réponse attendue et preuve interne jamais rendues par la page apprenant.
+- Tentatives persistantes, reprise après interruption, réponse conservée si son analyse échoue, verrous et contrôles de révision.
+- Bilan des seules questions abordées, distinguant réussite autonome, réussite avec aide, révision et absence d’évaluation.
+- Conservation aucune/bilan/complète après la tentative, données de travail temporaires, purge et Privacy API.
+- Position et panneaux conservés dans la préparation après soumission ; les erreurs restent prioritaires.
+- Pictogramme de robot « Assistant IA » dans le sélecteur d’activités.
 - Structure d'activité Moodle, table de configuration, capacités et interfaces FR/EN.
-- Paramètres : tentatives, nombre de questions, difficulté, progression, conservation prévue. Les objectifs sont saisis dans la préparation des sources.
+- Paramètres : tentatives, nombre de questions, difficulté, progression, mode et durée de conservation. Les objectifs sont saisis dans la préparation des sources.
 - Sélection persistante des Pages, Livres et Fichiers PDF, avec sections imbriquées dans le panneau de préparation.
 - Panneaux repliables de prévisualisation des sources et de la question, avec références aux Pages, chapitres et pages des PDF.
 - Une question IA de prévisualisation, ses éléments de réponse et une citation vérifiée dans la source.
@@ -25,14 +32,14 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 
 ## Pas encore implémenté
 
-Écran de dialogue apprenant, sessions et compteurs atomiques, analyse des réponses de l’apprenant, bilan, conservation des échanges, export/suppression des futures données apprenantes, sauvegarde/restauration et règles d’achèvement. Les fichiers autres que les PDF locaux, les H5P, médias et pages externes ne sont pas extraits.
+Progression croissante/adaptative dans le parcours apprenant, rapport enseignant des sessions, sauvegarde/restauration et règles d’achèvement. Les fichiers autres que les PDF locaux, les H5P, médias et pages externes ne sont pas extraits.
 
 ## Dépendances
 
 | Usage | Dépendance | Installation |
 |---|---|---|
 | Exécution | Moodle 4.5 minimum, PHP compatible avec la version cible | Installation Moodle habituelle |
-| Prévisualisation IA | Au moins un fournisseur natif `aiprovider_*` activé pour `generate_text` | Administration du site ; clés et modèle gérés par Moodle |
+| Prévisualisation et dialogue IA | Au moins un fournisseur natif `aiprovider_*` activé pour `generate_text` | Administration du site ; clés et modèle gérés par Moodle |
 | Tests Moodle | PHPUnit et dépendances de la version de Moodle | `composer install` à la racine de développement Moodle |
 | Contrôles CI | `moodlehq/moodle-plugin-ci` `^4.5` | Installé automatiquement par le workflow, hors du plugin |
 | Base de test CI | PostgreSQL 17 | Service éphémère du workflow |
@@ -49,6 +56,12 @@ La conversation ChatGPT ayant servi au développement n'est pas un fournisseur a
 4. Ajouter l’activité **Coach IA** à un cours, puis ouvrir **Préparer les sources et prévisualiser une question**.
 5. Sélectionner des Pages/Livres/Fichiers PDF, renseigner les objectifs et enregistrer. Vérifier le texte affiché.
 6. Accepter la politique IA native si nécessaire, puis demander une question. Cet appel utilise le fournisseur Moodle et peut consommer du crédit.
+7. Choisir une progression constante. Avec un compte étudiant inscrit, ouvrir **Ouvrir le coach**, puis démarrer une tentative.
+   Voir le [scénario d’essai socratique](docs/LEARNER_SESSION.md) pour la reprise, les relances et le bilan.
+
+La mise à jour **0.3.0-dev** ajoute les tables de tentatives et d’échanges, ainsi qu’une durée de conservation de 30 jours
+par défaut. Remplacer les fichiers et terminer **Administration du site > Notifications**, sans désinstaller l’activité.
+Les paramètres, objectifs et sélections de sources existants sont conservés.
 
 Pour mettre à jour une installation du socle `0.1.0-dev`, remplacer les fichiers puis lancer la mise à niveau Moodle. La migration `2026111501` crée la table des références de sources et préserve les paramètres existants. La nouvelle capacité `mod/aicoach:preview` est attribuée par défaut aux enseignants éditeurs et gestionnaires. [Procédure d’essai](docs/TEACHER_PREVIEW.md).
 
@@ -64,6 +77,7 @@ Le nom du dossier installé doit être `aicoach`, pas `moodle-mod_aicoach`.
 
 ## Documents
 
+- [Parcours apprenant socratique et essais](docs/LEARNER_SESSION.md)
 - [Architecture et décisions](docs/ARCHITECTURE.md)
 - [Plan de développement et critères d'acceptation](docs/ROADMAP.md)
 - [Tests et environnement](docs/TESTING.md)
@@ -94,4 +108,4 @@ Un avertissement global et un avertissement par page invitent à relire le texte
 La tolérance est limitée à 32 caractères et 1 % du texte de chaque page ; au-delà, le document reste refusé.
 Les accents valides ne sont pas convertis. Une citation contenant le marqueur `�` d’une page réparée est refusée.
 Le lecteur ne reconstitue pas les symboles perdus : utiliser une autre version du PDF si leur absence change le sens.
-Installer cette version comme mise à jour, sans désinstaller l’activité ; aucun changement de schéma.
+La correction 0.2.5 ne changeait pas le schéma ; la mise à jour 0.3.0 ajoute les tables du parcours apprenant.

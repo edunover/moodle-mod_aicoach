@@ -1,40 +1,100 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/aicoach/db" VERSION="20261115" COMMENT="AI Coach activity configuration">
+<XMLDB PATH="mod/aicoach/db" VERSION="20261116" COMMENT="AI Coach activity configuration">
   <TABLES>
-    <TABLE NAME="aicoach" COMMENT="Teacher configuration only; no learner sessions in the scaffold">
+    <TABLE NAME="aicoach" COMMENT="Coach configuration and retention settings">
       <FIELDS>
-        <FIELD NAME="id" TYPE="int" NOTNULL="true" SEQUENCE="true" LENGTH="10"/>
-        <FIELD NAME="course" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0"/>
-        <FIELD NAME="name" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="255"/>
-        <FIELD NAME="intro" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
-        <FIELD NAME="introformat" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="4" DEFAULT="0"/>
-        <FIELD NAME="objectives" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
-        <FIELD NAME="maxattempts" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="4" DEFAULT="3"/>
-        <FIELD NAME="maxquestions" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="4" DEFAULT="10"/>
-        <FIELD NAME="difficulty" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="2" DEFAULT="1"/>
-        <FIELD NAME="progression" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="16" DEFAULT="constant"/>
-        <FIELD NAME="historymode" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="16" DEFAULT="summary"/>
-        <FIELD NAME="timecreated" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0"/>
-        <FIELD NAME="timemodified" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0"/>
+        <FIELD NAME="id" TYPE="int" NOTNULL="true" SEQUENCE="true" LENGTH="10" />
+        <FIELD NAME="course" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="name" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="255" />
+        <FIELD NAME="intro" TYPE="text" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="introformat" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="4" DEFAULT="0" />
+        <FIELD NAME="objectives" TYPE="text" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="maxattempts" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="4" DEFAULT="3" />
+        <FIELD NAME="maxquestions" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="4" DEFAULT="10" />
+        <FIELD NAME="difficulty" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="2" DEFAULT="1" />
+        <FIELD NAME="progression" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="16" DEFAULT="constant" />
+        <FIELD NAME="historymode" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="16" DEFAULT="summary" />
+        <FIELD NAME="timecreated" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="timemodified" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="retentiondays" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="30" SEQUENCE="false" />
       </FIELDS>
       <KEYS>
-        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="course" TYPE="foreign" FIELDS="course" REFTABLE="course" REFFIELDS="id"/>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="course" TYPE="foreign" FIELDS="course" REFTABLE="course" REFFIELDS="id" />
       </KEYS>
     </TABLE>
     <TABLE NAME="aicoach_sources" COMMENT="Teacher-selected course module references; no user data">
       <FIELDS>
-        <FIELD NAME="id" TYPE="int" NOTNULL="true" SEQUENCE="true" LENGTH="10"/>
-        <FIELD NAME="aicoachid" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0"/>
-        <FIELD NAME="cmid" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0"/>
+        <FIELD NAME="id" TYPE="int" NOTNULL="true" SEQUENCE="true" LENGTH="10" />
+        <FIELD NAME="aicoachid" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="cmid" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
       </FIELDS>
       <KEYS>
-        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="aicoach" TYPE="foreign" FIELDS="aicoachid" REFTABLE="aicoach" REFFIELDS="id"/>
-        <KEY NAME="coursemodule" TYPE="foreign" FIELDS="cmid" REFTABLE="course_modules" REFFIELDS="id"/>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="aicoach" TYPE="foreign" FIELDS="aicoachid" REFTABLE="aicoach" REFFIELDS="id" />
+        <KEY NAME="coursemodule" TYPE="foreign" FIELDS="cmid" REFTABLE="course_modules" REFFIELDS="id" />
       </KEYS>
       <INDEXES>
-        <INDEX NAME="aicoach-cmid" UNIQUE="true" FIELDS="aicoachid, cmid"/>
+        <INDEX NAME="aicoach-cmid" UNIQUE="true" FIELDS="aicoachid, cmid" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="aicoach_attempts" COMMENT="Per-user attempts and retained summaries">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" NOTNULL="true" SEQUENCE="true" LENGTH="10" />
+        <FIELD NAME="aicoachid" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="userid" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="attemptno" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="status" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="16" DEFAULT="active" />
+        <FIELD NAME="startkey" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="64" />
+        <FIELD NAME="fingerprint" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="64" />
+        <FIELD NAME="language" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="30" DEFAULT="en" />
+        <FIELD NAME="questioncount" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="4" DEFAULT="10" />
+        <FIELD NAME="answered" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="4" DEFAULT="0" />
+        <FIELD NAME="revision" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="difficulty" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="2" DEFAULT="1" />
+        <FIELD NAME="initialdifficulty" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="2" DEFAULT="1" />
+        <FIELD NAME="progression" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="16" DEFAULT="constant" />
+        <FIELD NAME="historymode" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="16" DEFAULT="summary" />
+        <FIELD NAME="retentiondays" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="4" DEFAULT="30" />
+        <FIELD NAME="summary" TYPE="text" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="timecreated" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="timemodified" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="timefinished" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="aicoach" TYPE="foreign" FIELDS="aicoachid" REFTABLE="aicoach" REFFIELDS="id" />
+        <KEY NAME="user" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="activity-user-number" UNIQUE="true" FIELDS="aicoachid, userid, attemptno" />
+        <INDEX NAME="startkey" UNIQUE="true" FIELDS="startkey" />
+        <INDEX NAME="status-modified" UNIQUE="false" FIELDS="status, timemodified" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="aicoach_turns" COMMENT="Working questions and optional retained dialogue">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" NOTNULL="true" SEQUENCE="true" LENGTH="10" />
+        <FIELD NAME="attemptid" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="position" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="4" DEFAULT="1" />
+        <FIELD NAME="difficulty" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="2" DEFAULT="1" />
+        <FIELD NAME="questiondata" TYPE="text" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="feedback" TYPE="text" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="assessment" TYPE="char" NOTNULL="false" SEQUENCE="false" LENGTH="16" />
+        <FIELD NAME="assisted" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="1" DEFAULT="0" />
+        <FIELD NAME="timecreated" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="timemodified" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="dialogue" TYPE="text" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="prompt" TYPE="text" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="relances" TYPE="int" NOTNULL="true" SEQUENCE="false" DEFAULT="0" LENGTH="2" />
+        <FIELD NAME="status" TYPE="char" NOTNULL="true" SEQUENCE="false" DEFAULT="awaiting" LENGTH="16" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="attempt" TYPE="foreign" FIELDS="attemptid" REFTABLE="aicoach_attempts" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="attempt-position" UNIQUE="true" FIELDS="attemptid, position" />
       </INDEXES>
     </TABLE>
   </TABLES>

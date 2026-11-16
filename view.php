@@ -47,4 +47,11 @@ if (has_capability('moodle/course:manageactivities', context_course::instance($c
         'get'
     );
 }
+if (has_capability('mod/aicoach:attempt', $context) && !isguestuser()) {
+    echo $OUTPUT->single_button(
+        new moodle_url('/mod/aicoach/session.php', ['id' => $id]),
+        get_string('learnercoach', 'mod_aicoach'),
+        'get'
+    );
+}
 echo $OUTPUT->footer();

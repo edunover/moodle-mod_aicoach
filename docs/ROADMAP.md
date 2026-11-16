@@ -14,34 +14,39 @@ Structure, configuration, inventaire enseignant, adaptateur IA natif, règles pu
 
 La préparation est réservée à l’enseignant. Avant ouverture du parcours apprenant, chaque extraction devra réévaluer ses propres droits : un apprenant ne peut recevoir aucun contenu qu’il n’est pas autorisé à lire.
 
-## 2 — Session et tentatives
+## 2 — Premier parcours apprenant socratique (0.3.0-dev)
 
-- Création/reprise avec verrou Moodle et jetons d'idempotence.
-- Compteurs persistants, statuts et reprise après panne fournisseur.
-- Questions une par une et règles de progression déjà définies.
-- Endpoints authentifiés, `sesskey`, capacités et limites par utilisateur.
-- Confirmation de la politique IA native via le mécanisme officiel.
+Le parcours permet de démarrer et reprendre une tentative, répondre à une seule question, puis recevoir une intervention
+choisie après analyse de la réponse : approfondissement, reformulation, indice ou passage à la question suivante.
+Le tuteur dispose de trois relances au maximum par question initiale. Le bilan distingue réussite sans relance,
+avec aide, à retravailler et non évaluée. Le corrigé privé n’est pas transmis à la page apprenant.
 
-Acceptation : double clic et onglets concurrents ne créent pas deux tentatives ; une panne ne fait pas perdre une réponse ni consommer un essai avant le début effectif.
+Les tentatives persistantes, verrous, contrôles de révision et reprise après panne protègent les réponses et les compteurs.
+Les droits propres à l’apprenant et les empreintes des sources sont revérifiés. La progression constante est disponible ;
+les modes croissant et adaptatif sont explicitement refusés dans ce premier parcours.
 
-## 3 — Réponses et bilan
+Les trois modes de conservation, leur durée, la purge planifiée et les exports/suppressions Privacy API accompagnent
+les données persistantes. Les échanges d’une tentative en cours sont conservés temporairement pour permettre la reprise,
+y compris en mode sans historique ; ils sont alors effacés à la fin. Les journaux natifs core_ai restent indépendants.
+Voir [le parcours et les essais manuels](LEARNER_SESSION.md) et [la confidentialité](PRIVACY.md).
 
-- Contrat JSON strict, validation serveur et références aux sources autorisées.
-- États : compris sans aide, compris avec aide, à retravailler, non évalué.
-- Feedback par notion et lien vers un passage du cours.
-- Limites des messages et des appels, estimation de consommation selon les informations disponibles.
+Cette version inclut aussi la restauration de la position et des panneaux de préparation après soumission,
+et le pictogramme de robot « Assistant IA ». Les essais automatiques utilisent un fournisseur simulé ; la qualité
+des relances avec un modèle réel et l’interface restent à vérifier sur une instance Moodle.
 
-Acceptation : une notion non interrogée ne peut pas être marquée acquise ; une réussite avec indices reste identifiée.
+## 3 — Progressions et suivi pédagogique
 
-## 4 — Données et intégration Moodle
+- Intégrer les progressions croissante et adaptative au parcours persistant validé.
+- Tester les décisions pédagogiques sur un corpus relu : compréhension partielle, erreurs, demandes de corrigé.
+- Affiner les indices et le bilan à partir des essais réels ; ne pas déclarer acquise une notion non interrogée.
+- Ajouter les informations de consommation disponibles via le sous-système IA natif.
 
-- Fournisseur Privacy API complet avant toute ouverture du dialogue.
-- Modes de conservation de l'activité, durée et tâche de purge.
-- Export/suppression, accès enseignant et groupes, sauvegarde/restauration.
-- Achèvement ; conservation séparée des compteurs.
-- Audit des traces `core_ai` et du fournisseur : aucune promesse globale de zéro conservation.
+## 4 — Intégration Moodle à compléter
 
-Acceptation : suppression d'un utilisateur sans effet sur les autres et aucune inclusion involontaire des dialogues dans une sauvegarde sans données utilisateur.
+- Rapports enseignant, respect des groupes et des capacités.
+- Sauvegarde/restauration et contrôle de l’inclusion des données utilisateur.
+- Achèvement et éventuelle intégration au carnet de notes, avec une portée formative explicite.
+- Étendre les sources au-delà des Pages, Livres et Fichiers PDF après validation de leurs droits d’accès.
 
 ## 5 — Validation et bêta
 
@@ -50,4 +55,4 @@ Acceptation : suppression d'un utilisateur sans effet sur les autres et aucune i
 - Essais contrôlés avec fournisseur réel, explicitement séparés de la CI.
 - Documentation enseignant/administrateur, langues FR/NL/EN, tests de mise à jour et désinstallation.
 
-Les PDF, H5P, SCORM, vidéos et ressources externes viendront après validation des extracteurs textuels. Aucun moteur d'analyse universel n'est annoncé.
+Les PDF locaux des ressources Fichier sont déjà extraits. Les H5P, SCORM, vidéos et ressources externes restent à développer. Aucun moteur d'analyse universel n'est annoncé.

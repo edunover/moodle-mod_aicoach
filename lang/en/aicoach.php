@@ -57,7 +57,15 @@ $string['aiserviceunavailable'] = 'The AI service encountered a provider-side er
 $string['aiusagelimit'] = 'An AI service usage limit has been reached. Moodle does not specify whether credit or quota '
     . 'is exhausted, or requests are temporarily rate limited. Ask the administrator to check the '
     . 'AI usage report and provider account.';
+$string['answerpending'] = 'Your answer is saved. Its analysis did not finish. You can retry without retyping it.';
+$string['attemptlimit'] = 'You have used all permitted attempts.';
+$string['attemptnumber'] = 'Attempt {$a}';
+$string['attempts'] = 'Attempts';
+$string['attemptsummary'] = 'Attempt summary';
 $string['backtoactivity'] = 'Back to the activity';
+$string['coachnotready'] = 'Your teacher must prepare sources and objectives before coaching can begin.';
+$string['constantonly'] = 'This first learner journey requires constant difficulty. Progressive and adaptive modes are not '
+    . 'yet available.';
 $string['difficulty'] = 'Initial difficulty';
 $string['easy'] = 'Easy';
 $string['emptysource'] = 'A selected source has no extractable text. Check for empty content, hidden '
@@ -70,6 +78,7 @@ $string['extractionnotice'] = 'Review the text below before generation. Hidden B
     . 'excluded. Only the PDF text layer is extracted: scanned pages, images, diagrams and media are '
     . 'not read. External files are not downloaded and dynamic filters are not executed. This preview '
     . 'uses your own access rights.';
+$string['finishattempt'] = 'Finish this attempt now';
 $string['generatedquestion'] = 'Generated question';
 $string['generatequestion'] = 'Generate one question from the reviewed text';
 $string['generationnotice'] = 'Generation sends the saved objectives and the text shown above to the AI '
@@ -81,8 +90,10 @@ $string['history_full'] = 'Full dialogue and report in the activity';
 $string['history_none'] = 'No dialogue or report in the activity';
 $string['history_summary'] = 'Report only in the activity';
 $string['historymode'] = 'Activity dialogue retention';
-$string['historymode_help'] = 'Planned session setting. This does not disable native Moodle AI logs or provider retention. '
-    . 'This scaffold has no learner sessions. Attempt counters will be retained separately.';
+$string['historymode_help'] = 'During an attempt, working data is temporarily stored for resumption. On completion: none '
+    . 'removes dialogue and the database summary; summary retains only the summary; full retains '
+    . 'all exchanges. With none, a summary remains available for 15 minutes in the current session. '
+    . 'Attempt counters remain. This setting does not disable Moodle or provider AI logs.';
 $string['invalidactor'] = 'The AI request must belong to the authenticated user.';
 $string['invalidaiquote'] = 'The AI quotation does not match the cited source, even after normalising whitespace. It '
     . 'may have been translated or paraphrased. No question was accepted. Check the response '
@@ -95,16 +106,21 @@ $string['invalidaisource'] = 'The AI returned a reference that does not match an
     . 'accepted. The response details can be checked in the Moodle AI usage report.';
 $string['invaliddifficulty'] = 'Choose a difficulty from 1 to 3.';
 $string['invalidhistorymode'] = 'Choose a valid activity retention mode.';
+$string['invalidlearneranswer'] = 'Enter an answer containing 1 to 4,000 characters.';
 $string['invalidmaxattempts'] = 'Enter an integer between 0 and 100.';
 $string['invalidmaxquestions'] = 'Enter an integer between 1 and 50.';
 $string['invalidobjectives'] = 'Enter the learning objectives, using a shorter text if necessary (maximum 4000 '
     . 'bytes).';
 $string['invalidprogression'] = 'Choose a valid progression mode.';
 $string['invalidprompt'] = 'The prompt must contain between 1 and 60000 bytes.';
+$string['invalidretentiondays'] = 'Enter a duration from 1 to 3,650 days.';
+$string['learnercoach'] = 'Open the coach';
 $string['maxattempts'] = 'Maximum attempts';
 $string['maxattempts_help'] = '0 means unlimited; otherwise 1 to 100. This setting will apply when learner sessions are '
     . 'implemented.';
 $string['maxquestions'] = 'Questions per session';
+$string['maxquestions_help'] = 'Number of initial questions. Each may have up to three Socratic follow-ups. The tutor asks '
+    . 'one question at a time and analyses your answer before choosing the next step.';
 $string['medium'] = 'Medium';
 $string['missingsources'] = 'Some saved sources are no longer available. Saving a new selection removes their '
     . 'references.';
@@ -113,8 +129,14 @@ $string['modulename_help'] = 'Formative coaching activity under development. Tea
     . 'resources, inspect their text and generate a question preview. Learner sessions are not '
     . 'available yet.';
 $string['modulenameplural'] = 'AI Coaches';
+$string['nextquestion'] = 'Go to the next question';
+$string['nosavedsummary'] = 'No summary is retained for this attempt, according to the retention mode or elapsed time.';
 $string['objectives'] = 'Learning objectives';
 $string['opensource'] = 'Open the source';
+$string['outcome_assisted'] = 'Understanding demonstrated with coaching support.';
+$string['outcome_independent'] = 'Understanding demonstrated without a follow-up.';
+$string['outcome_notassessed'] = 'Understanding not assessed.';
+$string['outcome_review'] = 'Needs further work. Read the linked source before trying again.';
 $string['pdfencrypted'] = 'This PDF is protected or encrypted. Upload an unencrypted copy that you are authorised to use.';
 $string['pdfnotext'] = 'No usable text was found in this PDF. If the document is scanned, apply optical character '
     . 'recognition (OCR), then replace the course file.';
@@ -134,41 +156,79 @@ $string['pluginadministration'] = 'AI Coach administration';
 $string['pluginname'] = 'AI Coach';
 $string['preparation'] = 'Prepare sources and preview a question';
 $string['preparationbusy'] = 'Another preparation change is being saved. Please try again.';
+$string['previousexchanges'] = 'Previous exchanges for this question';
+$string['privacy:metadata:attempts'] = 'Attempts, counters, resumption settings and optional summaries.';
+$string['privacy:metadata:attempts:state'] = 'Owner, configuration, state, timestamp, resumption control or summary of an '
+    . 'attempt. Counters remain after content purging.';
 $string['privacy:metadata:core_ai'] = 'Teacher previews pass the current user and context, objectives and selected '
     . 'course text to the native AI subsystem. It stores policy acceptance and '
     . 'request/response logs and handles their export and deletion. The configured '
     . 'provider may retain data. No generated question is stored by this activity.';
 $string['privacy:metadata:core_ai:contextid'] = 'The activity context ID.';
 $string['privacy:metadata:core_ai:generatedcontent'] = 'The response generated by the configured AI provider.';
-$string['privacy:metadata:core_ai:prompt'] = 'The prompt, objectives and selected course text.';
-$string['privacy:metadata:core_ai:userid'] = 'The ID of the teacher requesting generation.';
+$string['privacy:metadata:core_ai:prompt'] = 'The instruction, objectives, sources and, during a session, the learner’s '
+    . 'answers.';
+$string['privacy:metadata:core_ai:userid'] = 'The identifier of the user requesting generation.';
+$string['privacy:metadata:turns'] = 'Questions and working exchanges, retained according to the chosen mode and duration.';
+$string['privacy:metadata:turns:content'] = 'Attempt reference, question, internal expected answer, learner answer, '
+    . 'coaching feedback, assessment, assistance or processing state.';
 $string['progression'] = 'Question progression';
 $string['progression_adaptive'] = 'Adaptive';
 $string['progression_constant'] = 'Constant';
 $string['progression_help'] = 'Constant keeps the initial difficulty. Progressive always starts easy. Adaptive increases '
     . 'after two correct unaided answers and decreases after an incorrect answer.';
 $string['progression_progressive'] = 'Easy to difficult';
+$string['purgehistory'] = 'Purge expired coaching dialogue and summaries';
+$string['questionposition'] = 'Question {$a->current} of {$a->total}';
 $string['questionpreview'] = 'Question preview';
+$string['repeatedquestion'] = 'The AI repeated a previous question. Retry to request a new question.';
+$string['resumeattempt'] = 'Resume my attempt';
+$string['retentiondays'] = 'Session data retention (days)';
+$string['retentiondays_help'] = 'Working data enables attempt resumption and expires after this many days without an '
+    . 'exchange. After completion, the selected mode retains no dialogue, only the summary, or '
+    . 'the full dialogue for this duration. Attempt counters remain to enforce limits. Native AI '
+    . 'logs follow their own retention rules.';
+$string['retrycoaching'] = 'Retry analysis of my answer';
 $string['savedobjectives'] = 'Saved objectives:';
 $string['savesources'] = 'Save and preview the information source';
-$string['scaffoldnotice'] = 'Teacher preparation is available: select Pages, Books and PDF File resources, review their text '
-    . 'and preview an AI question. Learner dialogue and assessment are not enabled yet.';
+$string['scaffoldnotice'] = 'Source preparation and the first Socratic learner journey are available. The learner journey '
+    . 'uses constant difficulty.';
 $string['selectionhelp'] = 'Select up to 20 Pages, Books or File resources whose main file is a locally stored PDF. Other '
     . 'content is listed for information. Each PDF is limited to 5 MiB and 100 pages. Scanned PDFs '
     . 'require prior optical character recognition (OCR).';
 $string['selectsources'] = 'Select at least one Page, Book or PDF File resource.';
+$string['sendanswer'] = 'Send my answer';
+$string['sessionbusy'] = 'An operation is already running for your coach. Wait, then reload the page.';
+$string['sessionchanged'] = 'Sources, access or settings have changed. Finish this attempt, then start again using the '
+    . 'updated preparation.';
+$string['socraticnotice'] = 'The coach helps you build your answer: one question at a time, followed by an analysis of your '
+    . 'reasoning. It then deepens, rephrases, offers a hint or moves on. Each initial question allows '
+    . 'up to three follow-ups.';
 $string['sourceinventory'] = 'Course source inventory';
 $string['sourcequotation'] = 'Verified source quotation';
 $string['sourcetoolarge'] = 'The selection exceeds the preview limit of 40000 bytes or 100 passages. Select '
     . 'fewer sources or reduce their text. No content was truncated.';
 $string['sourceunavailable'] = 'A selected source is unsupported, inaccessible or no longer belongs to this '
     . 'course. Review the selection.';
+$string['stalesession'] = 'This action has already been processed or the session changed. Reload the page to resume the '
+    . 'current step.';
 $string['stalesources'] = 'The sources or settings have changed since your review. Review the refreshed '
     . 'text before generating a question.';
+$string['startattempt'] = 'Start an attempt';
 $string['status'] = 'Status';
+$string['status_abandoned'] = 'stopped';
+$string['status_active'] = 'in progress';
+$string['status_completed'] = 'completed';
+$string['status_expired'] = 'expired';
+$string['summarynotice'] = 'This formative summary covers only the questions addressed. Success with help remains distinct '
+    . 'from success without follow-ups. It is not a certification.';
 $string['teacherreview'] = 'Teacher preview: review the question and expected answer. A matching quotation '
     . 'confirms its source, not its educational accuracy. No learner assessment has '
     . 'taken place.';
 $string['toomanysources'] = 'Select no more than 20 sources.';
 $string['type'] = 'Type';
 $string['unsupported'] = 'This content is not supported';
+$string['workingretention'] = 'Exchanges needed to resume are stored temporarily, for up to {$a} days without an exchange. '
+    . 'After completion, the activity retention setting applies. Provider requests and logs follow '
+    . 'Moodle’s AI policy.';
+$string['youranswer'] = 'Your answer';

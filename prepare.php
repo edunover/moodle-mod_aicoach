@@ -43,6 +43,7 @@ $PAGE->set_context($context);
 $PAGE->set_title(get_string('preparation', 'mod_aicoach'));
 $PAGE->set_heading(format_string($course->fullname));
 $PAGE->set_pagelayout('incourse');
+$PAGE->requires->js(new moodle_url('/mod/aicoach/prepare.js'));
 
 $error = null;
 $result = null;
@@ -105,18 +106,25 @@ if ($snapshot && $canpreview && $policyaccepted) {
 }
 
 echo $OUTPUT->header();
+echo html_writer::start_div('', [
+    'id' => 'aicoach-preparation', 'data-state-key' => 'mod_aicoach:prepare:' . $USER->id . ':' . $id,
+]);
 echo $OUTPUT->heading(get_string('preparation', 'mod_aicoach'));
 echo html_writer::link(new moodle_url('/mod/aicoach/view.php', ['id' => $id]), get_string('backtoactivity', 'mod_aicoach'));
 if ($error !== null) {
+    echo html_writer::start_div('', ['id' => 'aicoach-prepare-error', 'tabindex' => '-1']);
     echo $OUTPUT->notification(s($error->getMessage()), 'error');
     diagnostic_exception::report($error);
+    echo html_writer::end_div();
 }
 if (array_diff($selected, array_keys($catalog))) {
     echo $OUTPUT->notification(get_string('missingsources', 'mod_aicoach'), 'warning');
 }
 $form->display();
 if ($snapshot) {
-    echo html_writer::start_tag('details', ['class' => 'aicoach-panel mb-4', 'open' => 'open']);
+    echo html_writer::start_tag('details', [
+        'id' => 'aicoach-information', 'class' => 'aicoach-panel mb-4', 'open' => 'open',
+    ]);
     echo html_writer::tag('summary', get_string('extractedtext', 'mod_aicoach'), ['class' => 'h3']);
     echo html_writer::start_div('pt-3');
     echo $OUTPUT->notification(get_string('extractionnotice', 'mod_aicoach'), 'info');
@@ -126,8 +134,8 @@ if ($snapshot) {
     echo html_writer::tag('p', s(get_string('savedobjectives', 'mod_aicoach')) . ' ' . s($snapshot['objectives']));
     echo html_writer::tag('p', s(get_string('difficulty', 'mod_aicoach')) . ' : '
         . s(get_string([1 => 'easy', 2 => 'medium', 3 => 'hard'][$snapshot['difficulty']], 'mod_aicoach')));
-    foreach ($snapshot['passages'] as $passage) {
-        echo html_writer::start_tag('details', ['class' => 'mb-3']);
+    foreach ($snapshot['passages'] as $passageid => $passage) {
+        echo html_writer::start_tag('details', ['id' => 'aicoach-passage-' . $passageid, 'class' => 'mb-3']);
         echo html_writer::tag('summary', s($passage['title']));
         if (!empty($passage['pdftextrepaired'])) {
             echo $OUTPUT->notification(get_string('pdfpagerepaired', 'mod_aicoach'), 'warning');
@@ -140,7 +148,9 @@ if ($snapshot) {
     echo html_writer::end_tag('details');
 }
 if ($snapshot && $canpreview) {
-    echo html_writer::start_tag('details', ['class' => 'aicoach-panel mb-4', 'open' => 'open']);
+    echo html_writer::start_tag('details', [
+        'id' => 'aicoach-question', 'class' => 'aicoach-panel mb-4', 'open' => 'open',
+    ]);
     echo html_writer::tag('summary', get_string('questionpreview', 'mod_aicoach'), ['class' => 'h3']);
     echo html_writer::start_div('pt-3');
     echo $OUTPUT->notification(get_string('generationnotice', 'mod_aicoach'), 'info');
@@ -168,4 +178,5 @@ if ($snapshot && $canpreview) {
     echo html_writer::end_div();
     echo html_writer::end_tag('details');
 }
+echo html_writer::end_div();
 echo $OUTPUT->footer();
