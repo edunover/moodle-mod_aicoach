@@ -23,14 +23,38 @@
  */
 defined('MOODLE_INTERNAL') || die();
 
+$string['aiaccessdenied'] = 'The AI provider denied access to this generation request. Ask the administrator to check the '
+    . 'account permissions and configured model.';
+$string['aiauthfailed'] = 'The AI provider rejected authentication. Ask the administrator to check the API key and '
+    . 'provider account settings in Moodle.';
 $string['aicoach:addinstance'] = 'Add an AI Coach activity';
 $string['aicoach:attempt'] = 'Use AI Coach';
 $string['aicoach:preview'] = 'Generate a teacher question preview';
 $string['aicoach:view'] = 'View an AI Coach activity';
+$string['aicreditexhausted'] = 'The AI provider reports that API credit is exhausted. Ask the administrator to top up the '
+    . 'provider account, then start generation again.';
 $string['aidisabled'] = 'AI text generation is disabled in this context.';
 $string['aiempty'] = 'The AI service returned an empty response.';
-$string['aifailed'] = 'AI text generation is unavailable. Please try again later.';
+$string['aiendpointunavailable'] = 'The AI provider could not find the requested model or service address. Ask the administrator '
+    . 'to check the text generation settings in Moodle.';
+$string['aifailed'] = 'AI generation failed without a cause that the Coach can identify. Ask the administrator to '
+    . 'check the Moodle AI usage report and, if needed, the server logs.';
+$string['ainoprovider'] = 'No available AI provider supports text generation. Ask the administrator to check the '
+    . 'provider, its configuration and whether the Generate text action is enabled.';
+$string['aipaymentrequired'] = 'The AI provider requires payment before continuing. Ask the administrator to check billing '
+    . 'for the provider account, then start generation again.';
 $string['aipolicyrequired'] = 'Accept the Moodle AI policy before using the coach.';
+$string['aiquotaexhausted'] = 'The AI provider reports that the API quota is exhausted. Ask the administrator to check '
+    . 'billing and provider account limits, then start generation again.';
+$string['airatelimited'] = 'Too many AI requests were sent in a short period. Wait before starting generation again. If '
+    . 'the restriction persists, contact the administrator.';
+$string['airequestrejected'] = 'The AI provider rejected the generation request. Ask the administrator to check the AI usage '
+    . 'report and the model settings in Moodle.';
+$string['aiserviceunavailable'] = 'The AI service encountered a provider-side error. Try again later. If the problem persists, '
+    . 'contact the administrator.';
+$string['aiusagelimit'] = 'An AI service usage limit has been reached. Moodle does not specify whether credit or quota '
+    . 'is exhausted, or requests are temporarily rate limited. Ask the administrator to check the '
+    . 'AI usage report and provider account.';
 $string['backtoactivity'] = 'Back to the activity';
 $string['difficulty'] = 'Initial difficulty';
 $string['easy'] = 'Easy';
@@ -58,9 +82,15 @@ $string['historymode'] = 'Activity dialogue retention';
 $string['historymode_help'] = 'Planned session setting. This does not disable native Moodle AI logs or provider retention. '
     . 'This scaffold has no learner sessions. Attempt counters will be retained separately.';
 $string['invalidactor'] = 'The AI request must belong to the authenticated user.';
+$string['invalidaiquote'] = 'The AI quotation does not match the cited source, even after normalising whitespace. It '
+    . 'may have been translated or paraphrased. No question was accepted. Check the response '
+    . 'details in the Moodle AI usage report.';
+$string['invalidaiquoteshort'] = 'The AI returned a quotation too short to verify. No question was accepted. The quotation '
+    . 'must contain at least five characters.';
 $string['invalidairesponse'] = 'The AI response does not match the expected question format. No question was '
     . 'accepted. Review the objectives before trying again.';
-$string['invalidaisource'] = 'The AI quotation does not match a selected source. No question was accepted.';
+$string['invalidaisource'] = 'The AI returned a reference that does not match any selected source. No question was '
+    . 'accepted. The response details can be checked in the Moodle AI usage report.';
 $string['invaliddifficulty'] = 'Choose a difficulty from 1 to 3.';
 $string['invalidhistorymode'] = 'Choose a valid activity retention mode.';
 $string['invalidmaxattempts'] = 'Enter an integer between 0 and 100.';

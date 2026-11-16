@@ -191,4 +191,85 @@ final class moodle_text_generator_test extends \advanced_testcase {
         $this->expectExceptionMessage(get_string('invalidprompt', 'mod_aicoach'));
         (new moodle_text_generator($manager))->generate($context, $student->id, '   ');
     }
+
+    /**
+     * Assert the UI message is fixed text, never a raw diagnostic from the provider.
+     *
+     * @param \stdClass $user Current actor.
+     * @param \context_module $context Coach context.
+     * @param int $code Native error code.
+     * @param string $detail Native error message.
+     * @param string $expected Expected plugin string identifier.
+     */
+    private function assert_failure_message(
+        \stdClass $user,
+        \context_module $context,
+        int $code,
+        string $detail,
+        string $expected
+    ): void {
+        $response = $this->createMock(response_generate_text::class);
+        $response->method('get_success')->willReturn(false);
+        $response->method('get_errorcode')->willReturn($code);
+        $response->method('get_errormessage')->willReturn($detail . ' Secret: sk-test-private <script>alert(1)</script>');
+        $manager = $this->manager();
+        $manager->expects($this->once())->method('process_action')->willReturn($response);
+        try {
+            (new moodle_text_generator($manager))->generate($context, $user->id, 'Question');
+            $this->fail('The failed response was accepted');
+        } catch (\moodle_exception $exception) {
+            $this->assertSame($expected, $exception->errorcode);
+            $this->assertSame(get_string($expected, 'mod_aicoach'), $exception->getMessage());
+            $this->assertStringNotContainsString('sk-test-private', $exception->getMessage());
+            $this->assertStringNotContainsString('<script>', $exception->getMessage());
+        }
+    }
+
+    /**
+     * Reproduce the observed exhausted-credit reply, including both Moodle languages.
+     */
+    public function test_credit_failure_is_explicit(): void {
+        [$user, $context] = $this->actor();
+        manager::user_policy_accepted($user->id, $context->id);
+        $detail = 'You have no credits remaining. Add credits to continue using the API.';
+        foreach (['en', 'fr'] as $language) {
+            force_current_language($language);
+            $this->assert_failure_message($user, $context, 429, $detail, 'aicreditexhausted');
+        }
+    }
+
+    /**
+     * Distinguish confirmed quota, temporary limits and details redacted by Moodle.
+     */
+    public function test_usage_limits_are_not_confused(): void {
+        [$user, $context] = $this->actor();
+        manager::user_policy_accepted($user->id, $context->id);
+        $cases = [
+            ['insufficient_quota', 'aiquotaexhausted'],
+            ['You exceeded your current quota, please check your plan and billing details.', 'aiquotaexhausted'],
+            ['Rate limit reached for requests per minute.', 'airatelimited'],
+            ['Too many requests.', 'airatelimited'],
+            ['An error occurred. Contact your administrator.', 'aiusagelimit'],
+            ['This AI service has reached its request limit. Try again later.', 'aiusagelimit'],
+        ];
+        foreach ($cases as [$detail, $expected]) {
+            $this->assert_failure_message($user, $context, 429, $detail, $expected);
+        }
+    }
+
+    /**
+     * Explain common provider failures without guessing the cause of unknown errors.
+     */
+    public function test_other_provider_failures(): void {
+        [$user, $context] = $this->actor();
+        manager::user_policy_accepted($user->id, $context->id);
+        $cases = [
+            -1 => 'ainoprovider', 400 => 'airequestrejected', 401 => 'aiauthfailed',
+            402 => 'aipaymentrequired', 403 => 'aiaccessdenied', 404 => 'aiendpointunavailable',
+            500 => 'aiserviceunavailable', 503 => 'aiserviceunavailable', 418 => 'aifailed',
+        ];
+        foreach ($cases as $code => $expected) {
+            $this->assert_failure_message($user, $context, $code, 'Private provider detail', $expected);
+        }
+    }
 }

@@ -1,4 +1,4 @@
-# Essai de la préparation enseignant — 0.2.1-dev
+# Essai de la préparation enseignant — 0.2.2-dev
 
 Utiliser une instance de test avec des contenus fictifs. Aucun essai réel n’est déclenché par l’installation, l’enregistrement de la sélection ou l’affichage du texte.
 
@@ -26,6 +26,14 @@ Ouvrir la préparation une première fois sans source, puis sélectionner ensemb
 7. Vérifier la pertinence de la question, des éléments de réponse et de la citation. Le lien de source doit ouvrir la Page ou le chapitre correspondant.
 
 La question est une prévisualisation enseignant et n’est pas enregistrée par le module. Les journaux du sous-système IA et les règles du fournisseur s’appliquent. La vérification automatique de la citation ne garantit pas la pertinence pédagogique de la question.
+
+## Messages d’erreur et citations — 0.2.2-dev
+
+Un manque de crédit confirmé par le fournisseur indique désormais qu’un rechargement est nécessaire. Les quotas, limites temporaires, refus d’authentification et erreurs de configuration ont des messages distincts. Une réponse 429 sans détail reste décrite comme une limite d’utilisation à vérifier : le Coach ne peut pas retrouver une cause masquée par Moodle. Les détails techniques bruts ne sont jamais affichés dans l’activité.
+
+Pour un cours multilingue, demander une question en français à partir d’une source anglaise. La question et les éléments de réponse doivent être en français, mais la citation affichée doit reprendre le texte anglais original. Une IA qui remplace un saut de paragraphe par un espace est désormais acceptée, avec restitution des sauts de paragraphe de la source. Le prompt l’indique explicitement. Une traduction ou une reformulation est toujours refusée.
+
+Le rejet distingue maintenant une référence inconnue, une citation absente du texte après uniformisation des espaces et une citation de moins de cinq caractères. Pour analyser un rejet, consulter la réponse générée dans le rapport d’utilisation IA et comparer les champs `sourceid` et `quote` au texte transmis. La précision des nouveaux messages ne garantit pas que le modèle respectera toujours la consigne ; seuls les espaces et retours à la ligne peuvent différer. Le Coach restitue l’extrait original, sans accepter les reformulations, traductions ou assemblages de passages disjoints. Aucun nouvel appel payant automatique n’a été ajouté.
 
 ## Essais complémentaires
 

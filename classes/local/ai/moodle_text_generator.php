@@ -75,8 +75,8 @@ final class moodle_text_generator implements text_generator {
             throw new \moodle_exception('aifailed', 'mod_aicoach');
         }
         if (!$response->get_success()) {
-            // Never expose provider error details, credentials or submitted prompts to the UI.
-            throw new \moodle_exception('aifailed', 'mod_aicoach');
+            $error = self::failure_string($response->get_errorcode(), $response->get_errormessage());
+            throw new \moodle_exception($error, 'mod_aicoach');
         }
         $data = $response->get_response_data();
         $text = $data['generatedcontent'] ?? null;
@@ -84,5 +84,52 @@ final class moodle_text_generator implements text_generator {
             throw new \moodle_exception('aiempty', 'mod_aicoach');
         }
         return $text;
+    }
+
+    /**
+     * Translate provider failures into fixed, actionable messages without disclosing raw details.
+     *
+     * Moodle may redact upstream details according to its debug configuration. An
+     * unexplained 429 can mean either exhausted quota or temporary rate limiting.
+     * Never infer an exhausted balance from the status code alone.
+     *
+     * @param int $code Native response error code.
+     * @param string $message Untrusted provider detail, used only for classification.
+     * @return string Plugin language string identifier.
+     */
+    private static function failure_string(int $code, string $message): string {
+        $message = strtolower($message);
+        if (in_array($code, [402, 429], true)) {
+            foreach (['no credits remaining', 'insufficient credits', 'credit balance is too low'] as $indicator) {
+                if (str_contains($message, $indicator)) {
+                    return 'aicreditexhausted';
+                }
+            }
+            foreach (['insufficient_quota', 'exceeded your current quota'] as $indicator) {
+                if (str_contains($message, $indicator)) {
+                    return 'aiquotaexhausted';
+                }
+            }
+            if ($code === 402) {
+                return 'aipaymentrequired';
+            }
+            foreach (['rate limit', 'too many requests', 'requests per minute', 'tokens per minute'] as $indicator) {
+                if (str_contains($message, $indicator)) {
+                    return 'airatelimited';
+                }
+            }
+            return 'aiusagelimit';
+        }
+        if ($code >= 500 && $code <= 599) {
+            return 'aiserviceunavailable';
+        }
+        return match ($code) {
+            -1 => 'ainoprovider',
+            400 => 'airequestrejected',
+            401 => 'aiauthfailed',
+            403 => 'aiaccessdenied',
+            404 => 'aiendpointunavailable',
+            default => 'aifailed',
+        };
     }
 }
