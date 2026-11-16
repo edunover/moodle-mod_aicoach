@@ -29,13 +29,13 @@ use mod_aicoach\local\question_preview;
 use mod_aicoach\local\source_catalog;
 use mod_aicoach\local\source_selection;
 
-require_login();
-
 $id = required_param('id', PARAM_INT);
 $action = optional_param('action', '', PARAM_ALPHA);
+$cm = get_coursemodule_from_id('aicoach', $id, 0, false, MUST_EXIST);
+$course = $DB->get_record('course', ['id' => $cm->course], '*', MUST_EXIST);
+require_login($course, false, $cm);
 $activity = source_selection::activity($id);
 $context = context_module::instance($id);
-$course = $DB->get_record('course', ['id' => $activity->course], '*', MUST_EXIST);
 $url = new moodle_url('/mod/aicoach/prepare.php', ['id' => $id]);
 $PAGE->set_url($url);
 $PAGE->set_context($context);
@@ -93,6 +93,16 @@ if ($selected) {
     }
 }
 
+$canpreview = has_capability('mod/aicoach:preview', $context);
+$policyaccepted = \core_ai\manager::get_user_policy_status($USER->id);
+$generateurl = null;
+if ($snapshot && $canpreview && $policyaccepted) {
+    $token = question_preview::issue_token($id, $snapshot['fingerprint']);
+    $generateurl = new moodle_url($url, [
+        'action' => 'generate', 'fingerprint' => $snapshot['fingerprint'], 'token' => $token,
+    ]);
+}
+
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('preparation', 'mod_aicoach'));
 echo html_writer::link(new moodle_url('/mod/aicoach/view.php', ['id' => $id]), get_string('backtoactivity', 'mod_aicoach'));
@@ -116,10 +126,10 @@ if ($snapshot) {
         echo html_writer::link(new moodle_url($passage['url']), get_string('opensource', 'mod_aicoach'));
         echo html_writer::end_tag('details');
     }
-    if (has_capability('mod/aicoach:preview', $context)) {
+    if ($canpreview) {
         echo $OUTPUT->heading(get_string('questionpreview', 'mod_aicoach'), 3);
         echo $OUTPUT->notification(get_string('generationnotice', 'mod_aicoach'), 'info');
-        if (!\core_ai\manager::get_user_policy_status($USER->id)) {
+        if (!$policyaccepted) {
             echo $OUTPUT->heading(get_string('aiusagepolicy', 'core_ai'), 4);
             echo format_text(get_string('userpolicy', 'core_ai'), FORMAT_HTML, ['filter' => false]);
             echo $OUTPUT->single_button(
@@ -128,10 +138,6 @@ if ($snapshot) {
                 'post'
             );
         } else {
-            $token = question_preview::issue_token($id, $snapshot['fingerprint']);
-            $generateurl = new moodle_url($url, [
-                'action' => 'generate', 'fingerprint' => $snapshot['fingerprint'], 'token' => $token,
-            ]);
             echo $OUTPUT->single_button($generateurl, get_string('generatequestion', 'mod_aicoach'), 'post');
         }
     }

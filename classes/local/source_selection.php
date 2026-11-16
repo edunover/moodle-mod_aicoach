@@ -36,7 +36,11 @@ final class source_selection {
     public static function activity(int $cmid): \stdClass {
         global $DB;
         $cm = get_coursemodule_from_id('aicoach', $cmid, 0, false, MUST_EXIST);
-        require_login($cm->course, false, $cm);
+        course_access::require_access((int) $cm->course);
+        $cminfo = get_fast_modinfo($cm->course)->get_cm($cmid);
+        if ($cminfo->deletioninprogress || !$cminfo->uservisible) {
+            throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
+        }
         require_capability('mod/aicoach:view', \context_module::instance($cmid));
         require_capability('moodle/course:manageactivities', \context_course::instance($cm->course));
         return $DB->get_record('aicoach', ['id' => $cm->instance], '*', MUST_EXIST);

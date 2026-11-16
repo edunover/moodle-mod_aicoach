@@ -35,7 +35,7 @@ final class source_material {
      * @return \cm_info Accessible Page or Book.
      */
     public static function readable_module(int $courseid, int $cmid): \cm_info {
-        require_login($courseid);
+        course_access::require_access($courseid);
         $modules = get_fast_modinfo($courseid)->get_cms();
         $cm = $modules[$cmid] ?? null;
         if (
