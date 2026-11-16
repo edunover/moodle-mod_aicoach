@@ -1,4 +1,4 @@
-# Architecture initiale
+# Architecture — 0.3.0-dev
 
 ## Décisions retenues
 
@@ -17,12 +17,17 @@
 | `mod_form.php`, `lib.php`, `db/install.xml` | Configuration et cycle de vie | Implémenté, tests Moodle écrits |
 | `local/configuration` | Validation commune | Implémenté |
 | `local/source_catalog` | Inventaire enseignant limité au cours | Implémenté, sélection Pages/Livres/PDF persistante |
-| `local/progression_policy` | Règles constantes, progressives et adaptatives | Implémenté |
+| `local/progression_policy` | Règles constantes, progressives et adaptatives | Règles pures testées ; seule la constante est reliée aux sessions |
 | `local/attempt_policy` | Décision d'autoriser une tentative | Implémenté ; ne remplace pas un verrou serveur |
 | `local/ai/text_generator` | Contrat d'appel IA | Implémenté |
-| `local/ai/moodle_text_generator` | Appel natif, erreurs et contrôles | Implémenté et utilisé par la prévisualisation enseignant |
+| `local/ai/moodle_text_generator` | Appel natif, erreurs et contrôles | Utilisé par la prévisualisation et le dialogue |
 | `source_selection`, `source_material`, `question_preview` | Préparation, extraction et question enseignant | Implémenté |
-| Orchestration, stockage des sessions et rapports | Parcours apprenant | À développer |
+| `local/learner_access` | Droits actuels, sources et paramètres figés par empreinte | Implémenté |
+| `local/session_ai` | Une question, puis analyse et choix de relance socratique | Implémenté ; sorties structurées et citation vérifiées |
+| `local/sessions` | Verrou par utilisateur/activité, tentatives, révisions, reprise et bilan | Implémenté |
+| `classes/privacy/provider`, `task/purge_history` | Export, suppression et durée de conservation | Implémenté |
+| `session.php`, `form/learner_answer` | Parcours à une question en attente, actions POST et sesskey | Implémenté ; essais visuels à réaliser |
+| Rapports enseignant, sauvegarde/restauration et achèvement | Intégration Moodle complémentaire | À développer |
 
 ## Contrat pédagogique initial
 
@@ -31,9 +36,9 @@ Difficultés 1, 2, 3 : restituer/expliquer, appliquer, justifier/transférer. L'
 - Constant : difficulté initiale pendant toute la session.
 - Progressif : facile au départ, intermédiaire, difficile à la dernière question. Une seule question reste facile ; deux questions passent de facile à difficile.
 - Adaptatif : deux réponses correctes sans aide augmentent d'un niveau ; une réponse incorrecte diminue d'un niveau ; une réussite avec aide n'augmente pas le niveau. Les preuves transmises à la règle concernent le niveau courant ; l'orchestrateur doit réinitialiser cette fenêtre à chaque changement de niveau.
-- Une tentative en cours se reprend ; une nouvelle tentative n'est pas ouverte en parallèle. Une tentative abandonnée consomme un essai. Les échecs techniques avant la première question ne devront pas consommer d'essai.
+- Une tentative en cours se reprend ; une nouvelle tentative n'est pas ouverte en parallèle. Une tentative abandonnée consomme un essai. Les échecs techniques avant la première question ne consomment pas d'essai.
 
-Ces règles sont une première proposition explicite, à valider pédagogiquement. Elles ne constituent ni une mesure psychométrique ni une preuve automatique de maîtrise.
+Les modes progressif et adaptatif sont définis par les règles pures, mais ne sont pas encore disponibles dans le parcours apprenant. Ces règles restent à valider pédagogiquement. Elles ne constituent ni une mesure psychométrique ni une preuve automatique de maîtrise.
 
 ## Sources et isolation
 
@@ -41,7 +46,7 @@ Sélection par identifiants de modules, liste blanche de types, vérification d'
 
 La préparation enseignant conserve les références des modules et reconstruit le texte à chaque affichage/appel. Une empreinte du texte, des objectifs, de la difficulté et de la langue invalide les prévisualisations périmées. Les limites de volume sont bloquantes, sans troncature. Un jeton de session personnel et à usage unique évite de répéter un appel après double soumission. Les sorties JSON sont bornées et la citation doit correspondre exactement à une source ; le lien est construit par Moodle. La pertinence pédagogique reste soumise à relecture humaine.
 
-Les contenus et messages sont des données non fiables : un balisage dans le prompt ne suffit pas à bloquer les injections. L'orchestrateur devra valider les sorties structurées côté serveur, vérifier les références et plafonner les échanges.
+Les contenus et messages sont des données non fiables : un balisage dans le prompt ne suffit pas à bloquer les injections. L'orchestrateur valide les sorties structurées côté serveur, vérifie les références et plafonne les échanges.
 
 ## Références vérifiées
 
