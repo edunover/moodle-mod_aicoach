@@ -193,14 +193,18 @@ final class question_preview_test extends \advanced_testcase {
      */
     public function test_unfounded_response(): void {
         [$activity, $page, $snapshot] = $this->reviewed();
-        foreach ([['sourceid', 'outside'], ['quote', 'Une citation inventée.']] as [$key, $value]) {
+        foreach ([
+            ['sourceid', 'outside', 'invalidaisource'],
+            ['quote', 'Une citation inventée.', 'invalidaiquote'],
+            ['quote', 'cron', 'invalidaiquoteshort'],
+        ] as [$key, $value, $expected]) {
             $response = json_decode($this->response($snapshot), true);
             $response[$key] = $value;
             try {
                 \mod_aicoach\local\question_preview::parse(json_encode($response), $snapshot['passages']);
                 $this->fail('Unfounded source accepted');
             } catch (\moodle_exception $exception) {
-                $this->assertSame('invalidaisource', $exception->errorcode);
+                $this->assertSame($expected, $exception->errorcode);
             }
         }
     }
@@ -221,6 +225,109 @@ final class question_preview_test extends \advanced_testcase {
                 $this->fail('Invalid JSON contract accepted');
             } catch (\moodle_exception $exception) {
                 $this->assertSame('invalidairesponse', $exception->errorcode);
+            }
+        }
+    }
+
+    /**
+     * A French question can cite an English source verbatim.
+     */
+    public function test_original_language_quotation_is_accepted(): void {
+        $this->resetAfterTest();
+        $text = 'Socrates is known for his method of questioning.';
+        $passages = ['cm24' => ['text' => $text, 'title' => 'Socrates', 'url' => '/mod/page/view.php?id=24']];
+        $response = json_encode([
+            'question' => 'Pour quelle méthode Socrate est-il connu ?',
+            'answer' => 'Sa méthode de questionnement.', 'sourceid' => 'cm24', 'quote' => $text,
+        ]);
+        $parsed = \mod_aicoach\local\question_preview::parse($response, $passages);
+        $this->assertSame($text, $parsed['quote']);
+        $this->assertSame($passages['cm24']['url'], $parsed['url']);
+    }
+
+    /**
+     * A translation or a quote from another source must never pass as a literal quotation.
+     */
+    public function test_translated_or_misattributed_quotation_is_rejected(): void {
+        $this->resetAfterTest();
+        $passages = [
+            'cm24' => ['text' => 'Socrates is known for his method of questioning.', 'title' => 'Socrates', 'url' => '/source/24'],
+            'cm25' => ['text' => 'Aristotle was a student of Plato.', 'title' => 'Aristotle', 'url' => '/source/25'],
+        ];
+        foreach ([
+            'Socrate est connu pour sa méthode de questionnement.',
+            'Aristotle was a student of Plato.',
+        ] as $quote) {
+            $response = json_encode([
+                'question' => 'Pour quelle méthode Socrate est-il connu ?',
+                'answer' => 'Sa méthode de questionnement.', 'sourceid' => 'cm24', 'quote' => $quote,
+            ]);
+            try {
+                \mod_aicoach\local\question_preview::parse($response, $passages);
+                $this->fail('A non-literal or misattributed quotation was accepted');
+            } catch (\moodle_exception $exception) {
+                $this->assertSame('invalidaiquote', $exception->errorcode);
+            }
+        }
+    }
+
+    /**
+     * Reproduce the reported paragraph collapse and restore the original line breaks.
+     */
+    public function test_paragraph_whitespace_is_restored(): void {
+        $this->resetAfterTest();
+        $original = "Socrates believed that knowledge could only be gained through questioning.\n\n"
+            . 'Over the centuries, critical thinking has been refined and developed by many other influential thinkers.';
+        $source = "Historical overview\n\n" . $original . "\n\nConclusion.";
+        $passages = ['cm24' => ['text' => $source, 'title' => 'Critical thinking', 'url' => '/source/24']];
+        $response = json_encode([
+            'question' => 'Expliquez l’arrière-plan historique de la pensée critique.',
+            'answer' => 'Socrate a contribué au développement de la pensée critique.', 'sourceid' => 'cm24',
+            'quote' => str_replace("\n\n", ' ', $original),
+        ]);
+        $parsed = \mod_aicoach\local\question_preview::parse($response, $passages);
+        $this->assertSame($original, $parsed['quote']);
+        $this->assertStringContainsString($parsed['quote'], $source);
+    }
+
+    /**
+     * Unicode spaces and multibyte letters must not corrupt source substring offsets.
+     */
+    public function test_unicode_whitespace_is_restored(): void {
+        $this->resetAfterTest();
+        $original = "Évaluer\u{00A0}les idées\r\n\tavec\u{202F}précision.";
+        $source = "Préambule\u{00A0}\n\n" . $original . "\nFin.";
+        $passages = ['cm24' => ['text' => $source, 'title' => 'Évaluation', 'url' => '/source/24']];
+        $response = json_encode([
+            'question' => 'Que faut-il évaluer ?', 'answer' => 'Les idées.', 'sourceid' => 'cm24',
+            'quote' => "Évaluer les idées\navec précision.",
+        ]);
+        $parsed = \mod_aicoach\local\question_preview::parse($response, $passages);
+        $this->assertSame($original, $parsed['quote']);
+    }
+
+    /**
+     * Whitespace tolerance must not admit rewritten, shortened or non-contiguous text.
+     */
+    public function test_whitespace_matching_rejects_changed_words(): void {
+        $this->resetAfterTest();
+        $source = "Socrates questioned beliefs.\n\nPlato taught Aristotle.\n\nKant studied reason.";
+        $passages = ['cm24' => ['text' => $source, 'title' => 'Philosophers', 'url' => '/source/24']];
+        foreach ([
+            'Socrates questioned beliefs. Kant studied reason.',
+            'Socrates questioned beliefs. Plato never taught Aristotle.',
+            'Socrates questioned beliefs! Plato taught Aristotle.',
+            'socrates questioned beliefs. Plato taught Aristotle.',
+        ] as $quote) {
+            $response = json_encode([
+                'question' => 'Expliquez les liens entre ces philosophes.', 'answer' => 'Ils questionnent les idées.',
+                'sourceid' => 'cm24', 'quote' => $quote,
+            ]);
+            try {
+                \mod_aicoach\local\question_preview::parse($response, $passages);
+                $this->fail('An altered quotation was accepted');
+            } catch (\moodle_exception $exception) {
+                $this->assertSame('invalidaiquote', $exception->errorcode);
             }
         }
     }

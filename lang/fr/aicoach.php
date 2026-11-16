@@ -23,14 +23,41 @@
  */
 defined('MOODLE_INTERNAL') || die();
 
+$string['aiaccessdenied'] = 'Le fournisseur IA refuse l’accès à cette génération. Demandez à l’administrateur de vérifier '
+    . 'les autorisations du compte et du modèle configuré.';
+$string['aiauthfailed'] = 'Le fournisseur IA refuse l’authentification. Demandez à l’administrateur de vérifier la clé '
+    . 'API et les paramètres du compte fournisseur dans Moodle.';
 $string['aicoach:addinstance'] = 'Ajouter une activité Coach IA';
 $string['aicoach:attempt'] = 'Utiliser le Coach IA';
 $string['aicoach:preview'] = 'Générer une question de prévisualisation pour l’enseignant';
 $string['aicoach:view'] = 'Consulter une activité Coach IA';
+$string['aicreditexhausted'] = 'Le fournisseur IA indique que le crédit API est épuisé. Demandez à l’administrateur de '
+    . 'recharger le compte fournisseur, puis relancez la génération.';
 $string['aidisabled'] = 'La génération de texte IA est désactivée dans ce contexte.';
 $string['aiempty'] = 'Le service IA a renvoyé une réponse vide.';
-$string['aifailed'] = 'La génération de texte IA est indisponible. Réessayez ultérieurement.';
+$string['aiendpointunavailable'] = 'Le fournisseur IA ne trouve pas le modèle ou l’adresse de service demandé. Demandez à '
+    . 'l’administrateur de vérifier les paramètres de génération de texte dans Moodle.';
+$string['aifailed'] = 'La génération IA a échoué sans cause identifiable par le Coach. Demandez à l’administrateur '
+    . 'de consulter le rapport d’utilisation IA de Moodle et, si nécessaire, les journaux du '
+    . 'serveur.';
+$string['ainoprovider'] = 'Aucun fournisseur IA disponible ne prend en charge la génération de texte. Demandez à '
+    . 'l’administrateur de vérifier le fournisseur, sa configuration et l’activation de l’action « '
+    . 'Générer texte ».';
+$string['aipaymentrequired'] = 'Le fournisseur IA demande un paiement avant de poursuivre. Demandez à l’administrateur de '
+    . 'vérifier la facturation du compte fournisseur, puis relancez la génération.';
 $string['aipolicyrequired'] = 'Acceptez la politique IA de Moodle avant d’utiliser le coach.';
+$string['aiquotaexhausted'] = 'Le fournisseur IA indique que le quota API est épuisé. Demandez à l’administrateur de '
+    . 'vérifier la facturation et les limites du compte fournisseur, puis relancez la génération.';
+$string['airatelimited'] = 'Trop de requêtes IA ont été envoyées sur une courte période. Patientez avant de relancer la '
+    . 'génération. Si le blocage persiste, contactez l’administrateur.';
+$string['airequestrejected'] = 'Le fournisseur IA a refusé la requête de génération. Demandez à l’administrateur de '
+    . 'consulter le rapport d’utilisation IA et de vérifier le modèle et ses paramètres dans '
+    . 'Moodle.';
+$string['aiserviceunavailable'] = 'Le service IA rencontre une erreur côté fournisseur. Réessayez plus tard. Si le problème '
+    . 'persiste, contactez l’administrateur.';
+$string['aiusagelimit'] = 'Une limite d’utilisation du service IA est atteinte. Moodle ne précise pas s’il s’agit d’un '
+    . 'crédit ou quota épuisé, ou d’une limite temporaire de requêtes. Demandez à l’administrateur '
+    . 'de vérifier le rapport d’utilisation IA et le compte fournisseur.';
 $string['backtoactivity'] = 'Retour à l’activité';
 $string['difficulty'] = 'Difficulté initiale';
 $string['easy'] = 'Facile';
@@ -62,10 +89,17 @@ $string['historymode_help'] = 'Réglage prévu pour les sessions. Il ne désacti
     . 'conservation du fournisseur. Ce socle ne comporte aucune session apprenante. Les compteurs de '
     . 'tentatives seront conservés séparément.';
 $string['invalidactor'] = 'La demande IA doit appartenir à l’utilisateur connecté.';
+$string['invalidaiquote'] = 'L’extrait cité par l’IA ne correspond pas au texte de la source annoncée, même après '
+    . 'uniformisation des espaces. Il peut avoir été traduit ou reformulé. Aucune question n’a '
+    . 'été acceptée. Consultez le détail de la réponse dans le rapport d’utilisation IA de '
+    . 'Moodle.';
+$string['invalidaiquoteshort'] = 'L’IA a renvoyé une citation trop courte pour être vérifiée. Aucune question n’a été '
+    . 'acceptée. La citation doit contenir au moins cinq caractères.';
 $string['invalidairesponse'] = 'La réponse IA ne respecte pas le format attendu. Aucune question n’a été '
     . 'acceptée. Vérifiez les objectifs avant de réessayer.';
-$string['invalidaisource'] = 'La citation proposée par l’IA ne correspond pas à une source sélectionnée. '
-    . 'Aucune question n’a été acceptée.';
+$string['invalidaisource'] = 'L’IA a renvoyé une référence qui ne correspond à aucune source sélectionnée. Aucune '
+    . 'question n’a été acceptée. Le détail de la réponse est consultable dans le rapport '
+    . 'd’utilisation IA de Moodle.';
 $string['invaliddifficulty'] = 'Choisissez une difficulté de 1 à 3.';
 $string['invalidhistorymode'] = 'Choisissez un mode de conservation valide.';
 $string['invalidmaxattempts'] = 'Saisissez un entier entre 0 et 100.';
