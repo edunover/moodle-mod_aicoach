@@ -32,8 +32,8 @@ use core_privacy\local\request\writer;
  */
 final class provider implements
     \core_privacy\local\metadata\provider,
-    \core_privacy\local\request\core_user_data_provider,
-    \core_privacy\local\request\core_userlist_provider {
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\core_user_data_provider {
     /**
      * Declare owned tables separately from the native AI subsystem's logs.
      *
@@ -48,19 +48,21 @@ final class provider implements
             'generatedcontent' => 'privacy:metadata:core_ai:generatedcontent',
         ], 'privacy:metadata:core_ai');
         $fields = [];
-        foreach ([
+        $columns = [
             'aicoachid', 'userid', 'attemptno', 'status', 'startkey', 'fingerprint', 'language', 'questioncount',
             'answered', 'revision', 'difficulty', 'initialdifficulty', 'progression', 'historymode', 'retentiondays',
             'summary', 'timecreated', 'timemodified', 'timefinished',
-        ] as $field) {
+        ];
+        foreach ($columns as $field) {
             $fields[$field] = 'privacy:metadata:attempts:state';
         }
         $collection->add_database_table('aicoach_attempts', $fields, 'privacy:metadata:attempts');
         $fields = [];
-        foreach ([
+        $columns = [
             'attemptid', 'position', 'difficulty', 'questiondata', 'dialogue', 'prompt', 'feedback', 'assessment',
             'assisted', 'relances', 'status', 'timecreated', 'timemodified',
-        ] as $field) {
+        ];
+        foreach ($columns as $field) {
             $fields[$field] = 'privacy:metadata:turns:content';
         }
         return $collection->add_database_table('aicoach_turns', $fields, 'privacy:metadata:turns');

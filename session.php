@@ -159,8 +159,11 @@ if (!$policyaccepted) {
     $active = array_filter($attempts, static fn($attempt) => $attempt->status === 'active');
     if ($active) {
         $current = reset($active);
-        echo $OUTPUT->single_button(new moodle_url($url, ['attempt' => $current->id]),
-            get_string('resumeattempt', 'mod_aicoach'), 'get');
+        echo $OUTPUT->single_button(
+            new moodle_url($url, ['attempt' => $current->id]),
+            get_string('resumeattempt', 'mod_aicoach'),
+            'get'
+        );
     } else if (\mod_aicoach\local\attempt_policy::can_start((int) $activity->maxattempts, count($attempts), false)) {
         echo $OUTPUT->single_button(new moodle_url($url, [
             'action' => 'start', 'startkey' => bin2hex(random_bytes(32)),
@@ -170,9 +173,9 @@ if (!$policyaccepted) {
     }
     echo html_writer::tag('p', get_string('workingretention', 'mod_aicoach', $activity->retentiondays));
     foreach ($attempts as $attempt) {
-        echo html_writer::tag('p', html_writer::link(new moodle_url($url, ['attempt' => $attempt->id]),
-            get_string('attemptnumber', 'mod_aicoach', $attempt->attemptno) . ' — '
-            . get_string('status_' . $attempt->status, 'mod_aicoach')));
+        $label = get_string('attemptnumber', 'mod_aicoach', $attempt->attemptno) . ' — '
+            . get_string('status_' . $attempt->status, 'mod_aicoach');
+        echo html_writer::tag('p', html_writer::link(new moodle_url($url, ['attempt' => $attempt->id]), $label));
     }
 }
 echo $OUTPUT->footer();

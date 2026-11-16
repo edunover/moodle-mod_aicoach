@@ -48,7 +48,7 @@ final class upgrade_test extends \advanced_testcase {
         $saved = $DB->get_record('aicoach', ['id' => $activity->id], '*', MUST_EXIST);
         $this->assertSame('Objectif à préserver', $saved->objectives);
         $this->assertEquals(3, $saved->difficulty);
-        $this->assertTrue(xmldb_aicoach_upgrade(2026111501));
+        $this->assertTrue(xmldb_aicoach_upgrade(2026111605));
     }
 
     /**

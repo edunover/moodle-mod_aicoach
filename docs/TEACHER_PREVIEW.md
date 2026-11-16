@@ -64,7 +64,7 @@ La réponse Astra visible dans la capture du 16 novembre a été retranscrite da
 
 Maximum 20 sources, 100 passages et 40 000 octets de corpus sérialisé. Les chapitres masqués et leurs sous-chapitres sont toujours exclus. Les chapitres vides sont ignorés ; un Livre sans texte exploitable est refusé. Les PDF locaux des ressources Fichier sont lus sur le serveur. Les autres fichiers, médias et pages externes ne sont pas téléchargés. Les filtres dynamiques ne sont pas exécutés ; vérifier notamment les contenus multilingues dans la prévisualisation.
 
-La préparation utilise les droits de l’enseignant connecté. Elle ne constitue pas une autorisation de transmettre ces mêmes contenus à un apprenant. Le futur parcours apprenant devra utiliser ses propres droits à chaque requête.
+La préparation utilise les droits de l’enseignant connecté. Elle ne constitue pas une autorisation de transmettre ces mêmes contenus à un apprenant. Le parcours apprenant utilise ses propres droits à chaque requête.
 
 ## État des essais connectés
 
@@ -105,10 +105,9 @@ La tolérance reste limitée à 32 caractères et 1 % du texte par page. En cas 
 `pdf_invalid_text_encoding`, le numéro de page et les comptes de séquences invalides et de caractères de contrôle,
 sans recopier le document. Cette correction ne fournit pas d’OCR et ne garantit pas l’ordre de lecture de toute mise en page.
 
-## En préparation : conservation de la position après soumission
+## Conservation de la position après soumission (0.3.0)
 
-Cette amélioration est préparée sur la branche de travail `feature/prepare-scroll-position` ; elle n’est pas incluse
-dans le ZIP 0.2.5-dev. Aucun changement du numéro de version ni de la base de données.
+Cette amélioration est incluse à partir de 0.3.0-dev. Elle ne demande aucun réglage supplémentaire.
 
 Après l’enregistrement des sources, l’acceptation de la politique IA ou la génération d’une question, la page retrouve
 sa position et l’état ouvert/replié de ses panneaux, sections et passages. Le code prend en compte le défilement
@@ -118,7 +117,7 @@ Seules des positions et des états d’affichage sont conservés temporairement 
 utilisateur et activité. Ils sont consommés au retour et ignorés après dix minutes. Aucun texte de source, objectif,
 réponse ou jeton n’est enregistré dans ce mécanisme. Le blocage du stockage navigateur laisse les formulaires fonctionner normalement.
 
-À vérifier avant inclusion dans une version :
+Essais visuels à réaliser sur le site :
 
 1. Enregistrer les sources depuis le bas du formulaire, avec plusieurs sections repliées.
 2. Déplier un passage, replier le panneau des sources, puis générer une question en bas de page.

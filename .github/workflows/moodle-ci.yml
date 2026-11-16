@@ -81,6 +81,8 @@ jobs:
       - name: PHP syntax
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: moodle-plugin-ci phplint
+      - name: JavaScript syntax
+        run: node --check plugin/prepare.js
       - name: Moodle coding standard
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: moodle-plugin-ci phpcs --max-warnings 0

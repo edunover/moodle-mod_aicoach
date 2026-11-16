@@ -52,8 +52,12 @@ final class sessions {
     public static function listing(int $cmid): array {
         global $DB, $USER;
         $activity = learner_access::activity($cmid);
-        return $DB->get_records('aicoach_attempts', ['aicoachid' => $activity->id, 'userid' => $USER->id], 'attemptno DESC',
-            'id, attemptno, status, revision, timecreated, timefinished');
+        return $DB->get_records(
+            'aicoach_attempts',
+            ['aicoachid' => $activity->id, 'userid' => $USER->id],
+            'attemptno DESC',
+            'id, attemptno, status, revision, timecreated, timefinished'
+        );
     }
 
     /**

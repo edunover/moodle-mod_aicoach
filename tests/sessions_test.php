@@ -132,8 +132,11 @@ final class sessions_test extends \advanced_testcase {
      */
     public function test_socratic_guidance_before_success(): void {
         [$activity, $page] = $this->fixture();
-        $ai = $this->generator($this->question($page), $this->coaching('hint', 'Que signifie une tâche planifiée ?'),
-            $this->coaching());
+        $ai = $this->generator(
+            $this->question($page),
+            $this->coaching('hint', 'Que signifie une tâche planifiée ?'),
+            $this->coaching()
+        );
         $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
         sessions::act($activity->cmid, $id, 0, 'answer', 'Je ne sais pas.', $ai);
         $view = sessions::view($activity->cmid, $id);
@@ -151,11 +154,13 @@ final class sessions_test extends \advanced_testcase {
      */
     public function test_three_followups_limit(): void {
         [$activity, $page] = $this->fixture();
-        $ai = $this->generator($this->question($page),
+        $ai = $this->generator(
+            $this->question($page),
             $this->coaching('rephrase', 'Comment comprenez-vous le mot tâche ?'),
             $this->coaching('deepen', 'Quel lien faites-vous avec la planification ?'),
             $this->coaching('hint', 'Qui déclenche le travail prévu ?'),
-            $this->coaching('rephrase', 'Quel est votre raisonnement complet ?'));
+            $this->coaching('rephrase', 'Quel est votre raisonnement complet ?')
+        );
         $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
         for ($i = 0; $i < 4; $i++) {
             $view = sessions::view($activity->cmid, $id);
@@ -231,8 +236,12 @@ final class sessions_test extends \advanced_testcase {
      */
     public function test_explicit_next_question(): void {
         [$activity, $page] = $this->fixture(['maxquestions' => 2]);
-        $ai = $this->generator($this->question($page), $this->coaching(),
-            $this->question($page, 'Pourquoi faut-il planifier les tâches ?'), $this->coaching());
+        $ai = $this->generator(
+            $this->question($page),
+            $this->coaching(),
+            $this->question($page, 'Pourquoi faut-il planifier les tâches ?'),
+            $this->coaching()
+        );
         $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
         sessions::act($activity->cmid, $id, 0, 'answer', 'Le cron exécute les tâches.', $ai);
         $view = sessions::view($activity->cmid, $id);
@@ -354,13 +363,14 @@ final class sessions_test extends \advanced_testcase {
     public function test_invalid_coaching_contracts(): void {
         $this->resetAfterTest();
         $source = ['title' => 'Source', 'text' => self::SOURCE, 'url' => '/mod/page/view.php?id=1'];
-        foreach ([
+        $cases = [
             ['move' => 'hint', 'assessment' => 'partial', 'question' => 'Pourquoi ? Comment ?'],
             ['move' => 'advance', 'assessment' => 'partial', 'question' => 'Pourquoi ?'],
             ['move' => 'hint', 'assessment' => 'correct', 'question' => 'Pourquoi ?'],
             ['reflection' => 'Une autre question ?'],
             ['quote' => 'Citation inventée et absente de la source.'],
-        ] as $overrides) {
+        ];
+        foreach ($cases as $overrides) {
             $data = $overrides + json_decode($this->coaching(), true);
             try {
                 session_ai::parse_coaching(json_encode($data), $source);

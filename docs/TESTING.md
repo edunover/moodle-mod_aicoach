@@ -36,13 +36,17 @@ Ne jamais initialiser les tests sur une base de production. La documentation off
 - Extraction Page/Livre/PDF, chapitres masqués, restrictions de disponibilité, capacités, suppression de sources et limites de volume.
 - Génération enseignant simulée, relecture après modification, jetons expirés ou réutilisés, référence/citation falsifiées et contrat JSON.
 - Formulaires Moodle réels : affichage, soumission et erreur de sélection vide.
-- Migration du schéma initial et déclaration des métadonnées de confidentialité.
+- Migration du schéma initial et de 0.2.5 vers les tentatives, sans perte des réglages ni des sources.
+- Sessions socratiques : une question à la fois, choix des trois types de relance, réussite avec/sans aide, trois relances maximum.
+- Reprise, erreurs fournisseur, doubles soumissions, anciens formulaires, limites de tentatives et isolation des utilisateurs.
+- Refus du format IA invalide, de la citation inventée et de plusieurs interrogations dans une réponse.
+- Conservation des dialogues/bilans, purge, export et suppression Privacy API limités aux utilisateurs concernés.
 
 Les tests du gestionnaire natif utilisent des mocks PHPUnit. Aucun secret ni compte fournisseur n'est requis. Les cas pédagogiques de `tests/fixtures/coaching_cases.json` sont des exemples synthétiques pour une future évaluation humaine : ils ne sont pas encore une suite de tests d'un modèle réel.
 
 ## CI
 
-Le workflow GitHub installe PostgreSQL, PHP, Composer, Moodle, PHPUnit et Moodle Plugin CI. Il exécute lint PHP, règles de codage, contrôle PHPDoc, validation du plugin et PHPUnit. Les branches et versions de PHP sont une matrice cible ; elles ne valent pas preuve de compatibilité tant qu'un run n'est pas vert.
+Le workflow GitHub installe PostgreSQL, PHP, Composer, Moodle, PHPUnit et Moodle Plugin CI. Il exécute les contrôles de syntaxe PHP et JavaScript, les règles de codage, contrôle PHPDoc, validation du plugin et PHPUnit. Les branches et versions de PHP sont une matrice cible ; elles ne valent pas preuve de compatibilité tant qu'un run n'est pas vert.
 
 | Branche Moodle | Versions PHP testées | Base |
 | --- | --- | --- |

@@ -57,8 +57,10 @@ final class learner_access {
     public static function snapshot(int $cmid, ?string $language = null): array {
         global $DB;
         $activity = self::activity($cmid);
-        if (configuration::errors((array) $activity) || trim($activity->objectives ?? '') === ''
-                || strlen($activity->objectives) > 4000) {
+        if (
+            configuration::errors((array) $activity) || trim($activity->objectives ?? '') === ''
+            || strlen($activity->objectives) > 4000
+        ) {
             throw new \moodle_exception('coachnotready', 'mod_aicoach');
         }
         if ($activity->progression !== 'constant') {
