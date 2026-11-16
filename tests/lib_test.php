@@ -59,4 +59,30 @@ final class lib_test extends \advanced_testcase {
         $this->expectException(\invalid_parameter_exception::class);
         aicoach_add_instance((object) ['name' => 'Invalid activity']);
     }
+
+    /**
+     * Settings can omit objectives without clearing those saved during preparation.
+     */
+    public function test_settings_preserve_prepared_objectives(): void {
+        global $DB, $CFG;
+        require_once($CFG->dirroot . '/mod/aicoach/lib.php');
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $settings = (object) [
+            'course' => $course->id, 'name' => 'Coach', 'intro' => '', 'introformat' => FORMAT_HTML,
+            'maxattempts' => 3, 'maxquestions' => 10, 'difficulty' => 1,
+            'progression' => 'constant', 'historymode' => 'summary',
+        ];
+        $id = aicoach_add_instance(clone $settings);
+        $this->assertSame('', $DB->get_field('aicoach', 'objectives', ['id' => $id]));
+        $activity = $this->getDataGenerator()->create_module('aicoach', ['course' => $course->id]);
+        $page = $this->getDataGenerator()->create_module('page', ['course' => $course->id]);
+        \mod_aicoach\local\source_selection::save($activity->cmid, [$page->cmid], 'Comprendre les sources sélectionnées');
+        $settings->instance = $activity->id;
+        $settings->difficulty = 3;
+        $this->assertTrue(aicoach_update_instance($settings));
+        $this->assertSame('Comprendre les sources sélectionnées', $DB->get_field('aicoach', 'objectives', ['id' => $activity->id]));
+        $this->assertEquals(3, $DB->get_field('aicoach', 'difficulty', ['id' => $activity->id]));
+    }
 }

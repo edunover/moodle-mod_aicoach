@@ -93,7 +93,9 @@ final class diagnostic_exception_test extends \advanced_testcase {
      */
     public function test_field_failures(): void {
         $this->resetAfterTest();
-        $valid = ['question' => 'Question ?', 'answer' => 'Answer.', 'sourceid' => 'cm24', 'quote' => 'Socrates questioned beliefs.'];
+        $valid = [
+            'question' => 'Question ?', 'answer' => 'Answer.', 'sourceid' => 'cm24', 'quote' => 'Socrates questioned beliefs.',
+        ];
         $cases = [
             ['answer', null, 'field_not_string'],
             ['answer', ['Secret course text'], 'field_not_string'],
@@ -125,7 +127,9 @@ final class diagnostic_exception_test extends \advanced_testcase {
      */
     public function test_citation_failures(): void {
         $this->resetAfterTest();
-        $valid = ['question' => 'Question ?', 'answer' => 'Answer.', 'sourceid' => 'cm24', 'quote' => 'Socrates questioned beliefs.'];
+        $valid = [
+            'question' => 'Question ?', 'answer' => 'Answer.', 'sourceid' => 'cm24', 'quote' => 'Socrates questioned beliefs.',
+        ];
         $cases = [
             ['sourceid', 'Secret course text', 'unknown_source', 'invalidaisource'],
             ['quote', 'abcd', 'quote_too_short', 'invalidaiquoteshort'],
@@ -147,6 +151,10 @@ final class diagnostic_exception_test extends \advanced_testcase {
         $this->setAdminUser();
         $exception = new diagnostic_exception('invalidairesponse', 'invalid_json');
         foreach ([DEBUG_NONE, DEBUG_NORMAL, DEBUG_ALL] as $level) {
+            // Moodle 5.0+ aliases DEBUG_ALL to DEBUG_DEVELOPER.
+            if ($level === DEBUG_DEVELOPER) {
+                continue;
+            }
             $CFG->debug = $level;
             diagnostic_exception::report($exception);
             $this->assertDebuggingNotCalled();
@@ -168,7 +176,10 @@ final class diagnostic_exception_test extends \advanced_testcase {
         $this->getDataGenerator()->enrol_user($teacher->id, $course->id, 'editingteacher');
         $this->setUser($teacher);
         $CFG->debug = DEBUG_DEVELOPER;
-        diagnostic_exception::report(new diagnostic_exception('invalidairesponse', 'invalid_json'));
+        $CFG->debugdisplay = true;
+        $exception = new diagnostic_exception('invalidairesponse', 'invalid_json');
+        $this->assertSame(get_string('invalidairesponse', 'mod_aicoach'), $exception->getMessage());
+        diagnostic_exception::report($exception);
         $this->assertDebuggingNotCalled();
     }
 

@@ -162,7 +162,9 @@ final class question_preview {
             ]);
         }
         if (!$data instanceof \stdClass) {
-            throw new diagnostic_exception('invalidairesponse', 'json_not_object', $diagnostics + ['actual_type' => gettype($data)]);
+            throw new diagnostic_exception('invalidairesponse', 'json_not_object', $diagnostics + [
+                'actual_type' => gettype($data),
+            ]);
         }
         $data = (array) $data;
         $diagnostics['field_count'] = count($data);
@@ -195,7 +197,9 @@ final class question_preview {
         }
         $source = $passages[$data['sourceid']] ?? null;
         if (!$source) {
-            throw new diagnostic_exception('invalidaisource', 'unknown_source', $diagnostics + ['source_count' => count($passages)]);
+            throw new diagnostic_exception('invalidaisource', 'unknown_source', $diagnostics + [
+                'source_count' => count($passages),
+            ]);
         }
         if (\core_text::strlen($data['quote']) < 5) {
             throw new diagnostic_exception('invalidaiquoteshort', 'quote_too_short', $diagnostics + [

@@ -36,7 +36,10 @@ final class diagnostic_exception extends \moodle_exception {
      */
     public function __construct(string $errorcode, string $reason, array $details = []) {
         $this->diagnostics = ['reason' => $reason] + $details;
-        parent::__construct($errorcode, 'mod_aicoach', '', null, json_encode($this->diagnostics));
+        // Moodle may append constructor debuginfo to the public message in debug mode.
+        // Attach it afterwards so only report() controls disclosure on this page.
+        parent::__construct($errorcode, 'mod_aicoach');
+        $this->debuginfo = json_encode($this->diagnostics);
     }
 
     /**
@@ -49,7 +52,7 @@ final class diagnostic_exception extends \moodle_exception {
      * @param \moodle_exception $exception Caught exception.
      */
     public static function report(\moodle_exception $exception): void {
-        global $CFG;
+        global $CFG, $USER;
         if (!debugging('', DEBUG_DEVELOPER) || !has_capability('moodle/site:config', \context_system::instance())) {
             return;
         }
@@ -68,10 +71,9 @@ final class diagnostic_exception extends \moodle_exception {
             $trace[] = array_intersect_key($frame, array_flip(['file', 'line', 'class', 'function', 'type']));
         }
         $message = 'mod_aicoach diagnostic: ' . json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
-        if (!CLI_SCRIPT && !NO_DEBUG_DISPLAY && !empty($CFG->debugdisplay)) {
+        $display = !empty($CFG->debugdisplay) || in_array((string) $USER->id, explode(',', $CFG->debugusers ?? ''), true);
+        if (!CLI_SCRIPT && !NO_DEBUG_DISPLAY && $display) {
             $message = \html_writer::tag('pre', s($message));
-        } else {
-            $message = s($message);
         }
         debugging($message, DEBUG_DEVELOPER, $trace);
     }

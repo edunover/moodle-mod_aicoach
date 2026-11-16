@@ -7,7 +7,7 @@ Utiliser une instance de test avec des contenus fictifs. Aucun essai réel n’e
 1. Installer ou mettre à jour `mod_aicoach`, puis terminer la mise à niveau Moodle.
 2. Vérifier qu’un fournisseur du sous-système IA natif est activé pour la génération de texte dans ce contexte. La clé reste dans Moodle.
 3. Dans un cours, créer une Page contenant quelques paragraphes et un Livre de deux chapitres. Ajouter également un chapitre masqué pour vérifier son exclusion.
-4. Ajouter une activité Coach IA. Renseigner les objectifs pédagogiques et la difficulté initiale.
+4. Ajouter une activité Coach IA. Renseigner la difficulté initiale et les autres paramètres. Les objectifs pédagogiques sont saisis ensuite dans la préparation des sources.
 
 ## Vérification du correctif 0.2.1-dev
 
@@ -37,7 +37,7 @@ Le rejet distingue maintenant une référence inconnue, une citation absente du 
 
 ## Diagnostics développeur — 0.2.3-dev
 
-Installer le ZIP comme mise à jour, puis terminer **Administration du site > Notifications**. Les paramètres et sélections sont conservés ; aucun changement de schéma n’est nécessaire.
+Installer le ZIP comme mise à jour, puis terminer **Administration du site > Notifications**. Les paramètres, objectifs et sélections sont conservés ; aucun changement de schéma n’est nécessaire. Le champ « Objectifs pédagogiques » figure désormais uniquement dans la préparation des sources, à côté de leur sélection.
 
 1. Se connecter comme administrateur, ou avec la capacité système `moodle/site:config`.
 2. Dans **Administration du site > Développement > Débogage**, choisir le niveau **DÉVELOPPEUR**. Activer l’affichage des messages pour les lire dans la page ; sinon le débogage Moodle les dirige vers les journaux PHP/serveur selon sa configuration.
@@ -49,7 +49,7 @@ Exemples de motifs : `invalid_json`, `missing_field`, `field_not_string`, `field
 
 Les détails sont masqués aux enseignants sans droit de configuration du site et quand le niveau développeur est désactivé. Les diagnostics du Coach n’incluent ni le corpus, ni la question/réponse, ni les messages bruts du fournisseur ou les arguments de la trace. Les journaux IA natifs restent la référence pour consulter le contenu de la tentative.
 
-La réponse Astra visible dans la capture du 16 novembre a été retranscrite dans une fixture : le parseur de la 0.2.2 et celui de la 0.2.3 acceptent cette transcription (question 136 caractères, réponse 507, citation 515). Cela ne démontre pas que les octets reçus sur le site étaient identiques. Le rejet réel reste à diagnostiquer avec ce rapport.
+La réponse Astra visible dans la capture du 16 novembre a été retranscrite dans une fixture : le parseur de la 0.2.2 et celui de la 0.2.3 acceptent cette transcription (question 136 caractères, réponse 507, citation 515). Cela ne démontre pas que les octets reçus sur le site étaient identiques. Un nouvel essai manuel de la 0.2.2 a ensuite réussi sur le site : question et réponse françaises affichées, citation anglaise vérifiée et lien vers la source. Le rejet précédent reste inexpliqué ; ces diagnostics serviront si le problème se reproduit.
 
 ## Essais complémentaires
 
@@ -68,4 +68,4 @@ La préparation utilise les droits de l’enseignant connecté. Elle ne constitu
 
 ## État des essais connectés
 
-L’utilisation du crédit OpenAI pour des essais courts est autorisée. L’URL et l’accès à l’instance Moodle 5.3 restent nécessaires pour exécuter cette procédure sur le site préparé par le propriétaire. Aucun appel réel n’est annoncé comme vérifié tant que cet essai n’a pas eu lieu.
+Le propriétaire a confirmé un essai manuel réussi de la 0.2.2 sur Moodle 5.3 avec Astra, capture du résultat à l’appui. Cet essai valide ce parcours ponctuel ; il ne permet pas d’expliquer le rejet précédent. Aucun appel réel n’a été effectué par l’assistant pour la 0.2.3. L’affichage du diagnostic en situation d’échec reste à vérifier sur le site.

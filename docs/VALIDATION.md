@@ -2,7 +2,7 @@
 
 ## Diagnostics 0.2.3-dev : validation en cours
 
-La version `2026111602` ajoute des diagnostics aux erreurs de validation et du gestionnaire natif et conserve les exceptions dans la page de préparation. Les contrôles de format et de citation restent stricts. Le retour `{}` a un message distinct.
+La version `2026111602` ajoute des diagnostics aux erreurs de validation et du gestionnaire natif et conserve les exceptions dans la page de préparation. Les contrôles de format et de citation restent stricts. Le retour `{}` a un message distinct. Le champ des objectifs est retiré des paramètres de l’activité et reste dans la préparation des sources, avec un test de préservation des objectifs lors de la modification des autres paramètres.
 
 Vérifications locales : 39 fichiers PHP sans erreur de syntaxe, 89 clés FR/EN concordantes, 13 contrôles autonomes réussis. La transcription de la réponse Astra fournie en capture est acceptée par les parseurs 0.2.2 et 0.2.3. Les octets réellement reçus sur le site ne sont pas disponibles : la cause de son rejet reste inconnue. La matrice CI doit encore être exécutée sur ce code. Aucun appel IA réel n’a été effectué pour cette modification.
 
@@ -62,7 +62,7 @@ Les tests Moodle avec base de données ont été exécutés sur GitHub Actions. 
 
 Les tests automatisés utilisent un gestionnaire IA simulé et ne consomment aucun crédit API. Le propriétaire a fourni le rapport d’un appel OpenAI réel réussi sur Moodle 5.3 après résolution du manque de crédit. Cette réponse était refusée par l’ancien contrôle de citation ; le cas a été reproduit localement pour préparer ce correctif. La clé API reste dans Moodle.
 
-La version 0.2.2-dev doit encore être installée et retestée sur l’instance du propriétaire. La pertinence pédagogique des questions reste à relire manuellement. [Procédure d’essai enseignant](TEACHER_PREVIEW.md).
+Le propriétaire a ensuite confirmé, capture à l’appui, un nouvel essai réussi de la 0.2.2-dev sur Moodle 5.3 avec Astra : question, éléments de réponse, citation vérifiée et lien source sont affichés. Le premier rejet de format reste inexpliqué ; la 0.2.3-dev ajoute les diagnostics nécessaires s’il se reproduit. La pertinence pédagogique des questions reste à relire manuellement. [Procédure d’essai enseignant](TEACHER_PREVIEW.md).
 
 Le parcours apprenant, les sessions persistantes, le bilan, la conservation des échanges, la sauvegarde/restauration et l’achèvement restent à développer et à tester. Ces résultats ne constituent pas une validation de production du coach complet.
 
