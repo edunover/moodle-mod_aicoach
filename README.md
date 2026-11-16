@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.2.0-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.2.1-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et prévisualisation d’une question IA. Le parcours apprenant reste à développer.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -51,6 +51,8 @@ La conversation ChatGPT ayant servi au développement n'est pas un fournisseur a
 6. Accepter la politique IA native si nécessaire, puis demander une question. Cet appel utilise le fournisseur Moodle et peut consommer du crédit.
 
 Pour mettre à jour une installation du socle `0.1.0-dev`, remplacer les fichiers puis lancer la mise à niveau Moodle. La migration `2026111501` crée la table des références de sources et préserve les paramètres existants. La nouvelle capacité `mod/aicoach:preview` est attribuée par défaut aux enseignants éditeurs et gestionnaires. [Procédure d’essai](docs/TEACHER_PREVIEW.md).
+
+La version `0.2.1-dev` corrige une erreur de programmation lors de la préparation des sources après l’initialisation du thème. Depuis `0.2.0-dev`, remplacer les fichiers puis terminer la mise à niveau dans **Administration du site > Notifications**. Ne pas désinstaller l’activité : les paramètres et sélections existants sont conservés. Aucun changement de schéma n’est nécessaire.
 
 Le nom du dossier installé doit être `aicoach`, pas `moodle-mod_aicoach`.
 
