@@ -79,8 +79,15 @@ $string['chatnetworkerror'] = 'La connexion a été interrompue. Votre texte res
 $string['chatonestep'] = 'Une seule question à la fois, à votre rythme.';
 $string['chatplaceholder'] = 'Écrivez votre réponse…';
 $string['chatpreparing'] = 'Le coach prépare la question suivante…';
+$string['chatrefresh'] = 'Actualiser le dialogue sans nouvel appel IA';
+$string['chatresponseerror'] = 'Le serveur a répondu, mais le dialogue n’a pas pu être actualisé. Votre texte reste dans'
+    . ' le champ. Copiez-le avant d’actualiser la page.';
 $string['chatsaving'] = 'Enregistrement en cours…';
 $string['chatsend'] = 'Envoyer';
+$string['chatservererror'] = 'Le serveur n’a pas pu traiter la demande. Votre texte reste dans le champ. Réessayez ou'
+    . ' copiez-le avant d’actualiser le dialogue.';
+$string['chatsessionerror'] = 'La session Moodle a expiré ou l’accès a changé. Copiez votre réponse, puis actualisez la'
+    . ' page pour vous reconnecter.';
 $string['chatshortcuts'] = 'Entrée pour envoyer · Maj+Entrée pour changer de ligne.';
 $string['chatthinking'] = 'Le coach analyse votre réponse…';
 $string['coachnotready'] = 'L’enseignant doit préparer les sources et les objectifs avant de démarrer le coach.';
@@ -164,6 +171,9 @@ $string['modulename_help'] = 'Activité de coaching formatif. L’enseignant sé
     . 'Fichiers PDF, vérifie leur texte et prépare les objectifs. Le coach accompagne '
     . 'ensuite l’apprenant par des questions socratiques, une à la fois.';
 $string['modulenameplural'] = 'Coachs IA';
+$string['newattempt'] = 'Nouvelle tentative';
+$string['newattempthelp'] = 'Cette action clôture la tentative en cours et utilise une nouvelle tentative. Si la'
+    . ' première question ne peut pas être générée, la tentative en cours est conservée.';
 $string['nextquestion'] = 'Passer à la question suivante';
 $string['nosavedsummary'] = 'Aucun bilan n’est conservé pour cette tentative, selon le mode de conservation ou la durée '
     . 'écoulée.';

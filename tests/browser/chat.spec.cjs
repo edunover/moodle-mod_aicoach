@@ -1,0 +1,88 @@
+const {test, expect} = require('@playwright/test');
+let sequence = 0;
+async function open(page, options = {}) {
+    const key = String(++sequence);
+    await page.goto('/session.php?' + new URLSearchParams({case: key, ...options}));
+    await expect(page.locator('[data-chat-shortcuts]')).toBeVisible();
+    return key;
+}
+async function stats(page, key) {
+    return page.request.get('/stats?case=' + key).then(r => r.json());
+}
+test('Send updates real templates in place, with POST fields and a fresh revision', async ({page}) => {
+    const key = await open(page);
+    const initialUrl = page.url();
+    let navigations = 0;
+    page.on('framenavigated', () => navigations++);
+    await page.locator('#aicoach-answer').fill('La politique d’expansion.');
+    await page.getByRole('button', {name: 'Envoyer ma réponse'}).click();
+    await expect(page.locator('.aicoach-message-learner .aicoach-message-text').last()).toHaveText('La politique d’expansion.');
+    await expect(page.locator('#aicoach-answer')).toHaveValue('');
+    await expect(page.locator('[data-chat-action="answer"] [name="revision"]')).toHaveValue('2');
+    await expect(page.locator('[data-chat-network-error]')).toHaveCount(0);
+    const state = await stats(page, key);
+    expect(state.posts).toBe(1); expect(state.analyses).toBe(1);
+    expect(state.payload.chatrequest).toBe('1'); expect(state.payload.sesskey).toBe('synthetic-session');
+    expect(page.url()).toBe(initialUrl); expect(navigations).toBe(0);
+});
+test('Enter submits once; double submit is ignored; Shift+Enter is a newline', async ({page}) => {
+    const key = await open(page, {mode: 'slow'});
+    const answer = page.locator('#aicoach-answer');
+    await answer.fill('Une cause'); await answer.press('Shift+Enter'); await answer.press('B');
+    await expect(answer).toHaveValue('Une cause\nB');
+    await answer.press('Enter');
+    await page.locator('[data-chat-action="answer"]').evaluate(form => form.requestSubmit());
+    await expect(answer).toBeEnabled();
+    await expect(answer).toHaveValue('');
+    expect((await stats(page, key)).posts).toBe(1);
+});
+for (const [mode, message] of [['server', 'Le serveur n’a pas pu traiter'], ['invalid', 'Le serveur a répondu'],
+    ['login', 'La session Moodle a expiré'], ['identity', 'La session Moodle a expiré']]) {
+    test(`${mode}: explain failure, retain draft and do not retry automatically`, async ({page}) => {
+        const key = await open(page, {mode});
+        await page.locator('#aicoach-answer').fill('Mon texte à conserver.');
+        await page.getByRole('button', {name: 'Envoyer ma réponse'}).click();
+        await expect(page.locator('[data-chat-network-error]')).toContainText(message);
+        await expect(page.locator('#aicoach-answer')).toHaveValue('Mon texte à conserver.');
+        await expect(page.locator('#aicoach-answer')).toBeEnabled();
+        await expect(page.locator('body')).not.toContainText('PRIVATE_RESPONSE');
+        expect((await stats(page, key)).posts).toBe(1);
+        await expect(page.locator('.aicoach-chat-refresh')).toHaveAttribute('href', /id=3&attempt=7$/);
+    });
+}
+test('Lost response after acceptance: manual retry refreshes without a second analysis', async ({page}) => {
+    const key = await open(page, {mode: 'lost'});
+    await page.locator('#aicoach-answer').fill('Réponse déjà acceptée.');
+    await page.getByRole('button', {name: 'Envoyer ma réponse'}).click();
+    await expect(page.locator('[data-chat-network-error]')).toContainText('Connexion interrompue');
+    await expect(page.locator('#aicoach-answer')).toHaveValue('Réponse déjà acceptée.');
+    await page.getByRole('button', {name: 'Envoyer ma réponse'}).click();
+    await expect(page.locator('[data-chat-error]')).toContainText('déjà été traitée');
+    expect((await stats(page, key)).posts).toBe(2);
+    expect((await stats(page, key)).analyses).toBe(1);
+});
+for (const [label, width, height, footer, internal] of [
+    ['desktop 5.3', 1440, 1000, 64, '1'], ['stacked footer', 1280, 800, 128, '1'],
+    ['mobile', 390, 844, 64, '1'], ['legacy without footer', 1280, 800, 0, '']]) {
+    test(`${label}: last message and composer remain above the fixed footer`, async ({page}) => {
+        await page.setViewportSize({width, height});
+        await open(page, {footer: String(footer), ...(internal ? {internal} : {})});
+        await page.locator('#aicoach-answer').focus();
+        await expect.poll(() => page.evaluate(() => {
+            const footer = document.getElementById('sticky-footer');
+            const bottom = footer ? footer.getBoundingClientRect().top : innerHeight;
+            const composer = document.querySelector('.aicoach-chat-composer').getBoundingClientRect();
+            const thread = document.querySelector('[data-chat-thread]');
+            const last = thread.querySelector('li:last-child').getBoundingClientRect();
+            return composer.bottom <= bottom - 1 && last.bottom <= thread.getBoundingClientRect().bottom &&
+                thread.scrollHeight - thread.scrollTop - thread.clientHeight < 3;
+        })).toBe(true);
+        // Simulate a smaller visual area, e.g. the keyboard or a resized window.
+        await page.setViewportSize({width, height: Math.max(480, height - 240)});
+        await expect.poll(() => page.evaluate(() => {
+            const footer = document.getElementById('sticky-footer');
+            return document.querySelector('.aicoach-chat-composer').getBoundingClientRect().bottom <=
+                (footer ? footer.getBoundingClientRect().top : innerHeight);
+        })).toBe(true);
+    });
+}

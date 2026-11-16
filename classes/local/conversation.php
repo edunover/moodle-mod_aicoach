@@ -25,6 +25,32 @@ namespace mod_aicoach\local;
  */
 final class conversation {
     /**
+     * Show resume and new-attempt controls, respecting the configured total including abandoned attempts.
+     *
+     * @param \stdClass $activity Activity settings.
+     * @param array $attempts Current user's attempt metadata.
+     * @param int $cmid Course module ID.
+     * @return string Rendered controls.
+     */
+    public static function attempt_actions(\stdClass $activity, array $attempts, int $cmid): string {
+        global $OUTPUT;
+        $active = array_filter($attempts, static fn($attempt) => $attempt->status === 'active');
+        $current = $active ? reset($active) : null;
+        $canstart = attempt_policy::can_start((int) $activity->maxattempts, count($attempts), false);
+        return $OUTPUT->render_from_template('mod_aicoach/attempt_actions', [
+            'cmid' => $cmid, 'attempt' => $current->id ?? 0, 'revision' => $current->revision ?? 0,
+            'sesskey' => sesskey(), 'startkey' => bin2hex(random_bytes(32)),
+            'actionurl' => (new \moodle_url('/mod/aicoach/session.php'))->out(false),
+            'resumeurl' => $current ? (new \moodle_url('/mod/aicoach/session.php', [
+                'id' => $cmid, 'attempt' => $current->id,
+            ]))->out(false) : '',
+            'canstart' => $canstart, 'limitreached' => !$canstart,
+            'replace' => $canstart && $current, 'action' => $current ? 'restart' : 'start',
+            'label' => get_string($attempts ? 'newattempt' : 'startattempt', 'mod_aicoach'),
+        ]);
+    }
+
+    /**
      * Build chronological messages, grouping each reflection with the following question exactly once.
      *
      * @param array $turns Safe turns from sessions::view().

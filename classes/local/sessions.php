@@ -63,9 +63,17 @@ final class sessions {
      * @param int $cmid Course module ID.
      * @param string $key Idempotency key from the start form.
      * @param ai\text_generator|null $generator Optional test double.
+     * @param int $replaceid Explicitly replace this owned active attempt; zero means resume as usual.
+     * @param int $revision Expected revision of the attempt being replaced.
      * @return int Attempt ID.
      */
-    public static function start(int $cmid, string $key, ?ai\text_generator $generator = null): int {
+    public static function start(
+        int $cmid,
+        string $key,
+        ?ai\text_generator $generator = null,
+        int $replaceid = 0,
+        int $revision = 0
+    ): int {
         global $DB, $USER;
         $activity = learner_access::activity($cmid);
         if (!preg_match('/\A[a-f0-9]{64}\z/', $key)) {
@@ -78,7 +86,11 @@ final class sessions {
                 return (int) $old->id;
             }
             $where = ['aicoachid' => $activity->id, 'userid' => $USER->id];
-            if ($active = $DB->get_record('aicoach_attempts', $where + ['status' => 'active'])) {
+            $active = $DB->get_record('aicoach_attempts', $where + ['status' => 'active']);
+            if ($replaceid && (!$active || (int) $active->id !== $replaceid || (int) $active->revision !== $revision)) {
+                throw new \moodle_exception('stalesession', 'mod_aicoach');
+            }
+            if ($active && !$replaceid) {
                 return (int) $active->id;
             }
             $used = $DB->count_records('aicoach_attempts', $where);
@@ -92,6 +104,10 @@ final class sessions {
                 throw new \moodle_exception('sessionchanged', 'mod_aicoach');
             }
             $transaction = $DB->start_delegated_transaction();
+            // Keep the current attempt usable if generation fails. Replace atomically only on success.
+            if ($active) {
+                self::finish($active, 'abandoned');
+            }
             $attempt = (object) ($where + [
                 'attemptno' => $used + 1, 'status' => 'active', 'startkey' => $key,
                 'fingerprint' => $snapshot['fingerprint'], 'language' => $snapshot['language'],

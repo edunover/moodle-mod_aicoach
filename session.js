@@ -13,6 +13,79 @@
             return;
         }
         let busy = false;
+        let layoutFrame = 0;
+        let observer;
+        const viewportBottom = function() {
+            const viewport = window.visualViewport;
+            let bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+            const footer = document.getElementById('sticky-footer');
+            if (footer && getComputedStyle(footer).position === 'fixed') {
+                const bounds = footer.getBoundingClientRect();
+                if (bounds.height && bounds.bottom > 0 && bounds.top < bottom) {
+                    bottom = Math.max(0, bounds.top);
+                }
+            }
+            return bottom;
+        };
+        const fitConversation = function() {
+            layoutFrame = 0;
+            const chat = root.querySelector('.aicoach-chat');
+            const thread = root.querySelector('[data-chat-thread]');
+            const bottom = viewportBottom();
+            const inset = Math.max(0, window.innerHeight - bottom);
+            root.style.setProperty('--aicoach-bottom-inset', inset + 'px');
+            if (!chat || !thread) {
+                return;
+            }
+            const atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 8;
+            const footer = root.querySelector('.aicoach-chat-footer');
+            const otherHeight = chat.getBoundingClientRect().height - thread.getBoundingClientRect().height +
+                (footer ? footer.getBoundingClientRect().height : 0);
+            const top = Math.max(window.visualViewport ? window.visualViewport.offsetTop : 0,
+                chat.getBoundingClientRect().top);
+            const available = bottom - top - otherHeight - 24;
+            const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+            thread.style.maxHeight = Math.max(96, Math.min(height * 0.6, available)) + 'px';
+            if (atBottom) {
+                thread.scrollTop = thread.scrollHeight;
+            }
+            const composer = root.querySelector('.aicoach-chat-composer');
+            if (composer && composer.contains(document.activeElement) &&
+                    composer.getBoundingClientRect().bottom > bottom) {
+                composer.scrollIntoView({block: 'end'});
+            }
+        };
+        const scheduleLayout = function() {
+            if (!layoutFrame) {
+                layoutFrame = requestAnimationFrame(fitConversation);
+            }
+        };
+        const observeLayout = function() {
+            if (window.ResizeObserver) {
+                if (observer) {
+                    observer.disconnect();
+                }
+                observer = new ResizeObserver(scheduleLayout);
+                root.querySelectorAll('.aicoach-chat-header, .aicoach-chat-composer, .aicoach-chat-footer')
+                    .forEach(function(element) { observer.observe(element); });
+                const footer = document.getElementById('sticky-footer');
+                if (footer) {
+                    observer.observe(footer);
+                }
+            }
+            fitConversation();
+        };
+        window.addEventListener('resize', scheduleLayout);
+        document.addEventListener('scroll', function(event) {
+            if (!event.target.matches || !event.target.matches('[data-chat-thread]')) {
+                scheduleLayout();
+            }
+        }, true);
+        document.addEventListener('transitionend', scheduleLayout);
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', scheduleLayout);
+            window.visualViewport.addEventListener('scroll', scheduleLayout);
+        }
         const shortcuts = function() {
             const hint = root.querySelector('[data-chat-shortcuts]');
             if (hint) {
@@ -28,6 +101,7 @@
         const resize = function(field) {
             field.style.height = 'auto';
             field.style.height = Math.min(field.scrollHeight, 180) + 'px';
+            scheduleLayout();
         };
         root.addEventListener('input', function(event) {
             if (event.target.id === 'aicoach-answer') {
@@ -57,6 +131,7 @@
                 return;
             }
             const payload = new FormData(form);
+            payload.set('chatrequest', '1');
             const controls = Array.from(root.querySelectorAll('input, textarea, button'));
             const previouslyDisabled = controls.map(function(control) { return control.disabled; });
             const action = form.dataset.chatAction;
@@ -74,23 +149,36 @@
             if (announcement) {
                 announcement.textContent = waiting;
             }
+            let failure = 'networkerror';
             try {
                 const response = await fetch(destination.href, {
                     method: 'POST', body: payload, credentials: 'same-origin', cache: 'no-store', redirect: 'follow'
                 });
-                if (!response.ok || new URL(response.url).origin !== window.location.origin) {
-                    throw new Error('Unusable response');
+                if (!response.ok) {
+                    failure = response.status === 401 || response.status === 403 ? 'sessionerror' : 'servererror';
+                    throw new Error('HTTP failure');
                 }
+                failure = 'sessionerror';
+                const responseUrl = new URL(response.url);
+                if (responseUrl.origin !== window.location.origin || responseUrl.pathname.includes('/login/')) {
+                    throw new Error('Authentication changed');
+                }
+                failure = 'responseerror';
                 const page = new DOMParser().parseFromString(await response.text(), 'text/html');
                 const updated = page.getElementById('aicoach-chat-root');
-                if (!updated || updated.dataset.chatIdentity !== root.dataset.chatIdentity) {
-                    throw new Error('Session or page changed');
+                if (!updated) {
+                    throw new Error('Missing conversation');
+                }
+                if (updated.dataset.chatIdentity !== root.dataset.chatIdentity) {
+                    failure = 'sessionerror';
+                    throw new Error('Session changed');
                 }
                 // Only this trusted server-rendered region is imported. Page scripts are never executed.
                 root.replaceChildren(...Array.from(updated.childNodes).map(function(node) {
                     return document.importNode(node, true);
                 }));
                 shortcuts();
+                observeLayout();
                 scrollLatest();
                 const error = root.querySelector('[data-chat-error]');
                 const focus = error || root.querySelector('#aicoach-answer, [data-chat-action="retry"] button, ' +
@@ -119,8 +207,17 @@
                     notice.tabIndex = -1;
                     root.prepend(notice);
                 }
-                notice.textContent = root.dataset.networkerror;
-                notice.focus({preventScroll: true});
+                notice.textContent = root.dataset[failure];
+                const refresh = document.createElement('a');
+                const refreshUrl = new URL(destination.href);
+                refreshUrl.search = '';
+                refreshUrl.searchParams.set('id', payload.get('id'));
+                refreshUrl.searchParams.set('attempt', payload.get('attempt'));
+                refresh.href = refreshUrl.href;
+                refresh.textContent = root.dataset.refreshlabel;
+                refresh.className = 'aicoach-chat-refresh';
+                notice.append(' ', refresh);
+                notice.focus();
             } finally {
                 busy = false;
                 root.removeAttribute('aria-busy');
@@ -132,9 +229,11 @@
                 if (pending && pending.isConnected) {
                     pending.hidden = true;
                 }
+                scheduleLayout();
             }
         });
         shortcuts();
+        observeLayout();
         scrollLatest();
     };
     if (document.readyState === 'loading') {

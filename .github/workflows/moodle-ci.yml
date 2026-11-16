@@ -10,6 +10,25 @@ concurrency:
   group: moodle-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  browser:
+    name: Conversation / Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test dependencies
+        working-directory: tests/browser
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Test sending, recovery and fixed-footer layout
+        working-directory: tests/browser
+        run: npm test
   test:
     name: Moodle ${{ matrix.moodle }} / PHP ${{ matrix.php }}
     runs-on: ubuntu-24.04

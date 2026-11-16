@@ -31,6 +31,7 @@ use mod_aicoach\local\diagnostic_exception;
 $id = required_param('id', PARAM_INT);
 $attemptid = optional_param('attempt', 0, PARAM_INT);
 $action = optional_param('action', '', PARAM_ALPHA);
+$chatrequest = optional_param('chatrequest', false, PARAM_BOOL);
 $cm = get_coursemodule_from_id('aicoach', $id, 0, false, MUST_EXIST);
 $course = $DB->get_record('course', ['id' => $cm->course], '*', MUST_EXIST);
 require_login($course, false, $cm);
@@ -54,6 +55,14 @@ if ($action !== '' && data_submitted()) {
             redirect(new moodle_url($url, ['attempt' => $attemptid]));
         } else if ($action === 'start') {
             $attemptid = sessions::start($id, required_param('startkey', PARAM_ALPHANUM));
+        } else if ($action === 'restart') {
+            $attemptid = sessions::start(
+                $id,
+                required_param('startkey', PARAM_ALPHANUM),
+                null,
+                $attemptid,
+                required_param('revision', PARAM_INT)
+            );
         } else if ($action === 'answer') {
             $draft = required_param('answer', PARAM_TEXT);
             sessions::act($id, $attemptid, required_param('revision', PARAM_INT), 'answer', $draft);
@@ -62,7 +71,9 @@ if ($action !== '' && data_submitted()) {
         } else {
             throw new moodle_exception('stalesession', 'mod_aicoach');
         }
-        if ($action !== '') {
+        // Enhanced forms need the resulting chat, not an intermediate Moodle redirect page.
+        // Ordinary forms retain POST/redirect/GET. All actions keep the same session/access checks.
+        if (!$chatrequest || !in_array($action, ['answer', 'retry', 'next', 'finish'], true)) {
             redirect(new moodle_url($url, ['attempt' => $attemptid]));
         }
     } catch (moodle_exception $exception) {
@@ -85,6 +96,10 @@ echo html_writer::link(new moodle_url('/mod/aicoach/view.php', ['id' => $id]), g
 echo html_writer::start_div('', [
     'id' => 'aicoach-chat-root', 'data-chat-identity' => $USER->id . ':' . $id . ':' . $attemptid,
     'data-networkerror' => get_string('chatnetworkerror', 'mod_aicoach'),
+    'data-servererror' => get_string('chatservererror', 'mod_aicoach'),
+    'data-sessionerror' => get_string('chatsessionerror', 'mod_aicoach'),
+    'data-responseerror' => get_string('chatresponseerror', 'mod_aicoach'),
+    'data-refreshlabel' => get_string('chatrefresh', 'mod_aicoach'),
     'data-thinking' => get_string('chatthinking', 'mod_aicoach'),
     'data-preparing' => get_string('chatpreparing', 'mod_aicoach'),
     'data-saving' => get_string('chatsaving', 'mod_aicoach'),
@@ -109,27 +124,16 @@ if (!$policyaccepted) {
 } else if ($state) {
     $draft = $error && $error->errorcode === 'invalidlearneranswer' ? $draft : '';
     echo \mod_aicoach\local\conversation::render($state, $id, $draft);
+    if ($state['status'] !== 'active') {
+        echo \mod_aicoach\local\conversation::attempt_actions($activity, $attempts, $id);
+    }
 } else if ($attemptid && isset($attempts[$attemptid]) && $attempts[$attemptid]->status === 'active') {
     // Changed or revoked sources must not strand an attempt: finishing never reveals their contents.
     echo $OUTPUT->single_button(new moodle_url($url, [
         'attempt' => $attemptid, 'revision' => $attempts[$attemptid]->revision, 'action' => 'finish',
     ]), get_string('finishattempt', 'mod_aicoach'));
 } else {
-    $active = array_filter($attempts, static fn($attempt) => $attempt->status === 'active');
-    if ($active) {
-        $current = reset($active);
-        echo $OUTPUT->single_button(
-            new moodle_url($url, ['attempt' => $current->id]),
-            get_string('resumeattempt', 'mod_aicoach'),
-            'get'
-        );
-    } else if (\mod_aicoach\local\attempt_policy::can_start((int) $activity->maxattempts, count($attempts), false)) {
-        echo $OUTPUT->single_button(new moodle_url($url, [
-            'action' => 'start', 'startkey' => bin2hex(random_bytes(32)),
-        ]), get_string('startattempt', 'mod_aicoach'));
-    } else {
-        echo $OUTPUT->notification(get_string('attemptlimit', 'mod_aicoach'), 'info');
-    }
+    echo \mod_aicoach\local\conversation::attempt_actions($activity, $attempts, $id);
     echo html_writer::tag('p', get_string('workingretention', 'mod_aicoach', $activity->retentiondays));
     foreach ($attempts as $attempt) {
         $label = get_string('attemptnumber', 'mod_aicoach', $attempt->attemptno) . ' — '

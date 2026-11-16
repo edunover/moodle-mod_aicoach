@@ -1,0 +1,18 @@
+{{!
+    @template mod_aicoach/attempt_actions
+    Start and resume controls. Starting again explicitly closes the owned active attempt on success.
+    Example context (json): {"cmid": 1, "canstart": true, "action": "start", "label": "New attempt"}
+}}
+<div class="aicoach-attempt-actions">
+    {{#resumeurl}}<a href="{{resumeurl}}" class="btn btn-secondary">{{#str}} resumeattempt, mod_aicoach {{/str}}</a>{{/resumeurl}}
+    {{#canstart}}
+    <form method="post" action="{{actionurl}}">
+        {{> mod_aicoach/chat_fields }}
+        <input type="hidden" name="action" value="{{action}}">
+        <input type="hidden" name="startkey" value="{{startkey}}">
+        <button type="submit" class="btn btn-primary" {{#replace}}aria-describedby="aicoach-restart-help"{{/replace}}>{{label}}</button>
+    </form>
+    {{/canstart}}
+</div>
+{{#replace}}<p id="aicoach-restart-help">{{#str}} newattempthelp, mod_aicoach {{/str}}</p>{{/replace}}
+{{#limitreached}}<p>{{#str}} attemptlimit, mod_aicoach {{/str}}</p>{{/limitreached}}

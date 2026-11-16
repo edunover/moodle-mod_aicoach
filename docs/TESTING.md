@@ -89,3 +89,21 @@ Les tests de présentation du fil vérifient l’ordre des échanges sur plusieu
 le rendu échappé des messages et brouillons, la présence d’un seul champ obligatoire et de sesskey dans les formulaires,
 et l’absence de nouvelle saisie pendant une analyse à réessayer. Les tests de session couvrent les limites 0 et 10,
 la conservation du fil selon le mode choisi et la reprise d’une tentative 0.3.0 après migration.
+
+## Tests du navigateur
+
+Un job Chromium distinct des 13 combinaisons Moodle/PHP exécute `tests/browser` avec Node 22,
+Playwright 1.56.1 et Mustache 4.2.0 (dépendances de développement uniquement).
+Le serveur isolé charge les vrais gabarits, `session.js` et `styles.css`. Il simule le transport et l’IA :
+envoi et révision, double soumission, raccourcis clavier, erreurs HTTP/authentification/contenu, réponse perdue après
+acceptation, puis géométrie avec et sans bandeau fixe, bandeau double, mobile et réduction de la fenêtre.
+
+```sh
+cd tests/browser
+npm install --ignore-scripts --no-audit --no-fund
+npx playwright install chromium
+npm test
+```
+
+Les tests PHPUnit vérifient séparément les limites, l’atomicité et l’idempotence du remplacement d’une tentative,
+la préservation après une panne IA et la présence du bouton selon le plafond. Aucun appel IA réel n’est nécessaire.
