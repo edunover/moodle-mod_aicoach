@@ -64,4 +64,4 @@ La préparation enseignant `0.2.0-dev` avait réussi 53 tests par combinaison da
 
 Le socle précédent avait réussi 25 tests par combinaison dans [l’exécution 43744314659](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43744314659), commit `a3eb2d2546f6cded2540004de70afc409f2aecea`, [pull request n° 2](https://github.com/edunover/moodle-mod_aicoach/pull/2).
 
-Ce rapport est mis à jour après l’exécution de référence. Ils ne modifient ni le code testé ni le workflow.
+Ce rapport est mis à jour après l’exécution de référence. Il ne modifie ni le code testé ni le workflow.
