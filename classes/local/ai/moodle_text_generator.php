@@ -18,6 +18,7 @@ namespace mod_aicoach\local\ai;
 
 use core_ai\aiactions\generate_text;
 use core_ai\manager;
+use mod_aicoach\local\diagnostic_exception;
 
 /**
  * Native Moodle AI adapter. No provider credentials or HTTP client in this plugin.
@@ -72,16 +73,23 @@ final class moodle_text_generator implements text_generator {
         try {
             $response = $this->manager->process_action($action);
         } catch (\Exception $exception) {
-            throw new \moodle_exception('aifailed', 'mod_aicoach');
+            throw new diagnostic_exception('aifailed', 'native_manager_exception', [
+                'stage' => 'native_generation', 'exception_class' => get_class($exception),
+            ]);
         }
         if (!$response->get_success()) {
             $error = self::failure_string($response->get_errorcode(), $response->get_errormessage());
-            throw new \moodle_exception($error, 'mod_aicoach');
+            throw new diagnostic_exception($error, 'native_action_failed', [
+                'stage' => 'native_generation', 'native_error_code' => $response->get_errorcode(),
+            ]);
         }
         $data = $response->get_response_data();
         $text = $data['generatedcontent'] ?? null;
         if (!is_string($text) || trim($text) === '') {
-            throw new \moodle_exception('aiempty', 'mod_aicoach');
+            throw new diagnostic_exception('aiempty', 'empty_generated_content', [
+                'stage' => 'native_generation', 'actual_type' => gettype($text),
+                'response_bytes' => is_string($text) ? strlen($text) : 0,
+            ]);
         }
         return $text;
     }

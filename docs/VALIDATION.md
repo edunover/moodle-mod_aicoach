@@ -1,73 +1,58 @@
 # Vérifications du 16 novembre 2026
 
-## Messages IA et citations 0.2.2-dev : 13 combinaisons réussies
+## Version 0.2.3-dev : 13 combinaisons réussies
 
-[Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43870589501), sur le commit `b0e14ce2fa5347e7d75be05344307a03d32e4c01` de la [pull request n° 5](https://github.com/edunover/moodle-mod_aicoach/pull/5).
+[Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43878278178), sur le commit `39911b23ed3196e7df3e854ed4fd3079d3fb504d` de la [pull request n° 6](https://github.com/edunover/moodle-mod_aicoach/pull/6).
 
 | Moodle réellement installé | PHP réellement testé | Résultat PHPUnit par combinaison |
 | --- | --- | --- |
-| 4.5.16 LTS | 8.1.34, 8.2.35, 8.3.36 | 67 tests, 250 assertions : OK |
-| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 67 tests, 254 assertions : OK |
-| 5.1.9 | 8.2.35, 8.3.36, 8.4.27 | 67 tests, 254 assertions : OK |
-| 5.2.5 | 8.3.36, 8.4.27 | 67 tests, 254 assertions : OK |
-| 5.3.1 LTS | 8.3.36, 8.4.27 | 67 tests, 254 assertions : OK |
+| 4.5.16 LTS | 8.1.34, 8.2.35, 8.3.36 | 77 tests, 486 assertions : OK |
+| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 77 tests, 489 assertions : OK |
+| 5.1.9 | 8.2.35, 8.3.36, 8.4.27 | 77 tests, 489 assertions : OK |
+| 5.2.5 | 8.3.36, 8.4.27 | 77 tests, 489 assertions : OK |
+| 5.3.1 LTS | 8.3.36, 8.4.27 | 77 tests, 489 assertions : OK |
 
 Chaque environnement a réussi l’installation Moodle, l’analyse syntaxique PHP, Moodle Code Checker avec zéro avertissement autorisé, PHPDoc Checker avec zéro avertissement autorisé, la validation de la structure du plugin et PHPUnit. Base de données : PostgreSQL 17.12, runners Ubuntu 24.04.
 
-La suite contient 67 méthodes de test réparties dans 13 fichiers, exécutées sur les 13 environnements : **871 exécutions de tests réussies**. PHPUnit 9.6.34 est utilisé avec Moodle 4.5 ; PHPUnit 11.5.55 avec Moodle 5.0 à 5.2 et PHPUnit 11.5.56 avec Moodle 5.3. Les résumés PHPUnit ne signalent ni échec, ni avertissement, ni notice, ni dépréciation. Les avertissements et tests risqués sont bloquants ; PHPUnit 11 affiche et bloque aussi les notices et dépréciations.
+La suite contient 77 méthodes de test réparties dans 14 fichiers, exécutées sur 13 environnements : **1 001 exécutions de tests réussies**. PHPUnit 9.6.34 est utilisé avec Moodle 4.5, PHPUnit 11.5.55 avec Moodle 5.0 à 5.2 et PHPUnit 11.5.56 avec Moodle 5.3. Les résumés ne signalent ni échec, avertissement, notice ni dépréciation. Les avertissements et tests risqués sont bloquants ; PHPUnit 11 affiche et bloque aussi les notices et dépréciations.
 
-La matrice utilise les derniers correctifs disponibles et les branches stables Moodle. Les versions exactes ci-dessus sont celles observées dans cette exécution, pas un gel des dépendances pour les exécutions suivantes. Voir [la matrice et sa justification](TESTING.md).
+Les versions exactes ci-dessus sont celles observées dans cette exécution. Elles ne constituent pas un gel des dépendances pour les exécutions suivantes. [Matrice détaillée](TESTING.md).
 
-## Défauts corrigés
+## Changements validés
 
-Un échec de crédit API était remplacé par une invitation générique à réessayer. Les messages FR/EN distinguent désormais un crédit épuisé, un quota épuisé, une limitation temporaire, un refus d’authentification, un refus d’accès et les principales erreurs de configuration ou de service. Les détails bruts du fournisseur ne sont pas affichés. Moodle peut masquer la cause d’une erreur : une réponse 429 sans détail suffisant reste décrite comme une limite d’utilisation à vérifier.
+La préparation conservait uniquement le message général des exceptions. La 0.2.3-dev conserve désormais l’exception et transmet un diagnostic au mécanisme de débogage Moodle après l’en-tête de page. Le niveau développeur et la capacité système `moodle/site:config` sont requis. Le navigateur ou le journal serveur reçoivent le rapport selon la configuration native.
 
-Une réponse OpenAI réussie a ensuite été refusée parce que le modèle avait remplacé les sauts de paragraphe par des espaces dans une citation présente dans la source. Le contrôle tolère désormais les différences d’espacement Unicode et restitue l’extrait original. Les mots, accents, casse, ponctuation, continuité du passage et référence de source restent vérifiés. Le prompt précise que la citation doit rester dans la langue originale, même si la question est demandée dans une autre langue.
+Les diagnostics précisent le motif : JSON invalide et erreur du décodeur, objet attendu, champ manquant, type incorrect, champ vide, longueur dépassée, champ supplémentaire, source inconnue ou citation non vérifiée. Ils comprennent mesures, empreinte SHA-256 du texte reçu, versions et trace sans arguments. Les échecs du gestionnaire natif indiquent leur étape et leur code ou classe d’exception. Aucun prompt, source, réponse complète, clé ou message brut du fournisseur n’est recopié dans ce rapport.
 
-Les rejets distinguent une référence inconnue, une citation non conforme et une citation trop courte. Aucun nouvel appel IA automatique n’est déclenché après un échec. La version `2026111601` ne change pas le schéma des données.
+Le message général de format ne renvoie plus aux objectifs sans preuve. Le retour `{}`, demandé par le prompt lorsqu’aucune question fondée n’est possible, possède son propre message. Les contrôles de contenu restent stricts ; aucun nouvel appel automatique ni assouplissement de citation n’a été ajouté.
 
-Huit nouveaux tests couvrent le crédit, les quotas et limites ambiguës, les erreurs courantes, l’absence de divulgation de détails sensibles, les citations multilingues, la restauration des paragraphes et des espaces Unicode, et le rejet des modifications de contenu ou des assemblages de passages disjoints.
+Les objectifs pédagogiques sont désormais saisis uniquement dans la préparation des sources. Le champ en double est retiré des paramètres de l’activité. Un nouveau test vérifie la création sans objectifs et la préservation de ceux enregistrés dans la préparation lors d’une modification des autres paramètres. La version `2026111602` ne change pas le schéma des données.
 
-## Portée des tests
+Dix nouveaux tests couvrent ces changements : huit tests de diagnostics, un test de la transcription Astra et un test de conservation des objectifs. Les tests existants des erreurs du fournisseur vérifient également l’absence de détails sensibles dans les diagnostics. Les essais distinguent les niveaux de débogage natifs : depuis Moodle 5.0, `DEBUG_ALL` et `DEBUG_DEVELOPER` ont la même valeur.
 
-- Paramètres, progression et limites de tentatives du socle.
-- Adaptateur IA natif : identité, capacités, politique IA, contexte et erreurs du fournisseur.
-- Sélection persistante des Pages/Livres, objectifs, limites et isolation entre cours.
-- Extraction : ordre des chapitres, exclusion des chapitres masqués et de leurs sous-chapitres, droits du lecteur, restrictions d’accès, sources supprimées, vides ou volumineuses.
-- Génération enseignant avec IA simulée : sources modifiées depuis la relecture, jetons expirés ou réutilisés, droits de génération, validation du JSON et de la citation.
-- Formulaires Moodle : affichage réel, soumission, sélection vide et services après initialisation du thème.
-- Citations : différences d’espacement, restitution du texte original et refus des reformulations ou traductions.
-- Erreurs du fournisseur : messages fixes et absence de divulgation de détails bruts.
-- Migration du schéma initial, préservation des paramètres et déclaration de confidentialité.
+## Vérifications locales
 
-Le test de suppression utilise l’API actuelle des actions de format à partir de Moodle 5.2 et l’API historique sur les versions précédentes. La migration `2026111501` est testée sur chaque combinaison.
+- Analyse syntaxique PHP 8.4.6 : 39 fichiers, aucune erreur.
+- Contrôles autonomes des politiques : 13 vérifications réussies.
+- 89 clés FR/EN concordantes et ordonnées.
+- Transcription de la réponse Astra fournie par capture : acceptée par les parseurs 0.2.2 et 0.2.3 ; question 136 caractères, réponse 507, identifiant 4 et citation 515.
+- Code des exceptions et du débogage natifs vérifié pour les versions prises en charge.
 
-## Exécuté localement
+L’environnement local ne dispose pas d’une installation Moodle avec base de test ni d’un moteur Docker actif. Les tests d’intégration ont été exécutés dans GitHub Actions.
 
-- Analyse syntaxique PHP 8.4.6 : 37 fichiers, aucune erreur.
-- Contrôles autonomes des politiques : 13 vérifications réussies avec `php tools/smoke.php`.
-- Reproduction locale de la citation signalée et de cinq variantes d’espacement Unicode : réussie.
-- 88 clés de langue concordantes et ordonnées en français et en anglais.
-- Inspection des contrats natifs du gestionnaire IA, de la politique utilisateur et de la Privacy API.
+## Essai manuel et limites
 
-Les tests Moodle avec base de données ont été exécutés sur GitHub Actions. L’environnement local ne dispose pas d’une installation Moodle de test ni d’un moteur Docker actif.
+Le propriétaire a confirmé un nouvel essai réussi de la 0.2.2-dev sur Moodle 5.3 avec Astra : question française, éléments de réponse, citation anglaise vérifiée et lien vers la source sont affichés. Cet essai établit que ce parcours peut aboutir ; il n’explique pas le rejet de format précédent. La capture ne donne pas les octets exacts reçus lors de l’échec.
 
-## Essais restant à réaliser
+Les tests automatisés utilisent un gestionnaire IA simulé et ne consomment aucun crédit API. Aucun appel réel n’a été effectué par l’assistant pour ce correctif. L’affichage des nouveaux diagnostics et la mise à jour de l’interface restent à vérifier sur l’instance du propriétaire. [Procédure d’essai](TEACHER_PREVIEW.md).
 
-Les tests automatisés utilisent un gestionnaire IA simulé et ne consomment aucun crédit API. Le propriétaire a fourni le rapport d’un appel OpenAI réel réussi sur Moodle 5.3 après résolution du manque de crédit. Cette réponse était refusée par l’ancien contrôle de citation ; le cas a été reproduit localement pour préparer ce correctif. La clé API reste dans Moodle.
+Les couvertures précédentes restent présentes : paramètres, progression, limites de tentatives, droits, politique IA, sélection et extraction Pages/Livres, jetons, modifications de sources, citations multilingues et espaces Unicode, formulaires après initialisation du thème, migration et confidentialité. Le parcours apprenant, les sessions persistantes, le bilan, la conservation des échanges, la sauvegarde/restauration et l’achèvement restent à développer. Cette validation ne constitue pas une validation de production du coach complet.
 
-La version 0.2.2-dev doit encore être installée et retestée sur l’instance du propriétaire. La pertinence pédagogique des questions reste à relire manuellement. [Procédure d’essai enseignant](TEACHER_PREVIEW.md).
+## Historique
 
-Le parcours apprenant, les sessions persistantes, le bilan, la conservation des échanges, la sauvegarde/restauration et l’achèvement restent à développer et à tester. Ces résultats ne constituent pas une validation de production du coach complet.
-
-## Historique et dépôt
-
-Dépôt privé : [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-
-La version `0.2.1-dev` avait réussi 59 tests par combinaison dans [l’exécution 43865687427](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43865687427), après correction de l’initialisation du thème. Ces tests sont conservés.
-
-La préparation enseignant `0.2.0-dev` avait réussi 53 tests par combinaison dans [l’exécution 43749375941](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43749375941), sans couvrir l’ordre d’initialisation du thème corrigé ici.
-
-Le socle précédent avait réussi 25 tests par combinaison dans [l’exécution 43744314659](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43744314659), commit `a3eb2d2546f6cded2540004de70afc409f2aecea`, [pull request n° 2](https://github.com/edunover/moodle-mod_aicoach/pull/2).
+- 0.2.2-dev : 67 tests par environnement dans [l’exécution 43870589501](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43870589501), messages fournisseur et tolérance des espaces dans les citations.
+- 0.2.1-dev : 59 tests par environnement dans [l’exécution 43865687427](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43865687427), correction de l’initialisation du thème.
+- 0.2.0-dev : 53 tests par environnement dans [l’exécution 43749375941](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43749375941), préparation enseignant.
+- Socle initial : 25 tests par environnement dans [l’exécution 43744314659](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43744314659).
 
 Ce rapport est mis à jour après l’exécution de référence. Il ne modifie ni le code testé ni le workflow.

@@ -26,6 +26,7 @@ require_once(__DIR__ . '/../../config.php');
 require_once($CFG->dirroot . '/course/lib.php');
 
 use mod_aicoach\local\question_preview;
+use mod_aicoach\local\diagnostic_exception;
 use mod_aicoach\local\source_catalog;
 use mod_aicoach\local\source_selection;
 
@@ -60,7 +61,7 @@ if ($action !== '' && data_submitted()) {
                 required_param('token', PARAM_ALPHANUM)
             );
         } catch (moodle_exception $exception) {
-            $error = $exception->getMessage();
+            $error = $exception;
         }
     }
 }
@@ -79,7 +80,7 @@ if ($data = $form->get_data()) {
         source_selection::save($id, array_keys(array_filter($data->sources ?? [])), $data->objectives);
         redirect($url);
     } catch (moodle_exception $exception) {
-        $error = $exception->getMessage();
+        $error = $exception;
     }
 }
 $selected = source_selection::selected($id);
@@ -89,7 +90,7 @@ if ($selected) {
     try {
         $snapshot = question_preview::snapshot($id);
     } catch (moodle_exception $exception) {
-        $error = $exception->getMessage();
+        $error = $exception;
     }
 }
 
@@ -107,7 +108,8 @@ echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('preparation', 'mod_aicoach'));
 echo html_writer::link(new moodle_url('/mod/aicoach/view.php', ['id' => $id]), get_string('backtoactivity', 'mod_aicoach'));
 if ($error !== null) {
-    echo $OUTPUT->notification(s($error), 'error');
+    echo $OUTPUT->notification(s($error->getMessage()), 'error');
+    diagnostic_exception::report($error);
 }
 if (array_diff($selected, array_keys($catalog))) {
     echo $OUTPUT->notification(get_string('missingsources', 'mod_aicoach'), 'warning');

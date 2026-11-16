@@ -68,6 +68,7 @@ function aicoach_validate_configuration(stdClass $data): void {
 function aicoach_add_instance(stdClass $data, $mform = null): int {
     global $DB;
     aicoach_validate_configuration($data);
+    $data->objectives = $data->objectives ?? '';
     $data->timecreated = time();
     $data->timemodified = $data->timecreated;
     return $DB->insert_record('aicoach', $data);

@@ -45,8 +45,6 @@ class mod_aicoach_mod_form extends moodleform_mod {
         $mform->addRule('name', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
         $this->standard_intro_elements();
         $mform->addElement('static', 'scaffoldnotice', '', get_string('scaffoldnotice', 'mod_aicoach'));
-        $mform->addElement('textarea', 'objectives', get_string('objectives', 'mod_aicoach'), ['rows' => 5, 'cols' => 60]);
-        $mform->setType('objectives', PARAM_TEXT);
         foreach (['maxattempts' => 3, 'maxquestions' => 10] as $field => $default) {
             $mform->addElement('text', $field, get_string($field, 'mod_aicoach'), ['size' => 5]);
             $mform->setType($field, PARAM_INT);
