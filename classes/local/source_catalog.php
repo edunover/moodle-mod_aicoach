@@ -25,7 +25,7 @@ namespace mod_aicoach\local;
  */
 final class source_catalog {
     /** @var string[] Supported text source types. */
-    public const INITIAL_TYPES = ['page', 'book'];
+    public const INITIAL_TYPES = ['page', 'book', 'resource'];
 
     /**
      * List course modules visible to the current teacher, including unsupported types.
@@ -45,7 +45,8 @@ final class source_catalog {
                 'name' => format_string($cm->name, true, ['context' => \context_module::instance($cm->id)]),
                 'type' => $cm->modname,
                 'section' => $cm->sectionnum,
-                'supported' => in_array($cm->modname, self::INITIAL_TYPES, true),
+                'supported' => in_array($cm->modname, self::INITIAL_TYPES, true)
+                    && ($cm->modname !== 'resource' || pdf_source::main_file($cm) !== null),
             ];
         }
         uasort($items, static function (array $left, array $right): int {

@@ -14,8 +14,8 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 
 - Structure d'activité Moodle, table de configuration, capacités et interfaces FR/EN.
 - Paramètres : tentatives, nombre de questions, difficulté, progression, conservation prévue. Les objectifs sont saisis dans la préparation des sources.
-- Sélection persistante des Pages et Livres, organisée par section, et objectifs pédagogiques.
-- Prévisualisation du texte intégral extrait, avec références aux Pages et chapitres.
+- Sélection persistante des Pages, Livres et Fichiers PDF, avec sections imbriquées dans le panneau de préparation.
+- Panneaux repliables de prévisualisation des sources et de la question, avec références aux Pages, chapitres et pages des PDF.
 - Une question IA de prévisualisation, ses éléments de réponse et une citation vérifiée dans la source.
 - Vérification des droits, refus des sources modifiées depuis la prévisualisation, protection contre les doubles soumissions et consentement IA natif.
 - Adaptateur `core_ai`, action native `generate_text`, injection de dépendance et contrôles d'identité, de capacité, de politique IA et de contexte.
@@ -47,7 +47,7 @@ La conversation ChatGPT ayant servi au développement n'est pas un fournisseur a
 2. Placer ce dépôt dans le répertoire `mod/aicoach` du code web Moodle : `mod/aicoach` jusqu'à Moodle 5.0, `public/mod/aicoach` avec la structure récente.
 3. Lancer la mise à niveau Moodle (interface d'administration ou CLI de la version installée).
 4. Ajouter l’activité **Coach IA** à un cours, puis ouvrir **Préparer les sources et prévisualiser une question**.
-5. Sélectionner des Pages/Livres, renseigner les objectifs et enregistrer. Vérifier le texte affiché.
+5. Sélectionner des Pages/Livres/Fichiers PDF, renseigner les objectifs et enregistrer. Vérifier le texte affiché.
 6. Accepter la politique IA native si nécessaire, puis demander une question. Cet appel utilise le fournisseur Moodle et peut consommer du crédit.
 
 Pour mettre à jour une installation du socle `0.1.0-dev`, remplacer les fichiers puis lancer la mise à niveau Moodle. La migration `2026111501` crée la table des références de sources et préserve les paramètres existants. La nouvelle capacité `mod/aicoach:preview` est attribuée par défaut aux enseignants éditeurs et gestionnaires. [Procédure d’essai](docs/TEACHER_PREVIEW.md).
@@ -75,3 +75,15 @@ Le nom du dossier installé doit être `aicoach`, pas `moodle-mod_aicoach`.
 ## Licence
 
 GNU GPL version 3 ou ultérieure. La confidentialité du dépôt GitHub est indépendante de cette licence. Voir [COPYING.txt](COPYING.txt).
+
+## PDF locaux
+
+Les ressources **Fichier** dont le fichier principal est un PDF déposé dans Moodle sont sélectionnables.
+Le lecteur est inclus dans le ZIP : aucune installation Composer ni commande système supplémentaire.
+Limites : 5 Mio et 100 pages par PDF, 20 ressources et 40 000 octets/100 passages pour le corpus complet.
+Le texte est extrait par page puis présenté à l’enseignant avant toute génération. Le fichier PDF lui-même n’est pas envoyé à l’IA.
+Les images, schémas, pages scannées et pièces jointes ne sont pas interprétés. Un PDF entièrement scanné doit recevoir une couche OCR
+avant son dépôt. Les PDF chiffrés, illisibles ou trop complexes ont des messages dédiés. Les alias de dépôts externes ne sont pas suivis.
+
+La bibliothèque embarquée est Smalot PDFParser 2.13.1 (LGPL v3+), isolée dans l’espace de noms du plugin ; provenance et adaptations
+sont documentées dans `thirdparty/pdfparser/README.aicoach.md`. Les extensions PHP mbstring, iconv et zlib sont requises.

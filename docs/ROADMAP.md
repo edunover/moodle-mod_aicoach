@@ -6,7 +6,7 @@ Structure, configuration, inventaire enseignant, adaptateur IA natif, règles pu
 
 ## 1 — Sources et question de prévisualisation (0.2.0-dev)
 
-- Choix des Pages et Livres du cours, enregistrés par activité : implémenté.
+- Choix des Pages, Livres et Fichiers PDF du cours, enregistrés par activité : implémenté.
 - Extraction, prévisualisation, empreintes et contrôles des droits du lecteur courant : implémenté.
 - Objectifs saisis par l’enseignant, génération d’une question, réponse attendue et citation vérifiée : implémenté. La proposition automatique d’objectifs reste à développer.
 - Tests automatisés : 53 tests par combinaison, 13 combinaisons réussies. Sélection inter-cours refusée, suppression de sources, contenus masqués/restreints, limites de volume, formulaires, migration et génération simulée. Voir [le rapport](VALIDATION.md).

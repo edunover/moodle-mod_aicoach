@@ -1,0 +1,200 @@
+{
+  "name": "smalot/pdfparser",
+  "version": "2.13.1",
+  "repository": "https://github.com/smalot/pdfparser",
+  "upstream_tree": "a71c6dd38e60a995fdb4d36e4433b8b3557c65dc",
+  "files": [
+    {
+      "path": "LICENSE.txt",
+      "git_blob": "65c5ca88a67c30becee01c5a8816d964b03862f9"
+    },
+    {
+      "path": "composer.json",
+      "git_blob": "e9f425fdb1657c5d4773ef2f1db9b31561765733"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Config.php",
+      "git_blob": "03f685f1769ab907e95e782543f852cf2ae229cf"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Document.php",
+      "git_blob": "1fad8b1ba77e6132e8350021f13e407286cf4ab6"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Element.php",
+      "git_blob": "806603037edbcd6451b5c0ce7259da1cee809074"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Element/ElementArray.php",
+      "git_blob": "b54bf8430ea26c41ba6e0cc4396122bd93f9b82e"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Element/ElementBoolean.php",
+      "git_blob": "55fb46389c66fda8d80cb9841eb922d2bc2156f6"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Element/ElementDate.php",
+      "git_blob": "f1f2df6f8d23a39408640d2637bc81427fcd166a"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Element/ElementHexa.php",
+      "git_blob": "3fc3413681ca46a3b3cf18259ac712c9350c5264"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Element/ElementMissing.php",
+      "git_blob": "d2fc0008148a267bad2ecc2f8f7bea1ed3300adc"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Element/ElementName.php",
+      "git_blob": "6e8d97aca7d560ec4345620cfd79e73415a5b298"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Element/ElementNull.php",
+      "git_blob": "9af88434bfd4a4fe646801f460d20f49f5258004"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Element/ElementNumeric.php",
+      "git_blob": "5454acc0d9737aabf70eaa617fc07fd2296acf97"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Element/ElementString.php",
+      "git_blob": "011bcf46e3e12b767ccadf302970e481dd68a84a"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Element/ElementStruct.php",
+      "git_blob": "c37b6da47531ed9ed220c801cce4aa95061c064c"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Element/ElementXRef.php",
+      "git_blob": "ebba71a15d94906971926b1f4b9c9331198fcb05"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Encoding.php",
+      "git_blob": "511411b8f6b71030b96b8aa7541175715e64e3bf"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Encoding/AbstractEncoding.php",
+      "git_blob": "aea9c02088bd3cf71865b6e105d83e58b9454699"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Encoding/EncodingLocator.php",
+      "git_blob": "0e49ddb824b355e923250753b59fe8fa8164753c"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Encoding/ISOLatin1Encoding.php",
+      "git_blob": "327a0db8480587951f79bb87d297353120964f47"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Encoding/ISOLatin9Encoding.php",
+      "git_blob": "616a0f55029c9edaa6916d06ea2b45d9025cf118"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Encoding/MacRomanEncoding.php",
+      "git_blob": "c47131c926d63ff9625b5888393a549e6b9824bb"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Encoding/PDFDocEncoding.php",
+      "git_blob": "70bc48cb75d1e921e5e2ad624c111ee27b83a7e0"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Encoding/PostScriptGlyphs.php",
+      "git_blob": "fbe1af4ba67eab4b87df7587ad5f6f9d8641d619"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Encoding/StandardEncoding.php",
+      "git_blob": "01d0a1c40dba02ad60823145bc13355dc9f84e75"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Encoding/WinAnsiEncoding.php",
+      "git_blob": "1938f555055519acab52f3e0aaa8df36c5131c17"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Exception/EmptyPdfException.php",
+      "git_blob": "9eda9ce2edaf9153be00d79b3d56c0ca021e212b"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Exception/EncodingNotFoundException.php",
+      "git_blob": "c43a66c189d82f2a186322044c2fa43fa53aa22c"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Exception/InvalidDictionaryObjectException.php",
+      "git_blob": "745bd5742cdb250d18acc8058fcc43df7bfe8dc2"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Exception/MissingCatalogException.php",
+      "git_blob": "d29cdc9054cb38960b8e5f394a271a0d135f4f01"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Exception/MissingPdfHeaderException.php",
+      "git_blob": "1dc7a733004b6bc761fc69f514927d85c9371f54"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Exception/NotImplementedException.php",
+      "git_blob": "a670044772212d90719cb2ae187a18987026c5eb"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Font.php",
+      "git_blob": "88fcc2f4ce557dae87c43772be1b00d31aee6e2b"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Font/FontCIDFontType0.php",
+      "git_blob": "310c44cf4f9e4902f77e5da97f8145a1568e8929"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Font/FontCIDFontType2.php",
+      "git_blob": "077d6e7a3b82ed305fae5313da50f2c5549d6d98"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Font/FontTrueType.php",
+      "git_blob": "8a55c00453546c315a4e255bac18a7e07e43764c"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Font/FontType0.php",
+      "git_blob": "4e5cc6db7630390de0f4ea7cbac653b49645d415"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Font/FontType1.php",
+      "git_blob": "ee93e6918f289889dfda012ca48539b67d530f29"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Font/FontType3.php",
+      "git_blob": "08f8da048c802a9f5285884fbd49d5f75976c9ef"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Header.php",
+      "git_blob": "b58773a5b3c7223d6ec9d91bd855e98fe2b8ffd1"
+    },
+    {
+      "path": "src/Smalot/PdfParser/PDFObject.php",
+      "git_blob": "62fa780353ffb80c072049383a97be8cc7df7581"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Page.php",
+      "git_blob": "1bd29e1ed2dc9d50ee45ef9beb451faa159309f8"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Pages.php",
+      "git_blob": "051064c99fae7d30866006b99f358a2b1ed2ce3b"
+    },
+    {
+      "path": "src/Smalot/PdfParser/Parser.php",
+      "git_blob": "977a564e25f99171904e5e0e95306d85554c0825"
+    },
+    {
+      "path": "src/Smalot/PdfParser/RawData/FilterHelper.php",
+      "git_blob": "5b81604eac891332b8387d0ed0996527c957dc4e"
+    },
+    {
+      "path": "src/Smalot/PdfParser/RawData/RawDataParser.php",
+      "git_blob": "09be88f0329752a315e7e44d513f085aaa71db6b"
+    },
+    {
+      "path": "src/Smalot/PdfParser/XObject/Form.php",
+      "git_blob": "8e60647fe900294303cd8b7bbe4d3c5a2134ae24"
+    },
+    {
+      "path": "src/Smalot/PdfParser/XObject/Image.php",
+      "git_blob": "6dc6b0a6072ed939192e76b4f5ce430637657533"
+    }
+  ]
+}

@@ -16,7 +16,7 @@
 |---|---|---|
 | `mod_form.php`, `lib.php`, `db/install.xml` | Configuration et cycle de vie | Implémenté, tests Moodle écrits |
 | `local/configuration` | Validation commune | Implémenté |
-| `local/source_catalog` | Inventaire enseignant limité au cours | Implémenté, sélection Pages/Livres persistante |
+| `local/source_catalog` | Inventaire enseignant limité au cours | Implémenté, sélection Pages/Livres/PDF persistante |
 | `local/progression_policy` | Règles constantes, progressives et adaptatives | Implémenté |
 | `local/attempt_policy` | Décision d'autoriser une tentative | Implémenté ; ne remplace pas un verrou serveur |
 | `local/ai/text_generator` | Contrat d'appel IA | Implémenté |
@@ -52,3 +52,7 @@ Les contenus et messages sont des données non fiables : un balisage dans le pro
 - https://moodlehq.github.io/moodle-plugin-ci/
 
 Date d'inspection des contrats : 15 novembre 2026. Les branches sont évolutives ; la CI devra confirmer leur compatibilité au moment de chaque modification.
+
+PDF : `local/pdf_source` utilise l’API des fichiers Moodle et le lecteur isolé déclaré dans `thirdpartylibs.xml`.
+Le contenu reste en mémoire pour la requête, sans corpus persistant. Les empreintes de fichiers participent au snapshot
+mais ne sont pas transmises au fournisseur IA. Le lecteur n’ouvre ni URL ni alias de dépôt et ne traite pas les images/OCR.

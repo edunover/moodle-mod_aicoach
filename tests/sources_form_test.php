@@ -63,6 +63,26 @@ final class sources_form_test extends \advanced_testcase {
         $this->assertStringContainsString('sources[' . $cmid . ']', $html);
     }
 
+    /** Keep every section and its controls inside the preparation fieldset. */
+    public function test_sections_are_nested_in_preparation(): void {
+        [$custom, $cmid] = $this->fixture();
+        $custom['catalog'][99999] = $custom['catalog'][$cmid];
+        $custom['catalog'][99999]['cmid'] = 99999;
+        $custom['catalog'][99999]['section'] = 1;
+        $custom['sectionnames'][1] = 'Second section';
+        $form = new \mod_aicoach\form\sources(null, $custom);
+        $dom = new \DOMDocument();
+        $dom->loadHTML($form->render(), LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+        $xpath = new \DOMXPath($dom);
+        $panels = $xpath->query('//fieldset[@id="id_objectivesheader"]//details');
+        $this->assertSame(2, $panels->length);
+        foreach ($panels as $panel) {
+            $this->assertTrue($panel->hasAttribute('open'));
+            $this->assertSame(1, $xpath->query('.//input[@type="checkbox"]', $panel)->length);
+        }
+        $this->assertSame(0, $xpath->query('//fieldset[starts-with(@id, "id_section_")]')->length);
+    }
+
     /**
      * No source selection must produce a form error.
      */

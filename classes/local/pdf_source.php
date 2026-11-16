@@ -1,0 +1,128 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace mod_aicoach\local;
+
+/**
+ * Extract local PDF File resources, preserving page references and file revisions.
+ *
+ * @package    mod_aicoach
+ * @copyright  2026 Christophe Coussement, EDUNOVER
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class pdf_source {
+    /** @var int Maximum uploaded PDF size: 5 MiB. */
+    public const MAX_FILE_BYTES = 5242880;
+    /** @var int Maximum page count, including image-only pages. */
+    public const MAX_PAGES = 100;
+
+    /**
+     * Inspect the main file only; never synchronise external repository aliases.
+     *
+     * Access must be checked by the caller before extracting its content.
+     *
+     * @param \cm_info $cm File resource.
+     * @return \stored_file|null Local PDF main file, or null for an unsupported resource.
+     */
+    public static function main_file(\cm_info $cm): ?\stored_file {
+        $context = \context_module::instance($cm->id);
+        $files = get_file_storage()->get_area_files($context->id, 'mod_resource', 'content', 0, 'sortorder DESC, id ASC', false);
+        $file = $files ? reset($files) : null;
+        if (!$file || $file->is_external_file() || $file->get_mimetype() !== 'application/pdf') {
+            return null;
+        }
+        return $file;
+    }
+
+    /**
+     * Extract page text after rechecking the current user's access.
+     *
+     * @param \cm_info $cm Selected File resource.
+     * @return array Page passages keyed by course module and physical page number.
+     */
+    public static function extract(\cm_info $cm): array {
+        $cm = source_material::readable_module($cm->course, $cm->id);
+        $file = self::main_file($cm);
+        if (!$file) {
+            throw new diagnostic_exception('pdfunavailable', 'pdf_main_file_unavailable', ['cmid' => $cm->id]);
+        }
+        if ($file->get_filesize() > self::MAX_FILE_BYTES) {
+            throw new diagnostic_exception('pdftoolarge', 'pdf_file_too_large', [
+                'cmid' => $cm->id, 'file_bytes' => $file->get_filesize(), 'maximum_bytes' => self::MAX_FILE_BYTES,
+            ]);
+        }
+        $texts = self::page_texts($file->get_content());
+        $passages = [];
+        $name = trim(html_to_text($cm->name, 0));
+        foreach ($texts as $number => $text) {
+            $passages['cm' . $cm->id . 'p' . $number] = [
+                'title' => $name . ' — ' . get_string('pdfpage', 'mod_aicoach', $number),
+                'text' => $text,
+                'url' => (new \moodle_url('/mod/resource/view.php', ['id' => $cm->id]))->out(false),
+                'revision' => $file->get_contenthash(),
+            ];
+        }
+        return $passages;
+    }
+
+    /**
+     * Read complete textual pages locally; no OCR, attachments, scripts or remote fetches.
+     *
+     * @param string $content PDF bytes.
+     * @return array Nonempty page texts, indexed from one.
+     */
+    public static function page_texts(string $content): array {
+        if (strlen($content) > self::MAX_FILE_BYTES) {
+            throw new diagnostic_exception('pdftoolarge', 'pdf_file_too_large');
+        }
+        $diagnostics = ['stage' => 'pdf_extraction', 'file_bytes' => strlen($content)];
+        try {
+            $document = (new pdf\parser())->parseContent($content);
+            $pages = $document->getPages();
+            if (count($pages) > self::MAX_PAGES) {
+                throw new diagnostic_exception('pdftoolarge', 'pdf_page_limit', $diagnostics + ['pages' => count($pages)]);
+            }
+            $texts = [];
+            $bytes = 0;
+            foreach ($pages as $index => $page) {
+                $text = trim($page->getText());
+                if (!mb_check_encoding($text, 'UTF-8') || str_contains($text, "\0")) {
+                    throw new diagnostic_exception('pdfunreadable', 'pdf_invalid_text_encoding', $diagnostics);
+                }
+                $bytes += strlen($text);
+                if ($bytes > source_material::MAX_BYTES) {
+                    throw new diagnostic_exception('sourcetoolarge', 'pdf_text_too_large', $diagnostics);
+                }
+                if ($text !== '') {
+                    $texts[$index + 1] = $text;
+                }
+            }
+        } catch (\moodle_exception $exception) {
+            throw $exception;
+        } catch (\Throwable $exception) {
+            $code = match ($exception->getMessage()) {
+                'Secured pdf file are currently not supported.' => 'pdfencrypted',
+                'aicoach_pdf_limit' => 'pdftoolarge',
+                default => 'pdfunreadable',
+            };
+            throw new diagnostic_exception($code, $code, $diagnostics + ['exception_class' => get_class($exception)]);
+        }
+        if (!$texts) {
+            throw new diagnostic_exception('pdfnotext', 'pdf_no_text', $diagnostics);
+        }
+        return $texts;
+    }
+}

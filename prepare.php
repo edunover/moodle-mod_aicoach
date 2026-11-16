@@ -116,7 +116,9 @@ if (array_diff($selected, array_keys($catalog))) {
 }
 $form->display();
 if ($snapshot) {
-    echo $OUTPUT->heading(get_string('extractedtext', 'mod_aicoach'), 3);
+    echo html_writer::start_tag('details', ['class' => 'aicoach-panel mb-4', 'open' => 'open']);
+    echo html_writer::tag('summary', get_string('extractedtext', 'mod_aicoach'), ['class' => 'h3']);
+    echo html_writer::start_div('pt-3');
     echo $OUTPUT->notification(get_string('extractionnotice', 'mod_aicoach'), 'info');
     echo html_writer::tag('p', s(get_string('savedobjectives', 'mod_aicoach')) . ' ' . s($snapshot['objectives']));
     echo html_writer::tag('p', s(get_string('difficulty', 'mod_aicoach')) . ' : '
@@ -128,30 +130,36 @@ if ($snapshot) {
         echo html_writer::link(new moodle_url($passage['url']), get_string('opensource', 'mod_aicoach'));
         echo html_writer::end_tag('details');
     }
-    if ($canpreview) {
-        echo $OUTPUT->heading(get_string('questionpreview', 'mod_aicoach'), 3);
-        echo $OUTPUT->notification(get_string('generationnotice', 'mod_aicoach'), 'info');
-        if (!$policyaccepted) {
-            echo $OUTPUT->heading(get_string('aiusagepolicy', 'core_ai'), 4);
-            echo format_text(get_string('userpolicy', 'core_ai'), FORMAT_HTML, ['filter' => false]);
-            echo $OUTPUT->single_button(
-                new moodle_url($url, ['action' => 'acceptpolicy']),
-                get_string('acceptai', 'core_ai'),
-                'post'
-            );
-        } else {
-            echo $OUTPUT->single_button($generateurl, get_string('generatequestion', 'mod_aicoach'), 'post');
-        }
-    }
+    echo html_writer::end_div();
+    echo html_writer::end_tag('details');
 }
-if ($result) {
-    echo $OUTPUT->heading(get_string('generatedquestion', 'mod_aicoach'), 3);
-    echo $OUTPUT->notification(get_string('teacherreview', 'mod_aicoach'), 'warning');
-    echo html_writer::tag('p', s($result['question']), ['class' => 'aicoach-source-text']);
-    echo $OUTPUT->heading(get_string('expectedanswer', 'mod_aicoach'), 4);
-    echo html_writer::tag('p', s($result['answer']), ['class' => 'aicoach-source-text']);
-    echo $OUTPUT->heading(get_string('sourcequotation', 'mod_aicoach'), 4);
-    echo html_writer::tag('blockquote', s($result['quote']), ['class' => 'aicoach-source-text']);
-    echo html_writer::link(new moodle_url($result['url']), s($result['title']));
+if ($snapshot && $canpreview) {
+    echo html_writer::start_tag('details', ['class' => 'aicoach-panel mb-4', 'open' => 'open']);
+    echo html_writer::tag('summary', get_string('questionpreview', 'mod_aicoach'), ['class' => 'h3']);
+    echo html_writer::start_div('pt-3');
+    echo $OUTPUT->notification(get_string('generationnotice', 'mod_aicoach'), 'info');
+    if (!$policyaccepted) {
+        echo $OUTPUT->heading(get_string('aiusagepolicy', 'core_ai'), 4);
+        echo format_text(get_string('userpolicy', 'core_ai'), FORMAT_HTML, ['filter' => false]);
+        echo $OUTPUT->single_button(
+            new moodle_url($url, ['action' => 'acceptpolicy']),
+            get_string('acceptai', 'core_ai'),
+            'post'
+        );
+    } else {
+        echo $OUTPUT->single_button($generateurl, get_string('generatequestion', 'mod_aicoach'), 'post');
+    }
+    if ($result) {
+        echo $OUTPUT->heading(get_string('generatedquestion', 'mod_aicoach'), 4);
+        echo $OUTPUT->notification(get_string('teacherreview', 'mod_aicoach'), 'warning');
+        echo html_writer::tag('p', s($result['question']), ['class' => 'aicoach-source-text']);
+        echo $OUTPUT->heading(get_string('expectedanswer', 'mod_aicoach'), 4);
+        echo html_writer::tag('p', s($result['answer']), ['class' => 'aicoach-source-text']);
+        echo $OUTPUT->heading(get_string('sourcequotation', 'mod_aicoach'), 4);
+        echo html_writer::tag('blockquote', s($result['quote']), ['class' => 'aicoach-source-text']);
+        echo html_writer::link(new moodle_url($result['url']), s($result['title']));
+    }
+    echo html_writer::end_div();
+    echo html_writer::end_tag('details');
 }
 echo $OUTPUT->footer();

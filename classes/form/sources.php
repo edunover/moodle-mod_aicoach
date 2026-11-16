@@ -35,6 +35,7 @@ final class sources extends \moodleform {
         $mform->addElement('hidden', 'id', $this->_customdata['cmid']);
         $mform->setType('id', PARAM_INT);
         $mform->addElement('header', 'objectivesheader', get_string('preparation', 'mod_aicoach'));
+        $mform->setExpanded('objectivesheader');
         $mform->addElement('textarea', 'objectives', get_string('objectives', 'mod_aicoach'), ['rows' => 4, 'cols' => 60]);
         $mform->setType('objectives', PARAM_TEXT);
         $mform->addRule('objectives', null, 'required', null, 'client');
@@ -42,9 +43,14 @@ final class sources extends \moodleform {
         $section = null;
         foreach ($this->_customdata['catalog'] as $source) {
             if ($section !== $source['section']) {
+                if ($section !== null) {
+                    $mform->addElement('html', '</div></details>');
+                }
                 $section = $source['section'];
-                $mform->addElement('header', 'section_' . $section, $this->_customdata['sectionnames'][$section]);
-                $mform->setExpanded('section_' . $section);
+                $mform->addElement('html', \html_writer::start_tag('details', [
+                    'class' => 'aicoach-source-section mb-3', 'open' => 'open',
+                ]) . \html_writer::tag('summary', $this->_customdata['sectionnames'][$section])
+                    . \html_writer::start_div('pt-2'));
             }
             $label = $source['name'] . ' (' . get_string('modulename', 'mod_' . $source['type']) . ')';
             if ($source['supported']) {
@@ -54,6 +60,9 @@ final class sources extends \moodleform {
             } else {
                 $mform->addElement('static', 'unsupported_' . $source['cmid'], $label, get_string('unsupported', 'mod_aicoach'));
             }
+        }
+        if ($section !== null) {
+            $mform->addElement('html', '</div></details>');
         }
         $this->add_action_buttons(true, get_string('savesources', 'mod_aicoach'));
     }
