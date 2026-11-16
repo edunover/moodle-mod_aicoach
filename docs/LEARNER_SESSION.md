@@ -1,4 +1,4 @@
-# Premier parcours apprenant socratique — 0.3.1-dev
+# Premier parcours apprenant socratique — 0.3.2-dev
 
 ## Comportement
 
@@ -73,3 +73,21 @@ Une modification ultérieure de ce paramètre bloque la poursuite de la tentativ
 
 Essais manuels : conversation sur plusieurs questions, absence de doublon du dernier retour, clavier et écran étroit,
 connexion interrompue après envoi, ancien onglet, JavaScript désactivé ; puis limites de 0, 1 et 10 relances.
+
+## Correctifs de conversation — 0.3.2
+
+- Avec le bandeau inférieur de Moodle 5.3, vérifier le dernier message, la saisie et l’envoi sur ordinateur et mobile.
+  Réduire la fenêtre et agrandir la saisie : le fil dispose de son propre défilement ; la page reste défilable si nécessaire.
+- Envoyer au clic et avec Entrée, saisir une nouvelle ligne avec Maj+Entrée. Une seule requête est lancée pendant l’attente.
+  Le script lit l’attribut d’adresse du formulaire, même si un champ se nomme `action`.
+  Le retour POST contient directement le dialogue : les pages de redirection Moodle ne sont plus requises pour fetch.
+- Les erreurs réseau, HTTP serveur, session expirée et contenu inexploitable ont des messages distincts. Le texte reste
+  dans le champ lors d’un échec de récupération. Copier le brouillon avant de suivre le lien d’actualisation (GET sans IA).
+  Ne pas confondre une analyse IA échouée (réponse enregistrée, bouton de reprise d’analyse) avec un problème réseau.
+- Dans la liste ou après le bilan, **Nouvelle tentative** est disponible si une tentative supplémentaire est autorisée.
+  Si une tentative est active, le libellé explique sa clôture. Le remplacement est vérifié par propriétaire et révision,
+  puis réalisé sous verrou et transaction après la génération de la première question. Une panne IA conserve la tentative
+  précédente. Les tentatives terminées ou abandonnées comptent dans le plafond ; 0 signifie illimité.
+
+Les tests Chromium utilisent les vrais gabarits/CSS/JS dans un serveur de test isolé. Ils ne remplacent pas la vérification
+sur le thème Moodle installé, le clavier virtuel d’un téléphone réel et le fournisseur réel.

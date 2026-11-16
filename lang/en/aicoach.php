@@ -75,8 +75,15 @@ $string['chatnetworkerror'] = 'The connection was interrupted. Your text remains
 $string['chatonestep'] = 'One question at a time, at your pace.';
 $string['chatplaceholder'] = 'Write your answer…';
 $string['chatpreparing'] = 'The coach is preparing the next question…';
+$string['chatrefresh'] = 'Refresh the conversation without another AI request';
+$string['chatresponseerror'] = 'The server replied, but the conversation could not be updated. Your text remains in the'
+    . ' field. Copy it before refreshing the page.';
 $string['chatsaving'] = 'Saving…';
 $string['chatsend'] = 'Send';
+$string['chatservererror'] = 'The server could not process the request. Your text remains in the field. Try again or'
+    . ' copy it before refreshing the conversation.';
+$string['chatsessionerror'] = 'Your Moodle session expired or access changed. Copy your answer, then refresh the page'
+    . ' to sign in again.';
 $string['chatshortcuts'] = 'Enter to send · Shift+Enter for a new line.';
 $string['chatthinking'] = 'The coach is analysing your answer…';
 $string['coachnotready'] = 'Your teacher must prepare sources and objectives before coaching can begin.';
@@ -154,6 +161,9 @@ $string['modulename_help'] = 'Formative coaching activity. Teachers select Pages
     . 'their text and prepare objectives. The coach then guides learners through '
     . 'Socratic questions, one at a time.';
 $string['modulenameplural'] = 'AI Coaches';
+$string['newattempt'] = 'New attempt';
+$string['newattempthelp'] = 'This closes your current attempt and uses a new attempt. If the first question cannot be'
+    . ' generated, your current attempt is kept.';
 $string['nextquestion'] = 'Go to the next question';
 $string['nosavedsummary'] = 'No summary is retained for this attempt, according to the retention mode or elapsed time.';
 $string['objectives'] = 'Learning objectives';

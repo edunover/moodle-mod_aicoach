@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.3.1-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.3.2-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et premier parcours apprenant socratique, à difficulté constante. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -59,6 +59,14 @@ La conversation ChatGPT ayant servi au développement n'est pas un fournisseur a
 6. Accepter la politique IA native si nécessaire, puis demander une question. Cet appel utilise le fournisseur Moodle et peut consommer du crédit.
 7. Choisir une progression constante. Avec un compte étudiant inscrit, ouvrir **Ouvrir le coach**, puis démarrer une tentative.
    Voir le [scénario d’essai socratique](docs/LEARNER_SESSION.md) pour la reprise, les relances et le bilan.
+
+La mise à jour **0.3.2-dev** adapte la hauteur du dialogue au bandeau inférieur Moodle et à la zone visible.
+L’adresse d’envoi est lue dans l’attribut du formulaire : le champ caché `action` ne la masque plus en JavaScript.
+Les envois en arrière-plan reçoivent directement le dialogue, sans redirection intermédiaire. Les erreurs distinguent
+réseau, serveur, session et réponse inexploitable. Un lien d’actualisation consulte l’état enregistré sans appel IA.
+Le bouton **Nouvelle tentative** apparaît seulement si le plafond n’est pas atteint (0 = illimité).
+Une tentative en cours peut être remplacée explicitement ; elle n’est clôturée qu’après génération réussie de la nouvelle
+question. Les tentatives clôturées restent comptées. Aucun changement de schéma n’est nécessaire depuis 0.3.1.
 
 La mise à jour **0.3.1-dev** ajoute le plafond de relances, fixé à 3 pour les activités et tentatives existantes.
 Les tentatives 0.3.0 en cours restent reprenables.

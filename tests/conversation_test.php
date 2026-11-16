@@ -29,6 +29,28 @@ use mod_aicoach\local\conversation;
  */
 final class conversation_test extends \advanced_testcase {
     /**
+     * New attempts disappear at the total limit, while resume remains available; zero is unlimited.
+     */
+    public function test_attempt_buttons_respect_limit_and_preserve_resume(): void {
+        [, $cmid] = $this->fixture();
+        $attempts = [12 => (object) ['id' => 12, 'revision' => 4, 'status' => 'active']];
+        foreach ([0 => true, 1 => false, 2 => true] as $limit => $allowed) {
+            $html = conversation::attempt_actions((object) ['maxattempts' => $limit], $attempts, $cmid);
+            $dom = new \DOMDocument();
+            $dom->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+            $xpath = new \DOMXPath($dom);
+            $this->assertSame(1, $xpath->query('//a[contains(@href, "attempt=12")]')->length);
+            $this->assertSame((int) $allowed, $xpath->query('//button[@type="submit"]')->length);
+            $this->assertSame((int) $allowed, $xpath->query('//input[@name="action" and @value="restart"]')->length);
+            $this->assertSame((int) $allowed, $xpath->query('//input[@name="revision" and @value="4"]')->length);
+        }
+        $attempts[12]->status = 'completed';
+        $html = conversation::attempt_actions((object) ['maxattempts' => 2], $attempts, $cmid);
+        $this->assertStringContainsString('name="action" value="start"', $html);
+        $this->assertStringNotContainsString('aicoach-restart-help', $html);
+    }
+
+    /**
      * Build a completed root and a current Socratic exchange from safe presentation data.
      *
      * @return array State and course module ID.

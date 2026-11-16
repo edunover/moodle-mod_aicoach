@@ -1,5 +1,43 @@
 # Vérifications du 16 novembre 2026
 
+## Version 0.3.2-dev : envoi, bandeau inférieur et nouvelle tentative
+
+[Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43929154193), sur le commit
+`316816a23ba29e2503355bd7fc5b40f121ee76ee` de la [pull request n° 11](https://github.com/edunover/moodle-mod_aicoach/pull/11).
+
+| Moodle réellement installé | PHP réellement testé | Résultat PHPUnit par combinaison |
+| --- | --- | --- |
+| 4.5.16 LTS | 8.1.34, 8.2.35, 8.3.36 | 134 tests, 738 assertions : OK |
+| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 134 tests, 741 assertions : OK |
+| 5.1.9 | 8.2.35, 8.3.36, 8.4.27 | 134 tests, 741 assertions : OK |
+| 5.2.5 | 8.3.36, 8.4.27 | 134 tests, 741 assertions : OK |
+| 5.3.1 LTS | 8.3.36, 8.4.27 | 134 tests, 741 assertions : OK |
+
+Les 13 environnements ont réussi installation, syntaxe PHP/JS, contrôles Moodle de code/PHPDoc/structure et PHPUnit.
+Le job Chromium distinct a réussi ses **11 tests**. Les 14 jobs sont au vert. Aucun appel IA réel n’a été effectué.
+
+Le navigateur a reproduit le défaut d’envoi : le champ caché `action` masque la propriété JavaScript `form.action`.
+L’URL est désormais lue avec `getAttribute('action')`. Le contrôleur renvoie directement le dialogue pour les requêtes
+améliorées, sans page de redirection intermédiaire. Les formulaires ordinaires conservent le parcours POST/redirect/GET.
+Les tests vérifient la destination, les champs POST, la révision, le fil actualisé sans navigation, Entrée/Maj+Entrée,
+le verrou pendant l’envoi, les erreurs HTTP/session/contenu et le brouillon conservé. Une réponse perdue après acceptation
+est simulée en interrompant son retour ; la reprise manuelle actualise l’état sans seconde analyse.
+
+La géométrie est vérifiée avec les vrais gabarits, CSS et JS du plugin dans un serveur isolé : ordinateur, petit écran,
+bandeau fixe de 64 ou 128 pixels, absence de bandeau et réduction de la fenêtre. Les contrôles vérifient le dernier message
+et la saisie au-dessus du bandeau. Le calcul tient compte du défilement interne du conteneur Moodle et de la zone visible.
+
+Les nouveaux tests PHPUnit vérifient l’affichage du bouton selon le plafond (0 = illimité), le maintien de la reprise,
+le remplacement atomique et idempotent d’une tentative, sa préservation en cas d’échec IA, le refus des anciennes révisions
+et identifiants incorrects, et le contrôle de limite avant tout appel IA. Les tentatives abandonnées restent comptées.
+
+Vérifications locales : 55 fichiers PHP valides, scripts JavaScript valides, 13 contrôles autonomes,
+163 clés FR/EN concordantes et ordonnées. Aucun changement de schéma depuis 0.3.1.
+
+**Limites :** Chromium utilise un serveur de test isolé, pas le site Moodle du propriétaire. Les personnalisations du thème,
+le clavier virtuel d’un téléphone réel et le fournisseur IA réel restent à essayer sur cette instance. Les ajouts après
+le commit testé concernent uniquement ce compte rendu ; le code et le workflow livrés sont ceux de l’exécution ci-dessus.
+
 ## Version 0.3.1-dev : fil continu et relances configurables
 
 [Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/43919439567), sur le commit

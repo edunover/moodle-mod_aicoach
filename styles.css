@@ -17,6 +17,7 @@
 #aicoach-chat-root {
     max-width: 58rem;
     margin: 1rem auto;
+    padding-bottom: calc(max(var(--aicoach-bottom-inset, 0px), var(--sticky-footer-total-height, 0px)) + 1rem + env(safe-area-inset-bottom, 0px));
     color: #172b2a;
 }
 .aicoach-chat-about {
@@ -71,8 +72,9 @@
     color: #e1f4ed;
 }
 .aicoach-chat-thread {
+    box-sizing: border-box;
     max-height: 60vh;
-    min-height: 12rem;
+    min-height: 6rem;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
@@ -144,6 +146,7 @@
     text-decoration: underline;
 }
 .aicoach-chat-composer {
+    scroll-margin-bottom: calc(max(var(--aicoach-bottom-inset, 0px), var(--sticky-footer-total-height, 0px)) + 1rem);
     padding: .85rem 1rem .6rem;
     border-top: 1px solid #d8e1db;
     background: #f5f7f5;
@@ -216,6 +219,17 @@
 }
 .aicoach-chat-summary {
     margin-top: 1.25rem;
+}
+.aicoach-attempt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: center;
+    margin: 1rem 0;
+}
+.aicoach-chat-refresh {
+    display: inline-block;
+    text-decoration: underline;
 }
 .aicoach-chat-announcement {
     position: absolute;

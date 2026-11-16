@@ -187,6 +187,77 @@ final class sessions_test extends \advanced_testcase {
     }
 
     /**
+     * Explicit replacement closes the owned attempt once and replay never generates another question.
+     */
+    public function test_restart_is_atomic_and_idempotent(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture(['maxattempts' => 2]);
+        $ai = $this->generator($this->question($page), $this->question($page, 'Que déclenche le cron ?'));
+        $first = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        $second = sessions::start($activity->cmid, str_repeat('b', 64), $ai, $first, 0);
+        $this->assertNotSame($first, $second);
+        $this->assertSame($second, sessions::start($activity->cmid, str_repeat('b', 64), $ai, $first, 0));
+        $this->assertSame('abandoned', sessions::listing($activity->cmid)[$first]->status);
+        $this->assertSame('active', sessions::view($activity->cmid, $second)['status']);
+        $this->assertCount(2, sessions::listing($activity->cmid));
+        $this->assertFalse($DB->record_exists('aicoach_turns', ['attemptid' => $first]));
+    }
+
+    /**
+     * A failed first question leaves the original attempt and entitlement untouched.
+     */
+    public function test_restart_failure_preserves_current_attempt(): void {
+        [$activity, $page] = $this->fixture(['maxattempts' => 0]);
+        $ai = $this->generator($this->question($page), '{}');
+        $first = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        try {
+            sessions::start($activity->cmid, str_repeat('b', 64), $ai, $first, 0);
+            $this->fail('Failed replacement accepted.');
+        } catch (\moodle_exception $exception) {
+            $this->assertSame('ainogroundedquestion', $exception->errorcode);
+        }
+        $this->assertSame('active', sessions::view($activity->cmid, $first)['status']);
+        $this->assertEquals(0, sessions::view($activity->cmid, $first)['revision']);
+        $this->assertCount(1, sessions::listing($activity->cmid));
+    }
+
+    /**
+     * Replacing an active attempt cannot bypass the configured total or spend AI credit at the limit.
+     */
+    public function test_restart_limit_checked_before_ai(): void {
+        [$activity, $page] = $this->fixture();
+        $ai = $this->generator($this->question($page));
+        $first = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        try {
+            sessions::start($activity->cmid, str_repeat('b', 64), $ai, $first, 0);
+            $this->fail('Attempt limit bypassed.');
+        } catch (\moodle_exception $exception) {
+            $this->assertSame('attemptlimit', $exception->errorcode);
+        }
+        $this->assertSame('active', sessions::view($activity->cmid, $first)['status']);
+        $this->assertCount(1, sessions::listing($activity->cmid));
+    }
+
+    /**
+     * Old tabs and forged replacement IDs cannot close a different or subsequently edited attempt.
+     */
+    public function test_restart_rejects_wrong_attempt_and_stale_revision(): void {
+        [$activity, $page] = $this->fixture(['maxattempts' => 0]);
+        $ai = $this->generator($this->question($page));
+        $first = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        foreach ([[$first + 1, 0], [$first, 1]] as [$id, $revision]) {
+            try {
+                sessions::start($activity->cmid, str_repeat('b', 64), $ai, $id, $revision);
+                $this->fail('Stale replacement accepted.');
+            } catch (\moodle_exception $exception) {
+                $this->assertSame('stalesession', $exception->errorcode);
+            }
+        }
+        $this->assertSame('active', sessions::view($activity->cmid, $first)['status']);
+        $this->assertCount(1, sessions::listing($activity->cmid));
+    }
+
+    /**
      * A double submission of the old answer form cannot trigger a second paid analysis.
      */
     public function test_stale_answer_is_not_reprocessed(): void {
