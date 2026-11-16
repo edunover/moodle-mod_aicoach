@@ -1,4 +1,4 @@
-# Essai de la préparation enseignant — 0.2.0-dev
+# Essai de la préparation enseignant — 0.2.1-dev
 
 Utiliser une instance de test avec des contenus fictifs. Aucun essai réel n’est déclenché par l’installation, l’enregistrement de la sélection ou l’affichage du texte.
 
@@ -8,6 +8,12 @@ Utiliser une instance de test avec des contenus fictifs. Aucun essai réel n’e
 2. Vérifier qu’un fournisseur du sous-système IA natif est activé pour la génération de texte dans ce contexte. La clé reste dans Moodle.
 3. Dans un cours, créer une Page contenant quelques paragraphes et un Livre de deux chapitres. Ajouter également un chapitre masqué pour vérifier son exclusion.
 4. Ajouter une activité Coach IA. Renseigner les objectifs pédagogiques et la difficulté initiale.
+
+## Vérification du correctif 0.2.1-dev
+
+Depuis `0.2.0-dev`, installer le nouveau ZIP comme mise à jour et terminer **Administration du site > Notifications**. Ne pas désinstaller le module : la sélection et les objectifs existants doivent rester présents.
+
+Ouvrir la préparation une première fois sans source, puis sélectionner ensemble une Page et un Livre. Enregistrer, recharger l’écran et demander une question. Aucune erreur « The theme has already been set up » ne doit apparaître. Refaire l’essai avec la politique IA déjà acceptée pour vérifier l’affichage du bouton de génération.
 
 ## Parcours enseignant
 

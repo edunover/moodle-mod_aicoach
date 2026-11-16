@@ -45,7 +45,6 @@ final class preparation_page_test extends \advanced_testcase {
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $activity = $generator->create_module('aicoach', ['course' => $course->id]);
-        $generator = $this->getDataGenerator();
         $page = $generator->create_module('page', [
             'course' => $course->id, 'content' => '<p>Le cron exécute les tâches planifiées.</p>',
             'contentformat' => FORMAT_HTML,
@@ -74,7 +73,7 @@ final class preparation_page_test extends \advanced_testcase {
         [$course, $activity, , $theme] = $this->page_fixture();
         $form = new \mod_aicoach\form\sources(null, [
             'cmid' => $activity->cmid, 'catalog' => source_catalog::list_for_teacher($course->id),
-            'sectionnames' => [],
+            'sectionnames' => [0 => 'General'],
         ]);
         $this->assertStringContainsString('name="sesskey"', $form->render());
         $this->assertSame([], source_selection::selected($activity->cmid));
