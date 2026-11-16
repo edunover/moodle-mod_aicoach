@@ -1,11 +1,26 @@
 const {test, expect} = require('@playwright/test');
-let sequence = 0;
+const {randomUUID} = require('node:crypto');
 async function open(page, options = {}) {
-    const key = String(++sequence);
+    const key = randomUUID();
     await page.goto('/session.php?' + new URLSearchParams({case: key, ...options}));
     await expect(page.locator('[data-chat-shortcuts]')).toBeVisible();
     return key;
 }
+test.afterEach(async ({page}, info) => {
+    if (info.status !== info.expectedStatus) {
+        console.log('Layout on failure:', await page.evaluate(() => ({
+            viewport: [innerWidth, innerHeight, window.visualViewport && window.visualViewport.height],
+            active: document.activeElement && document.activeElement.id,
+            elements: ['#page', '#aicoach-chat-root', '.aicoach-chat', '[data-chat-thread]', '.aicoach-chat-composer', '#sticky-footer']
+                .map(selector => {
+                    const el = document.querySelector(selector);
+                    return el && {selector, rect: el.getBoundingClientRect().toJSON(), scroll: el.scrollTop,
+                        height: el.scrollHeight, maxHeight: getComputedStyle(el).maxHeight,
+                        paddingBottom: getComputedStyle(el).paddingBottom};
+                })
+        })));
+    }
+});
 async function stats(page, key) {
     return page.request.get('/stats?case=' + key).then(r => r.json());
 }
@@ -51,7 +66,17 @@ for (const [mode, message] of [['server', 'Le serveur n’a pas pu traiter'], ['
     });
 }
 test('Lost response after acceptance: manual retry refreshes without a second analysis', async ({page}) => {
-    const key = await open(page, {mode: 'lost'});
+    const key = await open(page);
+    let loseResponse = true;
+    await page.route('**/session.php?**', async route => {
+        if (route.request().method() === 'POST' && loseResponse) {
+            loseResponse = false;
+            await route.fetch();
+            await route.abort('failed');
+        } else {
+            await route.continue();
+        }
+    });
     await page.locator('#aicoach-answer').fill('Réponse déjà acceptée.');
     await page.getByRole('button', {name: 'Envoyer ma réponse'}).click();
     await expect(page.locator('[data-chat-network-error]')).toContainText('Connexion interrompue');

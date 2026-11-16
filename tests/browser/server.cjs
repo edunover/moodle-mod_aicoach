@@ -92,7 +92,6 @@ http.createServer(async (req, res) => {
                 author: 'Vous', text: data.get('answer')});
             state.revision += 2;
         }
-        if (mode === 'lost' && state.posts === 1) {req.socket.destroy(); return;}
         if (mode === 'slow') await new Promise(resolve => setTimeout(resolve, 600));
         // Reproduce Moodle's ordinary redirect response, which has no conversation region.
         if (!data.get('chatrequest')) return res.end('<html>Debug output prevented redirect.</html>');

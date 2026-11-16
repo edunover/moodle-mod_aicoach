@@ -15,6 +15,7 @@
         let busy = false;
         let layoutFrame = 0;
         let observer;
+        let revealComposer = false;
         const viewportBottom = function() {
             const viewport = window.visualViewport;
             let bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
@@ -50,12 +51,27 @@
                 thread.scrollTop = thread.scrollHeight;
             }
             const composer = root.querySelector('.aicoach-chat-composer');
-            if (composer && composer.contains(document.activeElement) &&
-                    composer.getBoundingClientRect().bottom > bottom) {
-                composer.scrollIntoView({block: 'end'});
+            if (revealComposer && composer && composer.contains(document.activeElement)) {
+                const overlap = composer.getBoundingClientRect().bottom - bottom + 16;
+                if (overlap > 0) {
+                    // Moodle can scroll #page instead of window. Do not scroll the chat's hidden-overflow shell.
+                    let container = root.parentElement;
+                    while (container && !/auto|scroll/.test(getComputedStyle(container).overflowY)) {
+                        container = container.parentElement;
+                    }
+                    if (container) {
+                        container.scrollTop += overlap;
+                    } else {
+                        window.scrollBy(0, overlap);
+                    }
+                }
             }
+            revealComposer = false;
         };
-        const scheduleLayout = function() {
+        const scheduleLayout = function(event) {
+            if (event && ['resize', 'focusin', 'input'].includes(event.type)) {
+                revealComposer = true;
+            }
             if (!layoutFrame) {
                 layoutFrame = requestAnimationFrame(fitConversation);
             }
@@ -76,6 +92,7 @@
             fitConversation();
         };
         window.addEventListener('resize', scheduleLayout);
+        root.addEventListener('focusin', scheduleLayout);
         document.addEventListener('scroll', function(event) {
             if (!event.target.matches || !event.target.matches('[data-chat-thread]')) {
                 scheduleLayout();
@@ -101,7 +118,7 @@
         const resize = function(field) {
             field.style.height = 'auto';
             field.style.height = Math.min(field.scrollHeight, 180) + 'px';
-            scheduleLayout();
+            scheduleLayout({type: 'input'});
         };
         root.addEventListener('input', function(event) {
             if (event.target.id === 'aicoach-answer') {

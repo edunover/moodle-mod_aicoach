@@ -79,6 +79,7 @@ connexion interrompue après envoi, ancien onglet, JavaScript désactivé ; puis
 - Avec le bandeau inférieur de Moodle 5.3, vérifier le dernier message, la saisie et l’envoi sur ordinateur et mobile.
   Réduire la fenêtre et agrandir la saisie : le fil dispose de son propre défilement ; la page reste défilable si nécessaire.
 - Envoyer au clic et avec Entrée, saisir une nouvelle ligne avec Maj+Entrée. Une seule requête est lancée pendant l’attente.
+  Le script lit l’attribut d’adresse du formulaire, même si un champ se nomme `action`.
   Le retour POST contient directement le dialogue : les pages de redirection Moodle ne sont plus requises pour fetch.
 - Les erreurs réseau, HTTP serveur, session expirée et contenu inexploitable ont des messages distincts. Le texte reste
   dans le champ lors d’un échec de récupération. Copier le brouillon avant de suivre le lien d’actualisation (GET sans IA).

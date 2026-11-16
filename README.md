@@ -61,6 +61,7 @@ La conversation ChatGPT ayant servi au développement n'est pas un fournisseur a
    Voir le [scénario d’essai socratique](docs/LEARNER_SESSION.md) pour la reprise, les relances et le bilan.
 
 La mise à jour **0.3.2-dev** adapte la hauteur du dialogue au bandeau inférieur Moodle et à la zone visible.
+L’adresse d’envoi est lue dans l’attribut du formulaire : le champ caché `action` ne la masque plus en JavaScript.
 Les envois en arrière-plan reçoivent directement le dialogue, sans redirection intermédiaire. Les erreurs distinguent
 réseau, serveur, session et réponse inexploitable. Un lien d’actualisation consulte l’état enregistré sans appel IA.
 Le bouton **Nouvelle tentative** apparaît seulement si le plafond n’est pas atteint (0 = illimité).
