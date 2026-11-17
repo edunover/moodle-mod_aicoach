@@ -23,6 +23,7 @@ use mod_aicoach\local\learner_access;
 #[\PHPUnit\Framework\Attributes\CoversFunction('xmldb_aicoach_upgrade')]
 #[\PHPUnit\Framework\Attributes\CoversClass(sessions::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(session_ai::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\language_style::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(learner_access::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\task\purge_history::class)]
 /**
@@ -34,12 +35,82 @@ use mod_aicoach\local\learner_access;
  * @covers     ::xmldb_aicoach_upgrade
  * @covers     \mod_aicoach\local\sessions
  * @covers     \mod_aicoach\local\session_ai
+ * @covers     \mod_aicoach\local\language_style
  * @covers     \mod_aicoach\local\learner_access
  * @covers     \mod_aicoach\task\purge_history
  */
 final class sessions_test extends \advanced_testcase {
     /** @var string Synthetic source shared by questions and internal evidence. */
     private const SOURCE = 'Le cron exécute les tâches planifiées de Moodle.';
+
+    /**
+     * Initial questions and follow-ups use the chosen style independently of learning difficulty.
+     */
+    public function test_language_levels_reach_both_learner_prompts(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture(['difficulty' => 3]);
+        for ($level = 1; $level <= 6; $level++) {
+            $DB->set_field('aicoach', 'languagelevel', $level, ['id' => $activity->id]);
+            $snapshot = learner_access::snapshot($activity->cmid, 'fr');
+            $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+            $ai->expects($this->exactly(2))->method('generate')->with(
+                $this->anything(),
+                $this->anything(),
+                $this->callback(function (string $prompt) use ($level): bool {
+                    $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+                    $this->assertSame($level, $data['languagelevel']);
+                    $this->assertSame('fr', $data['language']);
+                    if (isset($data['difficulty'])) {
+                        $this->assertSame(3, $data['difficulty']);
+                    }
+                    $this->assertStringContainsString('Niveau de langage ' . $level . ' sur 6.', $prompt);
+                    $this->assertStringContainsString('ni les critères de compréhension', $prompt);
+                    return true;
+                })
+            )->willReturnOnConsecutiveCalls($this->question($page), $this->coaching('hint', 'Quel lien faites-vous ?'));
+            $question = session_ai::question($snapshot, 3, [], $ai);
+            $dialogue = [['question' => $question['question'], 'answer' => 'Une tâche.']];
+            $result = session_ai::coach($snapshot, $question, $dialogue, $ai);
+            $this->assertSame(self::SOURCE, $result['quote']);
+            $this->assertSame('hint', $result['move']);
+        }
+    }
+
+    /**
+     * Upgrade keeps existing attempts usable; a later style change affects only the next generated message.
+     */
+    public function test_language_upgrade_and_change_keep_active_attempt(): void {
+        global $CFG, $DB;
+        require_once($CFG->libdir . '/upgradelib.php');
+        require_once($CFG->dirroot . '/mod/aicoach/db/upgrade.php');
+        [$activity, $page] = $this->fixture(['maxquestions' => 10]);
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->generator($this->question($page)));
+        $before = sessions::view($activity->cmid, $id);
+        $DB->get_manager()->drop_field(new \xmldb_table('aicoach'), new \xmldb_field('languagelevel'));
+        set_config('version', 2026111700, 'mod_aicoach');
+        $this->assertTrue(xmldb_aicoach_upgrade(2026111700));
+        upgrade_finished();
+        $this->assertEquals(5, $DB->get_field('aicoach', 'languagelevel', ['id' => $activity->id]));
+        $this->assertSame($before, sessions::view($activity->cmid, $id));
+        $DB->set_field('aicoach', 'languagelevel', 1, ['id' => $activity->id]);
+        $this->assertSame($before, sessions::view($activity->cmid, $id));
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->once())->method('generate')->with(
+            $this->anything(),
+            $this->anything(),
+            $this->callback(function (string $prompt): bool {
+                $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+                $this->assertSame(1, $data['languagelevel']);
+                return true;
+            })
+        )->willReturn($this->coaching('rephrase', 'Que fait une tâche ?'));
+        sessions::act($activity->cmid, $id, $before['revision'], 'answer', 'Une tâche.', $ai);
+        $after = sessions::view($activity->cmid, $id);
+        $this->assertSame('awaiting', $after['turn']['status']);
+        $this->assertSame('Que fait une tâche ?', $after['turn']['prompt']);
+        $this->assertSame($before['turn']['question'], $after['turn']['question']);
+        $this->assertCount(1, sessions::listing($activity->cmid));
+    }
 
     /**
      * Create a real enrolled student with one teacher-selected Page.

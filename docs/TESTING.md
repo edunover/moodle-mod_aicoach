@@ -27,6 +27,8 @@ Ne jamais initialiser les tests sur une base de production. La documentation off
 ## Suite automatisée
 
 - Paramètres valides, manquants, hors limites et fractionnaires.
+- Six niveaux de langage : validation, stockage, sélecteur réel avec défaut 5, transmission aux trois prompts sans
+  changement de difficulté, invalidation de l’ancienne prévisualisation, migration et modification en pleine tentative.
 - Progression constante, progressive, adaptation avec/sans indices, bornes et fin de session.
 - Limites de tentatives et reprise d'une tentative en cours.
 - Création, modification et suppression d'une instance en base Moodle.

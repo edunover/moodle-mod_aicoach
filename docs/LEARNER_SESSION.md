@@ -1,4 +1,4 @@
-# Premier parcours apprenant socratique — 0.3.3-dev
+# Premier parcours apprenant socratique — 0.3.4-dev
 
 ## Comportement
 
@@ -19,6 +19,29 @@ relance, avec aide, à retravailler et non évaluée. Il porte seulement sur les
 Cette première étape nécessite une progression **constante**. Les modes croissant et adaptatif restent prévus ; le serveur
 refuse explicitement leur utilisation dans ce parcours. Le niveau facile/moyen/difficile choisi par l’enseignant s’applique
 aux questions initiales ; les relances peuvent reformuler ou simplifier pour guider l’apprenant.
+
+## Niveau de langage
+
+Le paramètre **Niveau de langage du coach** se règle dans chaque activité. Il est distinct de la difficulté pédagogique.
+Il guide les questions initiales, relances, indices et retours, ainsi que la prévisualisation enseignant et ses éléments
+de réponse. Les preuves citées conservent leur formulation originale.
+
+| Niveau | Repère proposé | Formulation demandée |
+| --- | --- | --- |
+| 1 | 6–12 ans | Mots simples, phrases très courtes, une idée par phrase, termes indispensables expliqués. |
+| 2 | 12–15 ans | Vocabulaire courant, phrases courtes, liens explicites, introduction des termes de la matière. |
+| 3 | 15–18 ans | Vocabulaire disciplinaire progressif, phrases directes, notions abstraites clarifiées. |
+| 4 | 18–23 ans | Vocabulaire disciplinaire précis, raisonnement structuré, termes spécialisés expliqués si nécessaire. |
+| 5 | Adulte — langage courant | Formulation claire, directe et respectueuse, jargon expliqué, sans infantilisation. |
+| 6 | Adulte — langage académique | Terminologie rigoureuse, distinctions conceptuelles, précision sans complexité inutile. |
+
+Le niveau 5 est la valeur par défaut. Les âges sont des repères pour l’enseignant ; ils ne sont pas déduits du profil de
+l’apprenant. Les registres adultes ne constituent pas un classement par diplôme ou capacité. Ce réglage ne remplace pas
+une évaluation de lisibilité et ne garantit pas que chaque réponse du modèle respecte parfaitement le registre demandé.
+
+Une modification s’applique à la prochaine génération, y compris dans une tentative en cours. Les questions et messages
+déjà affichés restent inchangés. Les objectifs, sources, critères d’appréciation et compteurs ne sont pas modifiés.
+Après une modification, recharger la préparation enseignant avant de demander une nouvelle prévisualisation.
 
 ## Mise à jour et essai
 

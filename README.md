@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.3.3-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.3.4-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et premier parcours apprenant socratique, à difficulté constante. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -14,6 +14,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 
 - Parcours apprenant : une question à la fois ; analyse avant choix d’approfondissement, reformulation, indice ou progression.
 - De 0 à 10 relances maximum par question initiale, 3 par défaut ; réponse attendue et preuve interne jamais rendues par la page apprenant.
+- Six niveaux de langage, distincts de la difficulté, pour les questions, relances, indices et retours ; niveau 5 par défaut.
 - Tentatives persistantes, reprise après interruption, réponse conservée si son analyse échoue, verrous et contrôles de révision.
 - Bilan des seules questions abordées, distinguant réussite autonome, réussite avec aide, révision et absence d’évaluation.
 - Conservation aucune/bilan/complète après la tentative, données de travail temporaires, purge et Privacy API.
@@ -59,6 +60,13 @@ La conversation ChatGPT ayant servi au développement n'est pas un fournisseur a
 6. Accepter la politique IA native si nécessaire, puis demander une question. Cet appel utilise le fournisseur Moodle et peut consommer du crédit.
 7. Choisir une progression constante. Avec un compte étudiant inscrit, ouvrir **Ouvrir le coach**, puis démarrer une tentative.
    Voir le [scénario d’essai socratique](docs/LEARNER_SESSION.md) pour la reprise, les relances et le bilan.
+
+La mise à jour **0.3.4-dev** ajoute **Niveau de langage du coach** aux paramètres de l’activité et capitalise « Arrêtée ».
+Le choix guide le vocabulaire et la formulation, sans changer les objectifs, la difficulté ni les critères de compréhension.
+La prévisualisation enseignant et le dialogue utilisent la même consigne. Les citations restent recopiées et vérifiées.
+La migration ajoute `languagelevel`, avec 5 (adulte, langage courant) pour les activités existantes. Après remplacement
+des fichiers, terminer **Administration du site > Notifications**. Les tentatives restent reprenables ; un changement
+de niveau s’applique aux prochains messages sans réécrire les échanges antérieurs. [Détail des six niveaux](docs/LEARNER_SESSION.md#niveau-de-langage).
 
 La mise à jour **0.3.3-dev** adapte les erreurs de validation au parcours étudiant : une analyse refusée est distinguée
 d’une question non générée, sans renvoi vers un rapport d’administration. La réponse reste disponible pour une reprise

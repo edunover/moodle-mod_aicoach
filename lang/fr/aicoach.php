@@ -150,6 +150,7 @@ $string['invalidaisource'] = 'L’IA a renvoyé une référence qui ne correspon
     . 'd’utilisation IA de Moodle.';
 $string['invaliddifficulty'] = 'Choisissez une difficulté de 1 à 3.';
 $string['invalidhistorymode'] = 'Choisissez un mode de conservation valide.';
+$string['invalidlanguagelevel'] = 'Choisissez un niveau de langage de 1 à 6.';
 $string['invalidlearneranswer'] = 'Saisissez une réponse de 1 à 4 000 caractères.';
 $string['invalidmaxattempts'] = 'Saisissez un entier entre 0 et 100.';
 $string['invalidmaxfollowups'] = 'Choisissez un nombre entier de relances entre 0 et 10.';
@@ -159,6 +160,18 @@ $string['invalidobjectives'] = 'Précisez les objectifs pédagogiques et raccour
 $string['invalidprogression'] = 'Choisissez une progression valide.';
 $string['invalidprompt'] = 'Le texte transmis doit contenir entre 1 et 60000 octets.';
 $string['invalidretentiondays'] = 'Saisissez une durée de 1 à 3 650 jours.';
+$string['languagelevel'] = 'Niveau de langage du coach';
+$string['languagelevel_1'] = '1 — 6–12 ans';
+$string['languagelevel_2'] = '2 — 12–15 ans';
+$string['languagelevel_3'] = '3 — 15–18 ans';
+$string['languagelevel_4'] = '4 — 18–23 ans';
+$string['languagelevel_5'] = '5 — Adulte : langage courant';
+$string['languagelevel_6'] = '6 — Adulte : langage académique';
+$string['languagelevel_help'] = 'Adapte le vocabulaire, la longueur des phrases et les explications dans les questions, '
+    . 'relances, indices et retours. La difficulté pédagogique se règle séparément. Les âges sont des repères : choisissez '
+    . 'selon les besoins du public. Les deux niveaux adultes décrivent le registre de langage, pas le diplôme. '
+    . 'Le niveau 5 est utilisé par défaut. Toute modification s’applique aux prochains messages, y compris dans une '
+    . 'tentative en cours ; les échanges déjà affichés restent tels quels. La prévisualisation enseignant suit aussi ce réglage.';
 $string['learnercoach'] = 'Ouvrir le coach';
 $string['maxattempts'] = 'Nombre maximal de tentatives';
 $string['maxattempts_help'] = '0 signifie illimité ; sinon, de 1 à 100. Une tentative commencée compte même '
@@ -279,7 +292,7 @@ $string['stalesources'] = 'Les sources ou les paramètres ont changé depuis vot
     . 'texte actualisé avant de générer une question.';
 $string['startattempt'] = 'Commencer une tentative';
 $string['status'] = 'État';
-$string['status_abandoned'] = 'arrêtée';
+$string['status_abandoned'] = 'Arrêtée';
 $string['status_active'] = 'en cours';
 $string['status_completed'] = 'terminée';
 $string['status_expired'] = 'expirée';

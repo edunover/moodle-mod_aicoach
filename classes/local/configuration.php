@@ -24,6 +24,8 @@ namespace mod_aicoach\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class configuration {
+    /** @var int Clear everyday adult language for new and upgraded activities. */
+    public const DEFAULT_LANGUAGE_LEVEL = 5;
     /** @var string[] Allowed progression policies. */
     public const PROGRESSIONS = ['constant', 'progressive', 'adaptive'];
     /** @var string[] Planned activity retention policies, not core AI logging settings. */
@@ -56,6 +58,10 @@ final class configuration {
         $followups = $data['maxfollowups'] ?? 3;
         if (filter_var($followups, FILTER_VALIDATE_INT) === false || $followups < 0 || $followups > 10) {
             $errors['maxfollowups'] = 'invalidmaxfollowups';
+        }
+        $languagelevel = array_key_exists('languagelevel', $data) ? $data['languagelevel'] : self::DEFAULT_LANGUAGE_LEVEL;
+        if (filter_var($languagelevel, FILTER_VALIDATE_INT) === false || $languagelevel < 1 || $languagelevel > 6) {
+            $errors['languagelevel'] = 'invalidlanguagelevel';
         }
         return $errors;
     }

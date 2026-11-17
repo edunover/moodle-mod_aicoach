@@ -17,6 +17,7 @@
 namespace mod_aicoach;
 
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\question_preview::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\language_style::class)]
 /**
  * Teacher preparation integration and boundary tests.
  *
@@ -24,8 +25,53 @@ namespace mod_aicoach;
  * @copyright  2026 Christophe Coussement, EDUNOVER
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_aicoach\local\question_preview
+ * @covers     \mod_aicoach\local\language_style
  */
 final class question_preview_test extends \advanced_testcase {
+    /**
+     * The teacher preview sends each selected wording level without changing difficulty or source quotations.
+     */
+    public function test_language_levels_reach_preview_prompt(): void {
+        global $DB;
+        [$activity] = $this->reviewed();
+        force_current_language('fr');
+        $DB->set_field('aicoach', 'difficulty', 3, ['id' => $activity->id]);
+        for ($level = 1; $level <= 6; $level++) {
+            $DB->set_field('aicoach', 'languagelevel', $level, ['id' => $activity->id]);
+            $snapshot = \mod_aicoach\local\question_preview::snapshot($activity->cmid);
+            $token = \mod_aicoach\local\question_preview::issue_token($activity->cmid, $snapshot['fingerprint']);
+            $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+            $ai->expects($this->once())->method('generate')->with(
+                $this->anything(),
+                $this->anything(),
+                $this->callback(function (string $prompt) use ($level): bool {
+                    $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+                    $this->assertSame($level, $data['languagelevel']);
+                    $this->assertSame(3, $data['difficulty']);
+                    $this->assertSame('fr', $data['language']);
+                    $this->assertStringContainsString('Niveau de langage ' . $level . ' sur 6.', $prompt);
+                    $this->assertStringContainsString('ne s’appliquent jamais aux citations', $prompt);
+                    return true;
+                })
+            )->willReturn($this->response($snapshot));
+            $result = \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $ai);
+            $this->assertSame(reset($snapshot['passages'])['text'], $result['quote']);
+        }
+    }
+
+    /**
+     * A changed wording setting requires a fresh preview token before another paid teacher request.
+     */
+    public function test_changed_language_level_invalidates_preview(): void {
+        global $DB;
+        [$activity, , $snapshot, $token] = $this->reviewed();
+        $DB->set_field('aicoach', 'languagelevel', 1, ['id' => $activity->id]);
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->never())->method('generate');
+        $this->expectExceptionMessage(get_string('stalesources', 'mod_aicoach'));
+        \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $ai);
+    }
+
     /**
      * Create a real editing teacher, activity and readable Page.
      *

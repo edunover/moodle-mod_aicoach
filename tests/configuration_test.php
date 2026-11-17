@@ -76,4 +76,24 @@ final class configuration_test extends \basic_testcase {
             $this->assertSame(['maxfollowups' => 'invalidmaxfollowups'], configuration::errors($base + ['maxfollowups' => $value]));
         }
     }
+
+    /**
+     * All six wording levels are valid; invalid values cannot silently fall back to a different audience.
+     */
+    public function test_language_levels(): void {
+        $base = [
+            'maxattempts' => 1, 'maxquestions' => 10, 'difficulty' => 3,
+            'progression' => 'constant', 'historymode' => 'summary',
+        ];
+        $this->assertSame([], configuration::errors($base));
+        foreach ([1, 2, 3, 4, 5, 6, '1', '6'] as $value) {
+            $this->assertSame([], configuration::errors($base + ['languagelevel' => $value]));
+        }
+        foreach ([0, 7, -1, '1.5', '', 'academic', null] as $value) {
+            $this->assertSame(
+                ['languagelevel' => 'invalidlanguagelevel'],
+                configuration::errors($base + ['languagelevel' => $value])
+            );
+        }
+    }
 }

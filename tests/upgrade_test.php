@@ -44,11 +44,11 @@ final class upgrade_test extends \advanced_testcase {
         set_config('version', 2026111500, 'mod_aicoach');
         $this->assertTrue(xmldb_aicoach_upgrade(2026111500));
         $this->assertTrue($DB->get_manager()->table_exists($table));
-        $this->assertEquals(2026111606, get_config('mod_aicoach', 'version'));
+        $this->assertEquals(2026111701, get_config('mod_aicoach', 'version'));
         $saved = $DB->get_record('aicoach', ['id' => $activity->id], '*', MUST_EXIST);
         $this->assertSame('Objectif à préserver', $saved->objectives);
         $this->assertEquals(3, $saved->difficulty);
-        $this->assertTrue(xmldb_aicoach_upgrade(2026111606));
+        $this->assertTrue(xmldb_aicoach_upgrade(2026111701));
     }
 
     /**
@@ -72,6 +72,6 @@ final class upgrade_test extends \advanced_testcase {
         $this->assertTrue($dbman->field_exists(new \xmldb_table('aicoach_turns'), new \xmldb_field('dialogue')));
         $this->assertEquals(30, $DB->get_field('aicoach', 'retentiondays', ['id' => $activity->id]));
         $this->assertSame($activity->objectives, $DB->get_field('aicoach', 'objectives', ['id' => $activity->id]));
-        $this->assertEquals(2026111606, get_config('mod_aicoach', 'version'));
+        $this->assertEquals(2026111701, get_config('mod_aicoach', 'version'));
     }
 }

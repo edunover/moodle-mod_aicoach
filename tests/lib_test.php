@@ -41,10 +41,13 @@ final class lib_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $activity = $this->getDataGenerator()->create_module('aicoach', ['course' => $course->id]);
         $this->assertTrue($DB->record_exists('aicoach', ['id' => $activity->id]));
+        $this->assertEquals(5, $DB->get_field('aicoach', 'languagelevel', ['id' => $activity->id]));
         $activity->instance = $activity->id;
         $activity->difficulty = 3;
+        $activity->languagelevel = 6;
         $this->assertTrue(aicoach_update_instance($activity));
         $this->assertEquals(3, $DB->get_field('aicoach', 'difficulty', ['id' => $activity->id]));
+        $this->assertEquals(6, $DB->get_field('aicoach', 'languagelevel', ['id' => $activity->id]));
         $this->assertTrue(aicoach_delete_instance($activity->id));
         $this->assertFalse(aicoach_delete_instance($activity->id));
     }
