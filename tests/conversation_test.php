@@ -243,4 +243,22 @@ final class conversation_test extends \advanced_testcase {
             $this->assertStringNotContainsString('<script>', $html);
         }
     }
+    /**
+     * The teacher's coach name is used consistently and escaped in the header and speaker labels.
+     */
+    public function test_custom_coach_name(): void {
+        global $DB;
+        [$state, $cmid] = $this->fixture();
+        $cm = get_coursemodule_from_id('aicoach', $cmid);
+        $this->assertSame(get_string('chatcoach', 'mod_aicoach'), \mod_aicoach\local\coach_identity::name($cm->instance));
+        $DB->set_field('aicoach', 'coachname', 'Socrate <script>evil</script>', ['id' => $cm->instance]);
+        $state['coachname'] = \mod_aicoach\local\coach_identity::name($cm->instance);
+        $html = conversation::render($state, $cmid);
+        $this->assertStringContainsString('Socrate &lt;script&gt;evil&lt;/script&gt;', $html);
+        $this->assertStringNotContainsString('<script>evil', $html);
+        $this->assertStringNotContainsString(get_string('chatcoach', 'mod_aicoach'), $html);
+        $DB->set_field('aicoach', 'coachname', '  ', ['id' => $cm->instance]);
+        $this->assertSame(get_string('chatcoach', 'mod_aicoach'), \mod_aicoach\local\coach_identity::name($cm->instance));
+    }
+
 }

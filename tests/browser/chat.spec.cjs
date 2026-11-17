@@ -176,3 +176,17 @@ test('Admin custom CSS is kept when reopening the settings', async ({page}) => {
     await expect(page.locator('textarea')).toHaveValue('#aicoach-chat-root { color: #123456; }');
     await expect(page.locator('textarea')).toHaveJSProperty('readOnly', false);
 });
+
+test('Custom coach name survives sending and reloading without being interpreted as HTML', async ({page}) => {
+    const coachname = 'Socrate <script>evil</script>';
+    await open(page, {coachname});
+    await expect(page.locator('.aicoach-chat-title')).toHaveText(coachname);
+    await expect(page.locator('.aicoach-message-coach .aicoach-message-author').last()).toHaveText(coachname);
+    await page.locator('#aicoach-answer').fill('Une idée.');
+    await page.getByRole('button', {name: 'Envoyer ma réponse'}).click();
+    await expect(page.locator('#aicoach-answer')).toHaveValue('');
+    await expect(page.locator('.aicoach-chat-title')).toHaveText(coachname);
+    await page.reload();
+    await expect(page.locator('.aicoach-chat-title')).toHaveText(coachname);
+    await expect(page.locator('.aicoach-chat-title script')).toHaveCount(0);
+});

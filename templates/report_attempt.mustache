@@ -1,0 +1,41 @@
+{{!
+    @template mod_aicoach/report_attempt
+    Authorised read-only results; no actions can change the learner's attempt.
+    Example context (json): {
+        "attempt": {"participant": "Example Learner", "attemptno": 1, "status": "Completed"},
+        "hasquestions": true, "questions": [{"position": 1, "question": "Why?", "outcome": "Independent"}],
+        "coachname": "AI Coach", "overviewurl": "#"
+    }
+}}
+{{#attempt}}
+<h3>{{participant}} — {{#str}} reportcol_attemptno, mod_aicoach {{/str}} {{attemptno}}</h3>
+<dl class="row">
+    <dt class="col-sm-4">{{#str}} reportcol_status, mod_aicoach {{/str}}</dt><dd class="col-sm-8">{{status}}</dd>
+    <dt class="col-sm-4">{{#str}} reportcol_started, mod_aicoach {{/str}}</dt><dd class="col-sm-8">{{started}}</dd>
+    <dt class="col-sm-4">{{#str}} reportcol_finished, mod_aicoach {{/str}}</dt><dd class="col-sm-8">{{finished}}</dd>
+    <dt class="col-sm-4">{{#str}} reportcol_progress, mod_aicoach {{/str}}</dt><dd class="col-sm-8">{{progress}}</dd>
+    <dt class="col-sm-4">{{#str}} reportcol_difficulty, mod_aicoach {{/str}}</dt><dd class="col-sm-8">{{difficulty}}</dd>
+    <dt class="col-sm-4">{{#str}} reportcol_languagelevels, mod_aicoach {{/str}}</dt><dd class="col-sm-8">{{languagelevels}}</dd>
+    <dt class="col-sm-4">{{#str}} reportcol_progression, mod_aicoach {{/str}}</dt><dd class="col-sm-8">{{progression}}</dd>
+    <dt class="col-sm-4">{{#str}} reportcol_historymode, mod_aicoach {{/str}}</dt><dd class="col-sm-8">{{historymode}}</dd>
+</dl>
+{{/attempt}}
+{{^hasquestions}}<p class="alert alert-info">{{#str}} reportnocontent, mod_aicoach {{/str}}</p>{{/hasquestions}}
+{{#questions}}
+<section class="card mb-3"><div class="card-body">
+    <h4 class="h5">{{position}}. {{question}}</h4>
+    <p>{{outcome}}</p>
+    {{#reflection}}<p class="aicoach-message-text">{{reflection}}</p>{{/reflection}}
+    {{#explanation}}<p><strong>{{#str}} explanation, mod_aicoach {{/str}}</strong></p>
+    <p class="aicoach-message-text">{{explanation}}</p>{{/explanation}}
+    {{#dialogue}}
+    <div class="border-top pt-2">
+        <p><strong>{{coachname}}</strong> : <span class="aicoach-message-text">{{question}}</span></p>
+        <p><strong>{{#str}} reportcol_participant, mod_aicoach {{/str}}</strong> : <span class="aicoach-message-text">{{answer}}</span></p>
+        {{#reflection}}<p class="aicoach-message-text">{{reflection}}</p>{{/reflection}}
+    </div>
+    {{/dialogue}}
+    {{#pending}}<p><strong>{{coachname}}</strong> : {{pending}}</p>{{/pending}}
+</div></section>
+{{/questions}}
+<a class="btn btn-secondary" href="{{overviewurl}}">{{#str}} reportoverview, mod_aicoach {{/str}}</a>

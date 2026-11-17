@@ -84,9 +84,10 @@ final class conversation {
      *
      * @param array $turns Safe turns from sessions::view().
      * @param int $total Number of root questions.
+     * @param string $coachname Optional activity-specific coach name.
      * @return array Template messages.
      */
-    public static function messages(array $turns, int $total): array {
+    public static function messages(array $turns, int $total, string $coachname = ''): array {
         $messages = [];
         foreach ($turns as $turn) {
             $prefix = 'turn-' . $turn['position'];
@@ -98,13 +99,25 @@ final class conversation {
             ];
             $reflection = '';
             foreach ($turn['dialogue'] as $index => $exchange) {
-                $messages[] = self::bubble($prefix . '-coach-' . $index, 'coach', $reflection, $exchange['question']);
+                $messages[] = self::bubble(
+                    $prefix . '-coach-' . $index,
+                    'coach',
+                    $reflection,
+                    $exchange['question'],
+                    $coachname
+                );
                 $messages[] = self::bubble($prefix . '-learner-' . $index, 'learner', '', $exchange['answer']);
                 $reflection = $exchange['reflection'] ?? '';
             }
             $question = $turn['status'] === 'awaiting' ? $turn['prompt'] : '';
             if ($reflection !== '' || $question !== '') {
-                $messages[] = self::bubble($prefix . '-coach-' . count($turn['dialogue']), 'coach', $reflection, $question);
+                $messages[] = self::bubble(
+                    $prefix . '-coach-' . count($turn['dialogue']),
+                    'coach',
+                    $reflection,
+                    $question,
+                    $coachname
+                );
             }
             if ($turn['status'] === 'closed') {
                 $messages[] = [
@@ -126,12 +139,19 @@ final class conversation {
      * @param string $speaker coach or learner.
      * @param string $reflection Optional previous coaching reflection.
      * @param string $text Question or learner response.
+     * @param string $coachname Optional activity-specific coach name.
      * @return array Template bubble.
      */
-    private static function bubble(string $key, string $speaker, string $reflection, string $text): array {
+    private static function bubble(
+        string $key,
+        string $speaker,
+        string $reflection,
+        string $text,
+        string $coachname = ''
+    ): array {
         return [
             'key' => $key, 'bubble' => true, 'speaker' => $speaker,
-            'author' => get_string('chat' . $speaker, 'mod_aicoach'),
+            'author' => $speaker === 'coach' && $coachname !== '' ? $coachname : get_string('chat' . $speaker, 'mod_aicoach'),
             'text' => trim($reflection . ($reflection !== '' && $text !== '' ? "\n\n" : '') . $text),
         ];
     }
@@ -149,9 +169,10 @@ final class conversation {
         $active = $state['status'] === 'active';
         $status = $state['turn']['status'] ?? '';
         $url = new \moodle_url('/mod/aicoach/session.php');
-        $messages = self::messages($state['turns'], (int) $state['questioncount']);
+        $coachname = $state['coachname'] ?? get_string('chatcoach', 'mod_aicoach');
+        $messages = self::messages($state['turns'], (int) $state['questioncount'], $coachname);
         $data = [
-            'messages' => $messages, 'hasmessages' => !empty($messages),
+            'messages' => $messages, 'hasmessages' => !empty($messages), 'coachname' => $coachname,
             'cmid' => $cmid, 'attempt' => $state['id'], 'revision' => $state['revision'],
             'sesskey' => sesskey(), 'actionurl' => $url->out(false),
             'active' => $active, 'awaiting' => $active && $status === 'awaiting',

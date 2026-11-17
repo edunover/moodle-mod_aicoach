@@ -226,6 +226,33 @@ final class sessions_test extends \advanced_testcase {
     }
 
     /**
+     * Persist each language level actually used, keeping unknown legacy history distinct from current settings.
+     */
+    public function test_recorded_language_levels(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture(['maxquestions' => 3, 'languagelevel' => 5]);
+        $ai = $this->generator(
+            $this->question($page),
+            $this->coaching(),
+            $this->question($page, 'Pourquoi le cron est-il planifié ?'),
+            $this->coaching()
+        );
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        $this->assertSame('[5]', $DB->get_field('aicoach_attempts', 'languagelevels', ['id' => $id]));
+        $DB->set_field('aicoach', 'languagelevel', 6, ['id' => $activity->id]);
+        sessions::act($activity->cmid, $id, 0, 'answer', 'Le cron exécute les tâches.', $ai);
+        $this->assertSame('[5,6]', $DB->get_field('aicoach_attempts', 'languagelevels', ['id' => $id]));
+        $DB->set_field('aicoach', 'languagelevel', 1, ['id' => $activity->id]);
+        $view = sessions::view($activity->cmid, $id);
+        sessions::act($activity->cmid, $id, $view['revision'], 'next', '', $ai);
+        $this->assertSame('[5,6,1]', $DB->get_field('aicoach_attempts', 'languagelevels', ['id' => $id]));
+        $DB->set_field('aicoach_attempts', 'languagelevels', null, ['id' => $id]);
+        $view = sessions::view($activity->cmid, $id);
+        sessions::act($activity->cmid, $id, $view['revision'], 'answer', 'Des tâches planifiées.', $ai);
+        $this->assertSame('[null,1]', $DB->get_field('aicoach_attempts', 'languagelevels', ['id' => $id]));
+    }
+
+    /**
      * Create a real enrolled student with one teacher-selected Page.
      *
      * @param array $settings Activity overrides.

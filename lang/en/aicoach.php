@@ -32,6 +32,7 @@ $string['aicoach:attempt'] = 'Use AI Coach';
 $string['aicoach:preview'] = 'Generate a teacher question preview';
 $string['aicoach:receivealerts'] = 'Receive AI Coach generation alerts';
 $string['aicoach:view'] = 'View an AI Coach activity';
+$string['aicoach:viewreports'] = 'View and export learner results';
 $string['aicreditexhausted'] = 'The AI provider reports that API credit is exhausted. Ask the administrator to top up '
     . 'the provider account, then start generation again.';
 $string['aidisabled'] = 'AI text generation is disabled in this context.';
@@ -110,6 +111,9 @@ $string['chatvalidationadminhelp'] = 'Open the call details in Moodle’s AI usa
     . 'provides the rejection reason on screen or in the logs, depending on the Moodle '
     . 'configuration.';
 $string['chatvalidationlearnerhelp'] = 'If the problem happens again, tell your teacher.';
+$string['coachname'] = 'Coach name';
+$string['coachname_help'] = 'Name displayed in the chat header and coach messages, independently of the activity '
+    . 'name. Leave empty to use the default name for the interface language.';
 $string['coachnotready'] = 'Your teacher must prepare sources and objectives before coaching can begin.';
 $string['constantonly'] = 'This first learner journey requires constant difficulty. Progressive and adaptive modes '
     . 'are not yet available.';
@@ -173,6 +177,7 @@ $string['invalidairesponse'] = 'The AI response does not match the expected ques
     . 'diagnostics.';
 $string['invalidaisource'] = 'The AI returned a reference that does not match any selected source. No question was '
     . 'accepted. The response details can be checked in the Moodle AI usage report.';
+$string['invalidcoachname'] = 'The coach name must contain at most 100 characters.';
 $string['invaliddifficulty'] = 'Choose a difficulty from 1 to 3.';
 $string['invalidhistorymode'] = 'Choose a valid activity retention mode.';
 $string['invalidlanguagelevel'] = 'Choose a language level from 1 to 6.';
@@ -287,6 +292,34 @@ $string['purgehistory'] = 'Purge expired coaching dialogue and summaries';
 $string['questionposition'] = 'Question {$a->current} of {$a->total}';
 $string['questionpreview'] = 'Question preview';
 $string['repeatedquestion'] = 'The AI repeated a previous question. Retry to request a new question.';
+$string['reportcol_attemptno'] = 'Attempt';
+$string['reportcol_dialogue'] = 'Retained dialogue';
+$string['reportcol_difficulty'] = 'Initial difficulty';
+$string['reportcol_explanation'] = 'Explanation';
+$string['reportcol_finished'] = 'Finished';
+$string['reportcol_historymode'] = 'Retention';
+$string['reportcol_languagelevels'] = 'Coach language level';
+$string['reportcol_outcome'] = 'Outcome';
+$string['reportcol_participant'] = 'Learner';
+$string['reportcol_position'] = 'Question number';
+$string['reportcol_progress'] = 'Completed / planned questions';
+$string['reportcol_progression'] = 'Question progression';
+$string['reportcol_question'] = 'Question';
+$string['reportcol_reflection'] = 'Coach feedback';
+$string['reportcol_started'] = 'Started';
+$string['reportcol_status'] = 'Status';
+$string['reportcol_userid'] = 'User ID';
+$string['reportdetails'] = 'View results';
+$string['reportempty'] = 'No accessible attempts in this activity.';
+$string['reportexport'] = 'Export as CSV';
+$string['reportnocontent'] = 'The content of this attempt was not retained or its retention period has elapsed. Only '
+    . 'general information remains available.';
+$string['reportnotice'] = 'Formative results for authorised attempts. Settings are those recorded during the attempt. '
+    . 'Multiple language levels may appear if wording settings changed during the dialogue. '
+    . 'Unrecorded historical values remain unknown.';
+$string['reportoverview'] = 'Back to results';
+$string['reportunknown'] = 'Not recorded';
+$string['results'] = 'Results';
 $string['resumeattempt'] = 'Resume my attempt';
 $string['retentiondays'] = 'Session data retention (days)';
 $string['retentiondays_help'] = 'Working data enables attempt resumption and expires after this many days without an '

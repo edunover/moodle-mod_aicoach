@@ -32,6 +32,7 @@ $string['aicoach:attempt'] = 'Utiliser le Coach IA';
 $string['aicoach:preview'] = 'Générer une question de prévisualisation pour l’enseignant';
 $string['aicoach:receivealerts'] = 'Recevoir les alertes de génération du Coach IA';
 $string['aicoach:view'] = 'Consulter une activité Coach IA';
+$string['aicoach:viewreports'] = 'Consulter et exporter les résultats des apprenants';
 $string['aicreditexhausted'] = 'Le fournisseur IA indique que le crédit API est épuisé. Demandez à l’administrateur '
     . 'de recharger le compte fournisseur, puis relancez la génération.';
 $string['aidisabled'] = 'La génération de texte IA est désactivée dans ce contexte.';
@@ -119,6 +120,9 @@ $string['chatvalidationadminhelp'] = 'Consultez le détail de l’appel dans le 
     . 'mode de débogage développeur fournit aussi le motif du refus, à l’écran ou dans '
     . 'les journaux selon la configuration Moodle.';
 $string['chatvalidationlearnerhelp'] = 'Si le problème se répète, signalez-le à votre enseignant.';
+$string['coachname'] = 'Nom du coach';
+$string['coachname_help'] = 'Nom affiché dans l’en-tête et les bulles du chat, indépendant du nom de l’activité. '
+    . 'Laissez vide pour utiliser le nom par défaut de la langue de l’interface.';
 $string['coachnotready'] = 'L’enseignant doit préparer les sources et les objectifs avant de démarrer le coach.';
 $string['constantonly'] = 'Ce premier parcours apprenant nécessite une progression constante. Les modes progressif et '
     . 'adaptatif restent à développer.';
@@ -187,6 +191,7 @@ $string['invalidairesponse'] = 'La réponse IA ne respecte pas le format attendu
 $string['invalidaisource'] = 'L’IA a renvoyé une référence qui ne correspond à aucune source sélectionnée. Aucune '
     . 'question n’a été acceptée. Le détail de la réponse est consultable dans le rapport '
     . 'd’utilisation IA de Moodle.';
+$string['invalidcoachname'] = 'Le nom du coach doit contenir au maximum 100 caractères.';
 $string['invaliddifficulty'] = 'Choisissez une difficulté de 1 à 3.';
 $string['invalidhistorymode'] = 'Choisissez un mode de conservation valide.';
 $string['invalidlanguagelevel'] = 'Choisissez un niveau de langage de 1 à 6.';
@@ -308,6 +313,34 @@ $string['purgehistory'] = 'Supprimer les dialogues et bilans arrivés à expirat
 $string['questionposition'] = 'Question {$a->current} sur {$a->total}';
 $string['questionpreview'] = 'Prévisualisation d’une question';
 $string['repeatedquestion'] = 'L’IA a répété une question déjà posée. Réessayez pour obtenir une nouvelle question.';
+$string['reportcol_attemptno'] = 'Tentative';
+$string['reportcol_dialogue'] = 'Dialogue conservé';
+$string['reportcol_difficulty'] = 'Difficulté initiale';
+$string['reportcol_explanation'] = 'Explication';
+$string['reportcol_finished'] = 'Fin';
+$string['reportcol_historymode'] = 'Conservation';
+$string['reportcol_languagelevels'] = 'Niveau de langage du coach';
+$string['reportcol_outcome'] = 'Bilan';
+$string['reportcol_participant'] = 'Apprenant';
+$string['reportcol_position'] = 'Numéro de question';
+$string['reportcol_progress'] = 'Questions terminées / prévues';
+$string['reportcol_progression'] = 'Progression des questions';
+$string['reportcol_question'] = 'Question';
+$string['reportcol_reflection'] = 'Retour du coach';
+$string['reportcol_started'] = 'Début';
+$string['reportcol_status'] = 'État';
+$string['reportcol_userid'] = 'Identifiant utilisateur';
+$string['reportdetails'] = 'Consulter le bilan';
+$string['reportempty'] = 'Aucune tentative accessible dans cette activité.';
+$string['reportexport'] = 'Exporter en CSV';
+$string['reportnocontent'] = 'Le contenu de cette tentative n’est pas conservé ou sa durée de conservation est '
+    . 'dépassée. Seules les informations générales restent disponibles.';
+$string['reportnotice'] = 'Résultats formatifs des tentatives autorisées. Les paramètres sont ceux enregistrés '
+    . 'pendant la tentative. Plusieurs niveaux de langage peuvent apparaître si le réglage a '
+    . 'changé en cours de dialogue. Les données anciennes non enregistrées restent inconnues.';
+$string['reportoverview'] = 'Retour aux résultats';
+$string['reportunknown'] = 'Non enregistré';
+$string['results'] = 'Résultats';
 $string['resumeattempt'] = 'Reprendre ma tentative';
 $string['retentiondays'] = 'Conservation des données de session (jours)';
 $string['retentiondays_help'] = 'Les données de travail permettent de reprendre une tentative. Elles expirent après '

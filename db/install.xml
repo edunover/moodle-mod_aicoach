@@ -19,6 +19,7 @@
         <FIELD NAME="retentiondays" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="30" SEQUENCE="false" />
         <FIELD NAME="maxfollowups" TYPE="int" LENGTH="2" NOTNULL="true" SEQUENCE="false" DEFAULT="3" />
         <FIELD NAME="languagelevel" TYPE="int" LENGTH="1" NOTNULL="true" SEQUENCE="false" DEFAULT="5" />
+        <FIELD NAME="coachname" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" DEFAULT="" />
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id" />
@@ -59,6 +60,7 @@
         <FIELD NAME="historymode" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="16" DEFAULT="summary" />
         <FIELD NAME="retentiondays" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="4" DEFAULT="30" />
         <FIELD NAME="maxfollowups" TYPE="int" LENGTH="2" NOTNULL="true" SEQUENCE="false" DEFAULT="3" />
+        <FIELD NAME="languagelevels" TYPE="text" NOTNULL="false" SEQUENCE="false" />
         <FIELD NAME="summary" TYPE="text" NOTNULL="false" SEQUENCE="false" />
         <FIELD NAME="timecreated" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
         <FIELD NAME="timemodified" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />

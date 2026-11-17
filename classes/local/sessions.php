@@ -119,6 +119,7 @@ final class sessions {
             $attempt = (object) ($where + [
                 'attemptno' => $total + 1, 'status' => 'active', 'startkey' => $key,
                 'fingerprint' => $snapshot['fingerprint'], 'language' => $snapshot['language'],
+                'languagelevels' => json_encode([$question['languagelevel']]),
                 'questioncount' => $activity->maxquestions, 'maxfollowups' => $snapshot['maxfollowups'],
                 'answered' => 0, 'revision' => 0,
                 'difficulty' => $activity->difficulty, 'initialdifficulty' => $activity->difficulty,
@@ -222,6 +223,7 @@ final class sessions {
                 }
                 return;
             }
+            self::record_language_level($attempt, $result['languagelevel']);
             $dialogue[count($dialogue) - 1]['reflection'] = $result['reflection'];
             $turn->dialogue = json_encode($dialogue, JSON_UNESCAPED_UNICODE);
             $turn->feedback = json_encode($result, JSON_UNESCAPED_UNICODE);
@@ -262,6 +264,7 @@ final class sessions {
         learner_access::unchanged($cmid, $attempt);
         $data = [
             'id' => $attempt->id, 'attemptno' => $attempt->attemptno, 'status' => $attempt->status,
+            'coachname' => coach_identity::name((int) $attempt->aicoachid),
             'revision' => $attempt->revision, 'questioncount' => $attempt->questioncount, 'answered' => $attempt->answered,
         ];
         $data['turns'] = [];
@@ -371,9 +374,25 @@ final class sessions {
         if ($question === null) {
             self::finish($attempt, 'interrupted');
         } else {
+            self::record_language_level($attempt, $question['languagelevel']);
             self::insert_question($attempt, $question);
+            $DB->set_field('aicoach_attempts', 'languagelevels', $attempt->languagelevels, ['id' => $attempt->id]);
         }
         $transaction->allow_commit();
+    }
+
+    /**
+     * Retain each language level actually used by a validated generation, including an unknown legacy period.
+     *
+     * @param \stdClass $attempt Mutable attempt saved by advance().
+     * @param int $level Applied wording level.
+     */
+    private static function record_language_level(\stdClass $attempt, int $level): void {
+        $levels = json_decode($attempt->languagelevels ?? 'null', true) ?? [null];
+        if (!in_array($level, $levels, true)) {
+            $levels[] = $level;
+        }
+        $attempt->languagelevels = json_encode($levels);
     }
 
     /**

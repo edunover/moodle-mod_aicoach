@@ -54,4 +54,11 @@ if (has_capability('mod/aicoach:attempt', $context) && !isguestuser()) {
         'get'
     );
 }
+if (has_capability('mod/aicoach:viewreports', $context)) {
+    echo $OUTPUT->single_button(
+        new moodle_url('/mod/aicoach/report.php', ['id' => $id]),
+        get_string('results', 'mod_aicoach'),
+        'get'
+    );
+}
 echo $OUTPUT->footer();

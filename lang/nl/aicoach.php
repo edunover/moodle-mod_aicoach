@@ -32,6 +32,7 @@ $string['aicoach:attempt'] = 'AI Coach gebruiken';
 $string['aicoach:preview'] = 'Een vraagvoorbeeld voor de leraar genereren';
 $string['aicoach:receivealerts'] = 'Meldingen over AI Coach-generatie ontvangen';
 $string['aicoach:view'] = 'Een AI Coach-activiteit bekijken';
+$string['aicoach:viewreports'] = 'Resultaten van deelnemers bekijken en exporteren';
 $string['aicreditexhausted'] = 'Volgens de AI-provider is het API-tegoed opgebruikt. Vraag de beheerder om het '
     . 'provideraccount aan te vullen en start daarna de generatie opnieuw.';
 $string['aidisabled'] = 'AI-tekstgeneratie is uitgeschakeld in deze context.';
@@ -115,6 +116,9 @@ $string['chatvalidationadminhelp'] = 'Open de details van de aanvraag in het rap
     . 'op ontwikkelaarsniveau toont ook de reden van de weigering op het scherm of in '
     . 'de logboeken, afhankelijk van de Moodle-configuratie.';
 $string['chatvalidationlearnerhelp'] = 'Meld het aan uw leraar als het probleem zich herhaalt.';
+$string['coachname'] = 'Naam van de coach';
+$string['coachname_help'] = 'Naam in de chatkop en de berichten van de coach, los van de activiteitsnaam. Laat leeg '
+    . 'voor de standaardnaam in de interfacetaal.';
 $string['coachnotready'] = 'Uw leraar moet bronnen en leerdoelen voorbereiden voordat het coachen kan beginnen.';
 $string['constantonly'] = 'Dit eerste leertraject vereist een constante moeilijkheidsgraad. De oplopende en adaptieve '
     . 'modi zijn nog niet beschikbaar.';
@@ -184,6 +188,7 @@ $string['invalidairesponse'] = 'Het AI-antwoord voldoet niet aan het verwachte v
 $string['invalidaisource'] = 'De AI heeft een verwijzing teruggestuurd die niet overeenkomt met een geselecteerde '
     . 'bron. Er is geen vraag aanvaard. De antwoorddetails zijn te bekijken in het rapport '
     . 'over AI-gebruik in Moodle.';
+$string['invalidcoachname'] = 'De naam van de coach mag maximaal 100 tekens bevatten.';
 $string['invaliddifficulty'] = 'Kies een moeilijkheidsgraad van 1 tot 3.';
 $string['invalidhistorymode'] = 'Kies een geldige bewaarmodus voor de activiteit.';
 $string['invalidlanguagelevel'] = 'Kies een taalniveau van 1 tot 6.';
@@ -305,6 +310,34 @@ $string['questionposition'] = 'Vraag {$a->current} van {$a->total}';
 $string['questionpreview'] = 'Vraagvoorbeeld';
 $string['repeatedquestion'] = 'De AI heeft een eerdere vraag herhaald. Probeer het opnieuw om een nieuwe vraag aan te '
     . 'vragen.';
+$string['reportcol_attemptno'] = 'Poging';
+$string['reportcol_dialogue'] = 'Bewaard gesprek';
+$string['reportcol_difficulty'] = 'Beginniveau';
+$string['reportcol_explanation'] = 'Uitleg';
+$string['reportcol_finished'] = 'Beëindigd';
+$string['reportcol_historymode'] = 'Bewaring';
+$string['reportcol_languagelevels'] = 'Taalniveau van de coach';
+$string['reportcol_outcome'] = 'Resultaat';
+$string['reportcol_participant'] = 'Deelnemer';
+$string['reportcol_position'] = 'Vraagnummer';
+$string['reportcol_progress'] = 'Afgeronde / geplande vragen';
+$string['reportcol_progression'] = 'Vraagprogressie';
+$string['reportcol_question'] = 'Vraag';
+$string['reportcol_reflection'] = 'Feedback van de coach';
+$string['reportcol_started'] = 'Gestart';
+$string['reportcol_status'] = 'Status';
+$string['reportcol_userid'] = 'Gebruikers-ID';
+$string['reportdetails'] = 'Resultaten bekijken';
+$string['reportempty'] = 'Geen toegankelijke pogingen in deze activiteit.';
+$string['reportexport'] = 'Exporteren als CSV';
+$string['reportnocontent'] = 'De inhoud van deze poging is niet bewaard of de bewaartermijn is verstreken. Alleen '
+    . 'algemene informatie blijft beschikbaar.';
+$string['reportnotice'] = 'Formatieve resultaten van toegankelijke pogingen. De instellingen zijn tijdens de poging '
+    . 'vastgelegd. Meerdere taalniveaus kunnen verschijnen als de instelling tijdens het gesprek '
+    . 'is gewijzigd. Niet-geregistreerde historische waarden blijven onbekend.';
+$string['reportoverview'] = 'Terug naar de resultaten';
+$string['reportunknown'] = 'Niet geregistreerd';
+$string['results'] = 'Resultaten';
 $string['resumeattempt'] = 'Mijn poging hervatten';
 $string['retentiondays'] = 'Bewaartermijn voor sessiegegevens (dagen)';
 $string['retentiondays_help'] = 'Werkgegevens maken het hervatten van een poging mogelijk en vervallen na dit aantal '

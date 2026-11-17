@@ -109,3 +109,16 @@ function aicoach_delete_instance(int $id): bool {
     $DB->delete_records('aicoach', ['id' => $id]);
     return true;
 }
+
+/**
+ * Add the teacher report to the activity navigation, without showing it to learners.
+ *
+ * @param settings_navigation $settings Moodle settings navigation.
+ * @param navigation_node $node Activity settings node.
+ */
+function aicoach_extend_settings_navigation(settings_navigation $settings, navigation_node $node): void {
+    $cm = $settings->get_page()->cm;
+    if (has_capability('mod/aicoach:viewreports', $cm->context)) {
+        $node->add(get_string('results', 'mod_aicoach'), new moodle_url('/mod/aicoach/report.php', ['id' => $cm->id]));
+    }
+}

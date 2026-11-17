@@ -43,6 +43,10 @@ class mod_aicoach_mod_form extends moodleform_mod {
         $mform->setType('name', PARAM_TEXT);
         $mform->addRule('name', null, 'required', null, 'client');
         $mform->addRule('name', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
+        $mform->addElement('text', 'coachname', get_string('coachname', 'mod_aicoach'), ['size' => '40']);
+        $mform->setType('coachname', PARAM_TEXT);
+        $mform->addRule('coachname', get_string('maximumchars', '', 100), 'maxlength', 100, 'client');
+        $mform->addHelpButton('coachname', 'coachname', 'mod_aicoach');
         $this->standard_intro_elements();
         $mform->addElement('static', 'scaffoldnotice', '', get_string('scaffoldnotice', 'mod_aicoach'));
         foreach (['maxattempts' => 3, 'maxquestions' => 10, 'maxfollowups' => 3] as $field => $default) {
