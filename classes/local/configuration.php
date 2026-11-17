@@ -24,10 +24,25 @@ namespace mod_aicoach\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class configuration {
+    /** @var int Clear everyday adult language for new and upgraded activities. */
+    public const DEFAULT_LANGUAGE_LEVEL = 5;
     /** @var string[] Allowed progression policies. */
     public const PROGRESSIONS = ['constant', 'progressive', 'adaptive'];
     /** @var string[] Planned activity retention policies, not core AI logging settings. */
     public const HISTORYMODES = ['none', 'summary', 'full'];
+
+    /**
+     * Read the administrator's default for new activities, with a safe fallback for absent or invalid settings.
+     *
+     * @return int Valid language level from 1 to 6.
+     */
+    public static function default_language_level(): int {
+        $level = get_config('mod_aicoach', 'defaultlanguagelevel');
+        if (filter_var($level, FILTER_VALIDATE_INT) === false || $level < 1 || $level > 6) {
+            return self::DEFAULT_LANGUAGE_LEVEL;
+        }
+        return (int) $level;
+    }
 
     /**
      * Validate persisted configuration without silently changing invalid input.
@@ -56,6 +71,10 @@ final class configuration {
         $followups = $data['maxfollowups'] ?? 3;
         if (filter_var($followups, FILTER_VALIDATE_INT) === false || $followups < 0 || $followups > 10) {
             $errors['maxfollowups'] = 'invalidmaxfollowups';
+        }
+        $languagelevel = array_key_exists('languagelevel', $data) ? $data['languagelevel'] : self::DEFAULT_LANGUAGE_LEVEL;
+        if (filter_var($languagelevel, FILTER_VALIDATE_INT) === false || $languagelevel < 1 || $languagelevel > 6) {
+            $errors['languagelevel'] = 'invalidlanguagelevel';
         }
         return $errors;
     }

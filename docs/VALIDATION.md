@@ -1,5 +1,48 @@
 # Vérifications des 16 et 17 novembre 2026
 
+## Version 0.3.4-dev : niveaux de langage et défaut administrateur
+
+[Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44103075574), sur le commit
+`45127dc05f03f0234f15fe56bf5dfbdcd309253d` de la [pull request n° 13](https://github.com/edunover/moodle-mod_aicoach/pull/13).
+
+| Moodle réellement installé | PHP réellement testé | Résultat PHPUnit par combinaison |
+| --- | --- | --- |
+| 4.5.16+ | 8.1.34, 8.2.35, 8.3.36 | 145 tests, 1 072 assertions : OK |
+| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 145 tests, 1 132 assertions : OK |
+| 5.1.9+ | 8.2.35, 8.3.36, 8.4.27 | 145 tests, 1 132 assertions : OK |
+| 5.2.5+ | 8.3.36, 8.4.27 | 145 tests, 1 132 assertions : OK |
+| 5.3.1+ | 8.3.36, 8.4.27 | 145 tests, 1 132 assertions : OK |
+
+Les 13 combinaisons ont réussi installation, syntaxe PHP/JS, code Moodle, PHPDoc, structure et PHPUnit, soit
+1 885 exécutions de tests. Les 145 méthodes sont réparties dans 18 fichiers. Le job Chromium a réussi ses 13 tests.
+Les 14 jobs sont au vert. Les appels IA sont simulés et ne consomment aucun crédit fournisseur.
+
+Les contrôles ajoutés vérifient :
+
+- les six niveaux autorisés et le rejet des valeurs hors limites, fractionnaires, vides ou nulles ;
+- le défaut administrateur pour la création, le choix explicite de l’enseignant et la conservation des activités
+  existantes quand le défaut du site change ou qu’une mise à jour omet le champ ;
+- le retour au niveau 5 si le réglage du site est absent ou invalide ;
+- les six options et la valeur sélectionnée dans le véritable formulaire Moodle, séparément des trois difficultés ;
+- la transmission de chaque niveau à la prévisualisation, à la première question et au coaching, sans changer
+  la langue demandée, la difficulté ni le contrôle des citations ;
+- le rejet d’un ancien jeton de prévisualisation après changement de niveau ;
+- la migration d’une activité existante vers le niveau 5 et la reprise intacte de sa tentative ;
+- l’application d’un changement de niveau au prochain message d’une tentative en cours, sans changer sa question
+  initiale ni créer de tentative supplémentaire.
+
+Les libellés utilisent 6–10 ans, 10–15 ans, 15–18 ans, 18–23 ans, adulte en langage courant et adulte en langage
+académique. Les âges sont des repères de rédaction. Le statut français est « Arrêtée ».
+
+Vérifications locales : syntaxe de 58 fichiers PHP propres au plugin, 13 contrôles autonomes, 180 clés FR/EN
+concordantes et ordonnées, schéma XML et diff sans erreur d’espacement. La migration `2026111701` ajoute
+`aicoach.languagelevel`, avec 5 pour les activités existantes. Le défaut du site concerne les nouvelles activités.
+Après le commit testé, seuls ce rapport et les instructions d’essai manuel ont été complétés.
+
+**Limite :** les tests confirment les consignes transmises et le comportement du logiciel ; la qualité du registre
+effectivement produit par le modèle doit être relue avec le fournisseur réel. Le propriétaire a confirmé le bon
+fonctionnement du parcours précédent avant cette modification. [Essai des profils et du défaut](LEARNER_SESSION.md#essai-du-réglage-de-langage).
+
 ## Version 0.3.3-dev : erreurs apprenant, citations et passage à la question suivante
 
 [Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44092241643), sur le commit

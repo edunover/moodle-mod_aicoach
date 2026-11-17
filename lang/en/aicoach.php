@@ -100,6 +100,10 @@ $string['chatthinking'] = 'The coach is analysing your answer…';
 $string['coachnotready'] = 'Your teacher must prepare sources and objectives before coaching can begin.';
 $string['constantonly'] = 'This first learner journey requires constant difficulty. Progressive and adaptive modes are not '
     . 'yet available.';
+$string['defaultlanguagelevel'] = 'Default language level';
+$string['defaultlanguagelevel_desc'] = 'Level proposed when creating an AI Coach activity. Teachers can change it in '
+    . 'the activity settings. This setting does not change existing activities. The initial value is '
+    . '5 — Adult: everyday language.';
 $string['difficulty'] = 'Initial difficulty';
 $string['easy'] = 'Easy';
 $string['emptysource'] = 'A selected source has no extractable text. Check for empty content, hidden '
@@ -140,6 +144,7 @@ $string['invalidaisource'] = 'The AI returned a reference that does not match an
     . 'accepted. The response details can be checked in the Moodle AI usage report.';
 $string['invaliddifficulty'] = 'Choose a difficulty from 1 to 3.';
 $string['invalidhistorymode'] = 'Choose a valid activity retention mode.';
+$string['invalidlanguagelevel'] = 'Choose a language level from 1 to 6.';
 $string['invalidlearneranswer'] = 'Enter an answer containing 1 to 4,000 characters.';
 $string['invalidmaxattempts'] = 'Enter an integer between 0 and 100.';
 $string['invalidmaxfollowups'] = 'Choose a whole number of follow-up questions from 0 to 10.';
@@ -149,6 +154,19 @@ $string['invalidobjectives'] = 'Enter the learning objectives, using a shorter t
 $string['invalidprogression'] = 'Choose a valid progression mode.';
 $string['invalidprompt'] = 'The prompt must contain between 1 and 60000 bytes.';
 $string['invalidretentiondays'] = 'Enter a duration from 1 to 3,650 days.';
+$string['languagelevel'] = 'Coach language level';
+$string['languagelevel_1'] = '1 — Ages 6–10';
+$string['languagelevel_2'] = '2 — Ages 10–15';
+$string['languagelevel_3'] = '3 — Ages 15–18';
+$string['languagelevel_4'] = '4 — Ages 18–23';
+$string['languagelevel_5'] = '5 — Adult: everyday language';
+$string['languagelevel_6'] = '6 — Adult: academic language';
+$string['languagelevel_help'] = 'Adjusts vocabulary, sentence length and explanations in questions, follow-ups, hints '
+    . 'and feedback. Learning difficulty is configured separately. Ages are writing guides: choose according to your '
+    . 'audience’s needs. The adult levels describe language registers, not qualifications. '
+    . 'The site administrator chooses the default. '
+    . 'Changes apply to future messages, including in ongoing attempts; existing exchanges remain unchanged. '
+    . 'The teacher preview also uses this setting.';
 $string['learnercoach'] = 'Open the coach';
 $string['maxattempts'] = 'Maximum attempts';
 $string['maxattempts_help'] = '0 means unlimited; otherwise, from 1 to 100. A started attempt counts even '

@@ -1,4 +1,4 @@
-# Premier parcours apprenant socratique — 0.3.3-dev
+# Premier parcours apprenant socratique — 0.3.4-dev
 
 ## Comportement
 
@@ -20,10 +20,51 @@ Cette première étape nécessite une progression **constante**. Les modes crois
 refuse explicitement leur utilisation dans ce parcours. Le niveau facile/moyen/difficile choisi par l’enseignant s’applique
 aux questions initiales ; les relances peuvent reformuler ou simplifier pour guider l’apprenant.
 
+## Niveau de langage
+
+Le paramètre **Niveau de langage du coach** se règle dans chaque activité. Il est distinct de la difficulté pédagogique.
+Il guide les questions initiales, relances, indices et retours, ainsi que la prévisualisation enseignant et ses éléments
+de réponse. Les preuves citées conservent leur formulation originale.
+
+| Niveau | Repère proposé | Formulation demandée |
+| --- | --- | --- |
+| 1 | 6–10 ans | Mots simples, phrases très courtes, une idée par phrase, termes indispensables expliqués. |
+| 2 | 10–15 ans | Vocabulaire courant, phrases courtes, liens explicites, introduction des termes de la matière. |
+| 3 | 15–18 ans | Vocabulaire disciplinaire progressif, phrases directes, notions abstraites clarifiées. |
+| 4 | 18–23 ans | Vocabulaire disciplinaire précis, raisonnement structuré, termes spécialisés expliqués si nécessaire. |
+| 5 | Adulte — langage courant | Formulation claire, directe et respectueuse, jargon expliqué, sans infantilisation. |
+| 6 | Adulte — langage académique | Terminologie rigoureuse, distinctions conceptuelles, précision sans complexité inutile. |
+
+L’administrateur choisit **Niveau de langage par défaut** dans **Administration du site > Plugins > Modules d’activité > Coach IA**.
+La valeur initiale est 5. Ce choix préremplit les nouvelles activités ; l’enseignant peut le modifier dans chacune d’elles.
+Changer le défaut du site ne modifie pas les activités existantes. Un réglage absent ou invalide revient au niveau 5.
+
+Les âges sont des repères pour l’enseignant ; ils ne sont pas déduits du profil de
+l’apprenant. Les registres adultes ne constituent pas un classement par diplôme ou capacité. Ce réglage ne remplace pas
+une évaluation de lisibilité et ne garantit pas que chaque réponse du modèle respecte parfaitement le registre demandé.
+Aux âges de transition, l’enseignant choisit le profil selon l’aisance de lecture du groupe.
+
+Une modification s’applique à la prochaine génération, y compris dans une tentative en cours. Les questions et messages
+déjà affichés restent inchangés. Les objectifs, sources, critères d’appréciation et compteurs ne sont pas modifiés.
+Après une modification, recharger la préparation enseignant avant de demander une nouvelle prévisualisation.
+
+### Essai du réglage de langage
+
+1. Dans l’administration du plugin, choisir le défaut **2 — 10–15 ans**. Créer une activité : le niveau 2 doit être proposé.
+2. Dans cette activité, choisir le niveau 6 et enregistrer. Passer le défaut du site à 1 : l’activité conserve le niveau 6,
+   et une nouvelle activité propose le niveau 1.
+3. Pour les mêmes sources, objectifs et difficulté, comparer une prévisualisation au niveau 1 et une au niveau 6.
+   Relire le vocabulaire et les phrases ; vérifier que les citations restent identiques à la source.
+4. Commencer une tentative, puis changer le niveau de l’activité. Le prochain message doit suivre la nouvelle consigne,
+   sans modifier les anciens échanges, le compteur ni la possibilité de reprendre la tentative.
+
+Ces générations manuelles utilisent le fournisseur du site et peuvent consommer du crédit API.
+
 ## Mise à jour et essai
 
 1. Installer comme mise à jour et terminer Administration du site > Notifications. La migration ajoute les tentatives,
    les échanges et une durée de conservation (30 jours par défaut), sans supprimer les sources ni les paramètres.
+   Depuis la 0.3.3, seul le champ de niveau de langage est ajouté, avec 5 pour les activités existantes.
 2. Préparer les sources et objectifs avec un enseignant. Choisir une progression constante, trois questions et deux tentatives.
 3. Entrer avec un vrai compte étudiant inscrit au cours, ouvrir le coach, accepter la politique IA et commencer.
 4. Répondre partiellement : vérifier que le tuteur pose une seule question adaptée. Répondre « je ne sais pas », puis

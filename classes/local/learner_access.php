@@ -84,6 +84,8 @@ final class learner_access {
         $snapshot['fingerprint'] = hash('sha256', json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         // Keep the 0.3.0 fingerprint stable; this new setting is compared separately on resume.
         $snapshot['maxfollowups'] = (int) ($activity->maxfollowups ?? 3);
+        // Wording can be adjusted during an attempt without changing its learning goals or progress.
+        $snapshot['languagelevel'] = (int) ($activity->languagelevel ?? configuration::DEFAULT_LANGUAGE_LEVEL);
         return $snapshot;
     }
 
