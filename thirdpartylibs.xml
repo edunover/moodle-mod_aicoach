@@ -11,14 +11,4 @@
     <copyrights><copyright>2013-2026 Sébastien Malot and contributors</copyright></copyrights>
     <customised/>
   </library>
-  <library>
-    <location>pix</location>
-    <name>Bootstrap Icons robot</name>
-    <description>Robot activity icon; white fill and scalable dimensions for Moodle.</description>
-    <version>1.13.1</version>
-    <license>MIT</license>
-    <repository>https://github.com/twbs/icons</repository>
-    <copyrights><copyright>2019-2024 The Bootstrap Authors</copyright></copyrights>
-    <customised/>
-  </library>
 </libraries>
