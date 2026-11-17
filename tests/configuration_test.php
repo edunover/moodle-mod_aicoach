@@ -78,7 +78,7 @@ final class configuration_test extends \basic_testcase {
     }
 
     /**
-     * All six wording levels are valid; invalid values cannot silently fall back to a different audience.
+     * All four wording profiles are valid; invalid values cannot silently fall back to a different audience.
      */
     public function test_language_levels(): void {
         $base = [
@@ -86,10 +86,10 @@ final class configuration_test extends \basic_testcase {
             'progression' => 'constant', 'historymode' => 'summary',
         ];
         $this->assertSame([], configuration::errors($base));
-        foreach ([1, 2, 3, 4, 5, 6, '1', '6'] as $value) {
+        foreach ([11, 12, 13, 14, '11', '14'] as $value) {
             $this->assertSame([], configuration::errors($base + ['languagelevel' => $value]));
         }
-        foreach ([0, 7, -1, '1.5', '', 'academic', null] as $value) {
+        foreach ([0, 1, 2, 3, 4, 5, 6, 10, 15, -1, '11.5', '', 'academic', null] as $value) {
             $this->assertSame(
                 ['languagelevel' => 'invalidlanguagelevel'],
                 configuration::errors($base + ['languagelevel' => $value])

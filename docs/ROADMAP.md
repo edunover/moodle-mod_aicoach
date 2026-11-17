@@ -10,7 +10,7 @@ Structure, configuration, inventaire enseignant, adaptateur IA natif, règles pu
 - Extraction, prévisualisation, empreintes et contrôles des droits du lecteur courant : implémenté.
 - Objectifs saisis par l’enseignant, génération d’une question, réponse attendue et citation vérifiée : implémenté. La proposition automatique d’objectifs reste à développer.
 - Tests automatisés : 53 tests par combinaison, 13 combinaisons réussies. Sélection inter-cours refusée, suppression de sources, contenus masqués/restreints, limites de volume, formulaires, migration et génération simulée. Voir [le rapport](VALIDATION.md).
-- Essai connecté et relecture pédagogique avec OpenAI : en attente de l’accès à l’instance Moodle de test.
+- Essais manuels avec OpenAI réalisés par le propriétaire ; évaluation systématique de la qualité pédagogique encore à compléter.
 
 La préparation est réservée à l’enseignant. Avant ouverture du parcours apprenant, chaque extraction devra réévaluer ses propres droits : un apprenant ne peut recevoir aucun contenu qu’il n’est pas autorisé à lire.
 
@@ -45,7 +45,7 @@ des relances avec un modèle réel et l’interface restent à vérifier sur une
 
 ## 4 — Intégration Moodle à compléter
 
-- Rapport enseignant, groupes imposés et capacités, export CSV : implémentés en 0.3.6-dev.
+- Rapport enseignant, groupes imposés et capacités, export CSV : implémentés en 0.3.6-dev. Résultats et export confirmés fonctionnels par le propriétaire le 17 novembre 2026.
 - Sauvegarde/restauration et contrôle de l’inclusion des données utilisateur.
 - Achèvement et éventuelle intégration au carnet de notes, avec une portée formative explicite.
 - Étendre les sources au-delà des Pages, Livres et Fichiers PDF après validation de leurs droits d’accès.
@@ -58,3 +58,11 @@ des relances avec un modèle réel et l’interface restent à vérifier sur une
 - Documentation enseignant/administrateur, langues FR/NL/EN, tests de mise à jour et désinstallation.
 
 Les PDF locaux des ressources Fichier sont déjà extraits. Les H5P, SCORM, vidéos et ressources externes restent à développer. Aucun moteur d'analyse universel n'est annoncé.
+
+## Priorités après les essais de 0.3.6
+
+1. Préparer les quatre profils de langage, avec migration et conservation de l’historique (0.3.7).
+2. Activer les progressions croissante et adaptative dans les tentatives persistantes.
+3. Sauvegarder/restaurer et dupliquer une activité en remappant ses sources et ses données utilisateur facultatives.
+4. Ajouter des règles d’achèvement formatives ; décider séparément de l’utilité d’une note.
+5. Étendre les sources et le suivi de consommation, puis compléter l’accessibilité et les essais pédagogiques avant bêta.

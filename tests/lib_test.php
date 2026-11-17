@@ -33,7 +33,7 @@ namespace mod_aicoach;
  */
 final class lib_test extends \advanced_testcase {
     /**
-     * Site defaults affect only new activities without an explicit teacher choice; malformed defaults fall back to five.
+     * Site defaults affect new activities without an explicit choice; invalid defaults fall back to Adult.
      */
     public function test_site_language_default_preserves_activity_choices(): void {
         global $CFG, $DB;
@@ -41,27 +41,27 @@ final class lib_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
-        $this->assertSame(5, \mod_aicoach\local\configuration::default_language_level());
-        for ($level = 1; $level <= 6; $level++) {
+        $this->assertSame(13, \mod_aicoach\local\configuration::default_language_level());
+        foreach ([11, 12, 13, 14] as $level) {
             set_config('defaultlanguagelevel', $level, 'mod_aicoach');
             $this->assertSame($level, \mod_aicoach\local\configuration::default_language_level());
         }
-        set_config('defaultlanguagelevel', 2, 'mod_aicoach');
+        set_config('defaultlanguagelevel', 12, 'mod_aicoach');
         $first = $this->getDataGenerator()->create_module('aicoach', ['course' => $course->id]);
-        $chosen = $this->getDataGenerator()->create_module('aicoach', ['course' => $course->id, 'languagelevel' => 6]);
-        $this->assertEquals(2, $DB->get_field('aicoach', 'languagelevel', ['id' => $first->id]));
-        $this->assertEquals(6, $DB->get_field('aicoach', 'languagelevel', ['id' => $chosen->id]));
-        set_config('defaultlanguagelevel', 3, 'mod_aicoach');
+        $chosen = $this->getDataGenerator()->create_module('aicoach', ['course' => $course->id, 'languagelevel' => 14]);
+        $this->assertEquals(12, $DB->get_field('aicoach', 'languagelevel', ['id' => $first->id]));
+        $this->assertEquals(14, $DB->get_field('aicoach', 'languagelevel', ['id' => $chosen->id]));
+        set_config('defaultlanguagelevel', 13, 'mod_aicoach');
         $third = $this->getDataGenerator()->create_module('aicoach', ['course' => $course->id]);
-        $this->assertEquals(3, $DB->get_field('aicoach', 'languagelevel', ['id' => $third->id]));
+        $this->assertEquals(13, $DB->get_field('aicoach', 'languagelevel', ['id' => $third->id]));
         $first->instance = $first->id;
         unset($first->languagelevel);
         $this->assertTrue(aicoach_update_instance($first));
-        $this->assertEquals(2, $DB->get_field('aicoach', 'languagelevel', ['id' => $first->id]));
-        $this->assertEquals(6, $DB->get_field('aicoach', 'languagelevel', ['id' => $chosen->id]));
-        foreach ([0, 7, '', '1.5', 'invalid'] as $value) {
+        $this->assertEquals(12, $DB->get_field('aicoach', 'languagelevel', ['id' => $first->id]));
+        $this->assertEquals(14, $DB->get_field('aicoach', 'languagelevel', ['id' => $chosen->id]));
+        foreach ([0, 1, 5, 6, 10, 15, '', '11.5', 'invalid'] as $value) {
             set_config('defaultlanguagelevel', $value, 'mod_aicoach');
-            $this->assertSame(5, \mod_aicoach\local\configuration::default_language_level());
+            $this->assertSame(13, \mod_aicoach\local\configuration::default_language_level());
         }
     }
 
@@ -76,13 +76,13 @@ final class lib_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $activity = $this->getDataGenerator()->create_module('aicoach', ['course' => $course->id]);
         $this->assertTrue($DB->record_exists('aicoach', ['id' => $activity->id]));
-        $this->assertEquals(5, $DB->get_field('aicoach', 'languagelevel', ['id' => $activity->id]));
+        $this->assertEquals(13, $DB->get_field('aicoach', 'languagelevel', ['id' => $activity->id]));
         $activity->instance = $activity->id;
         $activity->difficulty = 3;
-        $activity->languagelevel = 6;
+        $activity->languagelevel = 14;
         $this->assertTrue(aicoach_update_instance($activity));
         $this->assertEquals(3, $DB->get_field('aicoach', 'difficulty', ['id' => $activity->id]));
-        $this->assertEquals(6, $DB->get_field('aicoach', 'languagelevel', ['id' => $activity->id]));
+        $this->assertEquals(14, $DB->get_field('aicoach', 'languagelevel', ['id' => $activity->id]));
         $this->assertTrue(aicoach_delete_instance($activity->id));
         $this->assertFalse(aicoach_delete_instance($activity->id));
     }

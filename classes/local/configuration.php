@@ -25,7 +25,9 @@ namespace mod_aicoach\local;
  */
 final class configuration {
     /** @var int Clear everyday adult language for new and upgraded activities. */
-    public const DEFAULT_LANGUAGE_LEVEL = 5;
+    public const DEFAULT_LANGUAGE_LEVEL = 13;
+    /** @var int[] New profile IDs deliberately do not reuse the six historical level IDs. */
+    public const LANGUAGE_PROFILES = [11, 12, 13, 14];
     /** @var string[] Allowed progression policies. */
     public const PROGRESSIONS = ['constant', 'progressive', 'adaptive'];
     /** @var string[] Planned activity retention policies, not core AI logging settings. */
@@ -34,11 +36,11 @@ final class configuration {
     /**
      * Read the administrator's default for new activities, with a safe fallback for absent or invalid settings.
      *
-     * @return int Valid language level from 1 to 6.
+     * @return int Valid profile identifier.
      */
     public static function default_language_level(): int {
         $level = get_config('mod_aicoach', 'defaultlanguagelevel');
-        if (filter_var($level, FILTER_VALIDATE_INT) === false || $level < 1 || $level > 6) {
+        if (filter_var($level, FILTER_VALIDATE_INT) === false || !in_array((int) $level, self::LANGUAGE_PROFILES, true)) {
             return self::DEFAULT_LANGUAGE_LEVEL;
         }
         return (int) $level;
@@ -73,7 +75,10 @@ final class configuration {
             $errors['maxfollowups'] = 'invalidmaxfollowups';
         }
         $languagelevel = array_key_exists('languagelevel', $data) ? $data['languagelevel'] : self::DEFAULT_LANGUAGE_LEVEL;
-        if (filter_var($languagelevel, FILTER_VALIDATE_INT) === false || $languagelevel < 1 || $languagelevel > 6) {
+        if (
+            filter_var($languagelevel, FILTER_VALIDATE_INT) === false
+            || !in_array((int) $languagelevel, self::LANGUAGE_PROFILES, true)
+        ) {
             $errors['languagelevel'] = 'invalidlanguagelevel';
         }
         $coachname = $data['coachname'] ?? '';

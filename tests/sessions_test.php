@@ -51,32 +51,35 @@ final class sessions_test extends \advanced_testcase {
     public function test_language_levels_reach_both_learner_prompts(): void {
         global $DB;
         [$activity, $page] = $this->fixture(['difficulty' => 3]);
-        for ($level = 1; $level <= 6; $level++) {
-            $DB->set_field('aicoach', 'languagelevel', $level, ['id' => $activity->id]);
-            $snapshot = learner_access::snapshot($activity->cmid, 'fr');
-            $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
-            $ai->expects($this->exactly(2))->method('generate')->with(
-                $this->anything(),
-                $this->anything(),
-                $this->callback(function (string $prompt) use ($level): bool {
-                    $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
-                    $this->assertSame($level, $data['languagelevel']);
-                    $this->assertSame('fr', $data['language']);
-                    if (isset($data['difficulty'])) {
-                        $this->assertSame(3, $data['difficulty']);
-                    }
-                    $this->assertStringContainsString('Niveau de langage ' . $level . ' sur 6.', $prompt);
-                    $this->assertStringContainsString('ni les critères de compréhension', $prompt);
-                    $this->assertStringContainsString('Ne présume pas que l’apprenant voit les sources internes', $prompt);
-                    $this->assertStringContainsString('the capacity we are looking for', $prompt);
-                    return true;
-                })
-            )->willReturnOnConsecutiveCalls($this->question($page), $this->coaching('hint', 'Quel lien faites-vous ?'));
-            $question = session_ai::question($snapshot, 3, [], $ai);
-            $dialogue = [['question' => $question['question'], 'answer' => 'Une tâche.']];
-            $result = session_ai::coach($snapshot, $question, $dialogue, $ai);
-            $this->assertSame(self::SOURCE, $result['quote']);
-            $this->assertSame('hint', $result['move']);
+        foreach (['fr', 'nl', 'en'] as $language) {
+            force_current_language($language);
+            foreach ([11, 12, 13, 14] as $level) {
+                $DB->set_field('aicoach', 'languagelevel', $level, ['id' => $activity->id]);
+                $snapshot = learner_access::snapshot($activity->cmid, $language);
+                $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+                $ai->expects($this->exactly(2))->method('generate')->with(
+                    $this->anything(),
+                    $this->anything(),
+                    $this->callback(function (string $prompt) use ($level, $language): bool {
+                        $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+                        $this->assertSame($level, $data['languagelevel']);
+                        $this->assertSame($language, $data['language']);
+                        if (isset($data['difficulty'])) {
+                            $this->assertSame(3, $data['difficulty']);
+                        }
+                        $this->assertStringContainsString(\mod_aicoach\local\language_style::instruction($level), $prompt);
+                        $this->assertStringContainsString('ni les critères de compréhension', $prompt);
+                        $this->assertStringContainsString('Ne présume pas que l’apprenant voit les sources internes', $prompt);
+                        $this->assertStringContainsString('the capacity we are looking for', $prompt);
+                        return true;
+                    })
+                )->willReturnOnConsecutiveCalls($this->question($page), $this->coaching('hint', 'Quel lien faites-vous ?'));
+                $question = session_ai::question($snapshot, 3, [], $ai);
+                $dialogue = [['question' => $question['question'], 'answer' => 'Une tâche.']];
+                $result = session_ai::coach($snapshot, $question, $dialogue, $ai);
+                $this->assertSame(self::SOURCE, $result['quote']);
+                $this->assertSame('hint', $result['move']);
+            }
         }
     }
 
@@ -94,9 +97,9 @@ final class sessions_test extends \advanced_testcase {
         set_config('version', 2026111700, 'mod_aicoach');
         $this->assertTrue(xmldb_aicoach_upgrade(2026111700));
         upgrade_finished();
-        $this->assertEquals(5, $DB->get_field('aicoach', 'languagelevel', ['id' => $activity->id]));
+        $this->assertEquals(13, $DB->get_field('aicoach', 'languagelevel', ['id' => $activity->id]));
         $this->assertSame($before, sessions::view($activity->cmid, $id));
-        $DB->set_field('aicoach', 'languagelevel', 1, ['id' => $activity->id]);
+        $DB->set_field('aicoach', 'languagelevel', 11, ['id' => $activity->id]);
         $this->assertSame($before, sessions::view($activity->cmid, $id));
         $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
         $ai->expects($this->once())->method('generate')->with(
@@ -104,7 +107,7 @@ final class sessions_test extends \advanced_testcase {
             $this->anything(),
             $this->callback(function (string $prompt): bool {
                 $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
-                $this->assertSame(1, $data['languagelevel']);
+                $this->assertSame(11, $data['languagelevel']);
                 return true;
             })
         )->willReturn($this->coaching('rephrase', 'Que fait une tâche ?'));
@@ -230,7 +233,7 @@ final class sessions_test extends \advanced_testcase {
      */
     public function test_recorded_language_levels(): void {
         global $DB;
-        [$activity, $page] = $this->fixture(['maxquestions' => 3, 'languagelevel' => 5]);
+        [$activity, $page] = $this->fixture(['maxquestions' => 3, 'languagelevel' => 13]);
         $ai = $this->generator(
             $this->question($page),
             $this->coaching(),
@@ -238,18 +241,29 @@ final class sessions_test extends \advanced_testcase {
             $this->coaching()
         );
         $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
-        $this->assertSame('[5]', $DB->get_field('aicoach_attempts', 'languagelevels', ['id' => $id]));
-        $DB->set_field('aicoach', 'languagelevel', 6, ['id' => $activity->id]);
+        $this->assertSame('[13]', $DB->get_field('aicoach_attempts', 'languagelevels', ['id' => $id]));
+        $DB->set_field('aicoach', 'languagelevel', 14, ['id' => $activity->id]);
         sessions::act($activity->cmid, $id, 0, 'answer', 'Le cron exécute les tâches.', $ai);
-        $this->assertSame('[5,6]', $DB->get_field('aicoach_attempts', 'languagelevels', ['id' => $id]));
-        $DB->set_field('aicoach', 'languagelevel', 1, ['id' => $activity->id]);
+        $this->assertSame('[13,14]', $DB->get_field('aicoach_attempts', 'languagelevels', ['id' => $id]));
+        $DB->set_field('aicoach', 'languagelevel', 11, ['id' => $activity->id]);
         $view = sessions::view($activity->cmid, $id);
         sessions::act($activity->cmid, $id, $view['revision'], 'next', '', $ai);
-        $this->assertSame('[5,6,1]', $DB->get_field('aicoach_attempts', 'languagelevels', ['id' => $id]));
+        $this->assertSame('[13,14,11]', $DB->get_field('aicoach_attempts', 'languagelevels', ['id' => $id]));
+        $DB->set_field('aicoach_attempts', 'languagelevels', '[5,6,null]', ['id' => $id]);
+        $state = sessions::view($activity->cmid, $id);
+        sessions::act(
+            $activity->cmid,
+            $id,
+            $state['revision'],
+            'answer',
+            'Une tâche.',
+            $this->generator($this->coaching('rephrase', 'Que fait une tâche ?'))
+        );
+        $this->assertSame('[5,6,null,11]', $DB->get_field('aicoach_attempts', 'languagelevels', ['id' => $id]));
         $DB->set_field('aicoach_attempts', 'languagelevels', null, ['id' => $id]);
         $view = sessions::view($activity->cmid, $id);
         sessions::act($activity->cmid, $id, $view['revision'], 'answer', 'Des tâches planifiées.', $ai);
-        $this->assertSame('[null,1]', $DB->get_field('aicoach_attempts', 'languagelevels', ['id' => $id]));
+        $this->assertSame('[null,11]', $DB->get_field('aicoach_attempts', 'languagelevels', ['id' => $id]));
     }
 
     /**

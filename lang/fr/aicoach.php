@@ -126,10 +126,10 @@ $string['coachname_help'] = 'Nom affiché dans l’en-tête et les bulles du cha
 $string['coachnotready'] = 'L’enseignant doit préparer les sources et les objectifs avant de démarrer le coach.';
 $string['constantonly'] = 'Ce premier parcours apprenant nécessite une progression constante. Les modes progressif et '
     . 'adaptatif restent à développer.';
-$string['defaultlanguagelevel'] = 'Niveau de langage par défaut';
-$string['defaultlanguagelevel_desc'] = 'Niveau proposé à la création d’une activité Coach IA. L’enseignant peut le '
-    . 'modifier dans les paramètres de l’activité. Ce réglage ne change pas les '
-    . 'activités existantes. La valeur initiale est 5 — Adulte : langage courant.';
+$string['defaultlanguagelevel'] = 'Profil de langage par défaut';
+$string['defaultlanguagelevel_desc'] = 'Profil proposé à la création d’une activité. L’enseignant peut le modifier. '
+    . 'Changer ce défaut ne modifie pas les activités existantes. Le choix initial '
+    . 'est Adulte.';
 $string['difficulty'] = 'Difficulté initiale';
 $string['easy'] = 'Facile';
 $string['emptysource'] = 'Une source sélectionnée ne contient aucun texte exploitable. Vérifiez les contenus vides, '
@@ -194,7 +194,7 @@ $string['invalidaisource'] = 'L’IA a renvoyé une référence qui ne correspon
 $string['invalidcoachname'] = 'Le nom du coach doit contenir au maximum 100 caractères.';
 $string['invaliddifficulty'] = 'Choisissez une difficulté de 1 à 3.';
 $string['invalidhistorymode'] = 'Choisissez un mode de conservation valide.';
-$string['invalidlanguagelevel'] = 'Choisissez un niveau de langage de 1 à 6.';
+$string['invalidlanguagelevel'] = 'Choisissez l’un des quatre profils de langage.';
 $string['invalidlearneranswer'] = 'Saisissez une réponse de 1 à 4 000 caractères.';
 $string['invalidmaxattempts'] = 'Saisissez un entier entre 0 et 100.';
 $string['invalidmaxfollowups'] = 'Choisissez un nombre entier de relances entre 0 et 10.';
@@ -204,20 +204,23 @@ $string['invalidobjectives'] = 'Précisez les objectifs pédagogiques et raccour
 $string['invalidprogression'] = 'Choisissez une progression valide.';
 $string['invalidprompt'] = 'Le texte transmis doit contenir entre 1 et 60000 octets.';
 $string['invalidretentiondays'] = 'Saisissez une durée de 1 à 3 650 jours.';
-$string['languagelevel'] = 'Niveau de langage du coach';
+$string['languagelevel'] = 'Profil de langage du coach';
 $string['languagelevel_1'] = '1 — 6–10 ans';
 $string['languagelevel_2'] = '2 — 10–15 ans';
 $string['languagelevel_3'] = '3 — 15–18 ans';
 $string['languagelevel_4'] = '4 — 18–23 ans';
 $string['languagelevel_5'] = '5 — Adulte : langage courant';
 $string['languagelevel_6'] = '6 — Adulte : langage académique';
-$string['languagelevel_help'] = 'Adapte le vocabulaire, la longueur des phrases et les explications dans les '
-    . 'questions, relances, indices et retours. La difficulté pédagogique se règle '
-    . 'séparément. Les âges sont des repères : choisissez selon les besoins du public. Les '
-    . 'deux niveaux adultes décrivent le registre de langage, pas le diplôme. Le niveau '
-    . 'proposé est choisi par l’administrateur du site. Toute modification s’applique aux '
-    . 'prochains messages, y compris dans une tentative en cours ; les échanges déjà '
-    . 'affichés restent tels quels. La prévisualisation enseignant suit aussi ce réglage.';
+$string['languagelevel_help'] = 'Adapte la formulation des questions, relances, indices et explications, sans changer '
+    . 'les objectifs ni la difficulté. Très accessible s’inspire du FALC mais ne constitue '
+    . 'pas une validation FALC. Enfant privilégie le concret ; Adulte le langage courant ; '
+    . 'Académique la précision disciplinaire. Le choix ne suppose ni âge, ni diplôme, ni '
+    . 'handicap. Un changement s’applique aux prochains messages et ne réécrit pas les '
+    . 'échanges précédents.';
+$string['languageprofile_academic'] = 'Académique';
+$string['languageprofile_accessible'] = 'Très accessible — inspiré du FALC';
+$string['languageprofile_adult'] = 'Adulte';
+$string['languageprofile_child'] = 'Enfant';
 $string['learnercoach'] = 'Ouvrir le coach';
 $string['maxattempts'] = 'Nombre maximal de tentatives';
 $string['maxattempts_help'] = '0 signifie illimité ; sinon, de 1 à 100. Une tentative commencée compte même si elle '
@@ -319,7 +322,7 @@ $string['reportcol_difficulty'] = 'Difficulté initiale';
 $string['reportcol_explanation'] = 'Explication';
 $string['reportcol_finished'] = 'Fin';
 $string['reportcol_historymode'] = 'Conservation';
-$string['reportcol_languagelevels'] = 'Niveau de langage du coach';
+$string['reportcol_languagelevels'] = 'Profil de langage du coach';
 $string['reportcol_outcome'] = 'Bilan';
 $string['reportcol_participant'] = 'Apprenant';
 $string['reportcol_position'] = 'Numéro de question';
@@ -336,8 +339,9 @@ $string['reportexport'] = 'Exporter en CSV';
 $string['reportnocontent'] = 'Le contenu de cette tentative n’est pas conservé ou sa durée de conservation est '
     . 'dépassée. Seules les informations générales restent disponibles.';
 $string['reportnotice'] = 'Résultats formatifs des tentatives autorisées. Les paramètres sont ceux enregistrés '
-    . 'pendant la tentative. Plusieurs niveaux de langage peuvent apparaître si le réglage a '
-    . 'changé en cours de dialogue. Les données anciennes non enregistrées restent inconnues.';
+    . 'pendant la tentative. Plusieurs profils ou anciens niveaux peuvent apparaître si le '
+    . 'réglage a changé en cours de dialogue. Les niveaux historiques conservent leur libellé ; '
+    . 'les valeurs non enregistrées restent inconnues.';
 $string['reportoverview'] = 'Retour aux résultats';
 $string['reportunknown'] = 'Non enregistré';
 $string['results'] = 'Résultats';

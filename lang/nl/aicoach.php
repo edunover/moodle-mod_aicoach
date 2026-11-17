@@ -122,11 +122,10 @@ $string['coachname_help'] = 'Naam in de chatkop en de berichten van de coach, lo
 $string['coachnotready'] = 'Uw leraar moet bronnen en leerdoelen voorbereiden voordat het coachen kan beginnen.';
 $string['constantonly'] = 'Dit eerste leertraject vereist een constante moeilijkheidsgraad. De oplopende en adaptieve '
     . 'modi zijn nog niet beschikbaar.';
-$string['defaultlanguagelevel'] = 'Standaardtaalniveau';
-$string['defaultlanguagelevel_desc'] = 'Het voorgestelde niveau bij het aanmaken van een AI Coach-activiteit. Leraren '
-    . 'kunnen dit in de activiteitsinstellingen aanpassen. Deze instelling wijzigt '
-    . 'bestaande activiteiten niet. De beginwaarde is 5 — Volwassene: alledaags '
-    . 'taalgebruik.';
+$string['defaultlanguagelevel'] = 'Standaardtaalprofiel';
+$string['defaultlanguagelevel_desc'] = 'Voorgesteld profiel bij het aanmaken van een activiteit. De leraar kan dit '
+    . 'wijzigen. Een nieuwe standaard wijzigt bestaande activiteiten niet. De eerste '
+    . 'keuze is Volwassene.';
 $string['difficulty'] = 'Aanvankelijke moeilijkheidsgraad';
 $string['easy'] = 'Makkelijk';
 $string['emptysource'] = 'Een geselecteerde bron bevat geen extraheerbare tekst. Controleer op lege inhoud, verborgen '
@@ -191,7 +190,7 @@ $string['invalidaisource'] = 'De AI heeft een verwijzing teruggestuurd die niet 
 $string['invalidcoachname'] = 'De naam van de coach mag maximaal 100 tekens bevatten.';
 $string['invaliddifficulty'] = 'Kies een moeilijkheidsgraad van 1 tot 3.';
 $string['invalidhistorymode'] = 'Kies een geldige bewaarmodus voor de activiteit.';
-$string['invalidlanguagelevel'] = 'Kies een taalniveau van 1 tot 6.';
+$string['invalidlanguagelevel'] = 'Kies een van de vier taalprofielen.';
 $string['invalidlearneranswer'] = 'Voer een antwoord van 1 tot 4.000 tekens in.';
 $string['invalidmaxattempts'] = 'Voer een geheel getal tussen 0 en 100 in.';
 $string['invalidmaxfollowups'] = 'Kies een geheel aantal vervolgvragen van 0 tot 10.';
@@ -200,20 +199,23 @@ $string['invalidobjectives'] = 'Voer de leerdoelen in. Gebruik zo nodig een kort
 $string['invalidprogression'] = 'Kies een geldige voortgangsmodus.';
 $string['invalidprompt'] = 'De prompt moet tussen 1 en 60.000 bytes bevatten.';
 $string['invalidretentiondays'] = 'Voer een duur van 1 tot 3.650 dagen in.';
-$string['languagelevel'] = 'Taalniveau van de coach';
+$string['languagelevel'] = 'Taalprofiel van de coach';
 $string['languagelevel_1'] = '1 — 6–10 jaar';
 $string['languagelevel_2'] = '2 — 10–15 jaar';
 $string['languagelevel_3'] = '3 — 15–18 jaar';
 $string['languagelevel_4'] = '4 — 18–23 jaar';
 $string['languagelevel_5'] = '5 — Volwassene: alledaags taalgebruik';
 $string['languagelevel_6'] = '6 — Volwassene: academisch taalgebruik';
-$string['languagelevel_help'] = 'Past woordenschat, zinslengte en uitleg aan in vragen, vervolgvragen, hints en '
-    . 'feedback. De didactische moeilijkheidsgraad wordt apart ingesteld. Leeftijden zijn '
-    . 'richtpunten voor de formulering: kies volgens de behoeften van uw doelgroep. De '
-    . 'volwassenenniveaus beschrijven taalregisters, geen diploma’s. De sitebeheerder '
-    . 'bepaalt de standaardwaarde. Wijzigingen gelden voor toekomstige berichten, ook '
-    . 'tijdens lopende pogingen; bestaande uitwisselingen blijven ongewijzigd. Het '
-    . 'vraagvoorbeeld voor de leraar gebruikt dezelfde instelling.';
+$string['languagelevel_help'] = 'Past vragen, vervolgvragen, hints en uitleg aan zonder leerdoelen of moeilijkheid te '
+    . 'wijzigen. Zeer toegankelijk is geïnspireerd op de principes van makkelijk lezen, '
+    . 'maar is geen gevalideerde makkelijk-lezen-tekst. Kind gebruikt concrete taal; '
+    . 'Volwassene alledaagse taal; Academisch vaktaal met precisie. De keuze doet geen '
+    . 'uitspraak over leeftijd, diploma of beperking. Wijzigingen gelden voor volgende '
+    . 'berichten en herschrijven eerdere uitwisselingen niet.';
+$string['languageprofile_academic'] = 'Academisch';
+$string['languageprofile_accessible'] = 'Zeer toegankelijk — geïnspireerd op makkelijk lezen';
+$string['languageprofile_adult'] = 'Volwassene';
+$string['languageprofile_child'] = 'Kind';
 $string['learnercoach'] = 'De coach openen';
 $string['maxattempts'] = 'Maximaal aantal pogingen';
 $string['maxattempts_help'] = '0 betekent onbeperkt; anders 1 tot 100. Een begonnen poging telt mee, ook bij '
@@ -316,7 +318,7 @@ $string['reportcol_difficulty'] = 'Beginniveau';
 $string['reportcol_explanation'] = 'Uitleg';
 $string['reportcol_finished'] = 'Beëindigd';
 $string['reportcol_historymode'] = 'Bewaring';
-$string['reportcol_languagelevels'] = 'Taalniveau van de coach';
+$string['reportcol_languagelevels'] = 'Taalprofiel van de coach';
 $string['reportcol_outcome'] = 'Resultaat';
 $string['reportcol_participant'] = 'Deelnemer';
 $string['reportcol_position'] = 'Vraagnummer';
@@ -333,8 +335,9 @@ $string['reportexport'] = 'Exporteren als CSV';
 $string['reportnocontent'] = 'De inhoud van deze poging is niet bewaard of de bewaartermijn is verstreken. Alleen '
     . 'algemene informatie blijft beschikbaar.';
 $string['reportnotice'] = 'Formatieve resultaten van toegankelijke pogingen. De instellingen zijn tijdens de poging '
-    . 'vastgelegd. Meerdere taalniveaus kunnen verschijnen als de instelling tijdens het gesprek '
-    . 'is gewijzigd. Niet-geregistreerde historische waarden blijven onbekend.';
+    . 'vastgelegd. Meerdere profielen of oude niveaus kunnen verschijnen als de instelling '
+    . 'tijdens het gesprek veranderde. Historische niveaus behouden hun oorspronkelijke naam; '
+    . 'niet-geregistreerde waarden blijven onbekend.';
 $string['reportoverview'] = 'Terug naar de resultaten';
 $string['reportunknown'] = 'Niet geregistreerd';
 $string['results'] = 'Resultaten';

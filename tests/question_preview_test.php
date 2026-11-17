@@ -36,26 +36,29 @@ final class question_preview_test extends \advanced_testcase {
         [$activity] = $this->reviewed();
         force_current_language('en');
         $DB->set_field('aicoach', 'difficulty', 3, ['id' => $activity->id]);
-        for ($level = 1; $level <= 6; $level++) {
-            $DB->set_field('aicoach', 'languagelevel', $level, ['id' => $activity->id]);
-            $snapshot = \mod_aicoach\local\question_preview::snapshot($activity->cmid);
-            $token = \mod_aicoach\local\question_preview::issue_token($activity->cmid, $snapshot['fingerprint']);
-            $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
-            $ai->expects($this->once())->method('generate')->with(
-                $this->anything(),
-                $this->anything(),
-                $this->callback(function (string $prompt) use ($level): bool {
-                    $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
-                    $this->assertSame($level, $data['languagelevel']);
-                    $this->assertSame(3, $data['difficulty']);
-                    $this->assertSame('en', $data['language']);
-                    $this->assertStringContainsString('Niveau de langage ' . $level . ' sur 6.', $prompt);
-                    $this->assertStringContainsString('ne s’appliquent jamais aux citations', $prompt);
-                    return true;
-                })
-            )->willReturn($this->response($snapshot));
-            $result = \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $ai);
-            $this->assertSame(reset($snapshot['passages'])['text'], $result['quote']);
+        foreach (['fr', 'nl', 'en'] as $language) {
+            force_current_language($language);
+            foreach ([11, 12, 13, 14] as $level) {
+                $DB->set_field('aicoach', 'languagelevel', $level, ['id' => $activity->id]);
+                $snapshot = \mod_aicoach\local\question_preview::snapshot($activity->cmid);
+                $token = \mod_aicoach\local\question_preview::issue_token($activity->cmid, $snapshot['fingerprint']);
+                $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+                $ai->expects($this->once())->method('generate')->with(
+                    $this->anything(),
+                    $this->anything(),
+                    $this->callback(function (string $prompt) use ($level, $language): bool {
+                        $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+                        $this->assertSame($level, $data['languagelevel']);
+                        $this->assertSame(3, $data['difficulty']);
+                        $this->assertSame($language, $data['language']);
+                        $this->assertStringContainsString(\mod_aicoach\local\language_style::instruction($level), $prompt);
+                        $this->assertStringContainsString('ne s’appliquent jamais aux citations', $prompt);
+                        return true;
+                    })
+                )->willReturn($this->response($snapshot));
+                $result = \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $ai);
+                $this->assertSame(reset($snapshot['passages'])['text'], $result['quote']);
+            }
         }
     }
 
@@ -65,7 +68,7 @@ final class question_preview_test extends \advanced_testcase {
     public function test_changed_language_level_invalidates_preview(): void {
         global $DB;
         [$activity, , $snapshot, $token] = $this->reviewed();
-        $DB->set_field('aicoach', 'languagelevel', 1, ['id' => $activity->id]);
+        $DB->set_field('aicoach', 'languagelevel', 11, ['id' => $activity->id]);
         $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
         $ai->expects($this->never())->method('generate');
         $this->expectExceptionMessage(get_string('stalesources', 'mod_aicoach'));
