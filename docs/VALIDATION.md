@@ -1,5 +1,20 @@
 # Vérifications des 16 et 17 novembre 2026
 
+## Préparation 0.3.9-dev : logo simplifié
+
+Le logo simplifié du commit [`15f301d9b51d44c27a420e8ad9f61015c8d486d5`](https://github.com/edunover/moodle-mod_aicoach/commit/15f301d9b51d44c27a420e8ad9f61015c8d486d5)
+remplace l’ancienne version détaillée. Le fichier est repris à l’identique, à l’ajout d’un saut de ligne final près.
+Le même `pix/icon.svg` est utilisé par l’icône d’activité et l’avatar du chat. Le build `2026111706` permet à Moodle
+de détecter la mise à jour ; aucune logique d’achèvement ni migration de données ne change.
+
+Contrôles ciblés : XML/SVG valide, grille 64 × 64, aucun script ou lien externe, syntaxe PHP de `version.php`,
+correspondance avec le fichier GitHub sélectionné et contenu du ZIP. Les tests fonctionnels de référence restent
+ceux de la 0.3.8 ci-dessous : ils n’ont pas été relancés pour ce remplacement d’image et l’incrément de version.
+Le rendu visuel du nouveau logo reste à confirmer dans Moodle après la mise à jour.
+
+Le propriétaire a confirmé que la condition d’achèvement apparaît à la bonne place. Cette confirmation ne vaut
+pas encore validation de son déclenchement dans une tentative réelle.
+
 ## Préparation 0.3.8-dev : achèvement de participation
 
 [Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44137592818), sur le commit
@@ -25,7 +40,7 @@ la purge du dialogue, une tentative ultérieure, le suivi manuel/désactivé, le
 suffixés du formulaire et la migration sans activation des activités existantes.
 [Tableau des entrées et résultats attendus et essai manuel](COMPLETION.md).
 
-Seul ce compte rendu a été ajouté après le commit testé. Le ZIP de préparation contient les quatre profils de langage
+Seul ce compte rendu a été ajouté après le commit testé pour la préparation 0.3.8. Le ZIP contient les quatre profils de langage
 et l’achèvement, sur une branche issue de la PR n° 18. Il n’est pas une publication de version stable.
 Le parcours visuel dans une véritable instance Moodle, le rapport d’achèvement et les restrictions d’accès sont
 à vérifier manuellement avec un compte étudiant ; les scénarios Chromium portent sur le fil de discussion isolé.
