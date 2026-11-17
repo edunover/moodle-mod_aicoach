@@ -35,6 +35,18 @@ require_once($CFG->dirroot . '/mod/aicoach/backup/moodle2/backup_aicoach_stepsli
  */
 class backup_aicoach_activity_task extends backup_activity_task {
     /**
+     * Native user completion is controlled separately from per-activity userinfo.
+     *
+     * Keep this override local to the coach; other activities retain the course-level setting.
+     *
+     * @param string $name Setting name.
+     * @return mixed Setting value, or false for learner completion data.
+     */
+    public function get_setting_value($name) {
+        return $name === 'userscompletion' ? false : parent::get_setting_value($name);
+    }
+
+    /**
      * Disable user data explicitly, including native completion data for this activity.
      */
     protected function define_my_settings() {

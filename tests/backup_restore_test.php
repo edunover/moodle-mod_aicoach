@@ -143,6 +143,9 @@ final class backup_restore_test extends \advanced_testcase {
                 $CFG->dataroot . '/temp/backup/' . $folder
             );
         }
+        $this->assertFileDoesNotExist(
+            $CFG->dataroot . '/temp/backup/' . $folder . '/activities/aicoach_' . $coach->cmid . '/completion.xml'
+        );
         $bc->destroy();
         $target = $targetid === null ? \backup::TARGET_NEW_COURSE : \backup::TARGET_CURRENT_ADDING;
         $targetid = $targetid ?? \restore_dbops::create_new_course(
@@ -314,7 +317,7 @@ final class backup_restore_test extends \advanced_testcase {
      */
     public function test_learner_data_and_completion_states_are_not_restored(): void {
         global $DB;
-        [$course, $coach] = $this->fixture();
+        [$course, $coach, $sources] = $this->fixture();
         $student = $this->getDataGenerator()->create_user();
         $this->getDataGenerator()->enrol_user($student->id, $course->id, 'student');
         $attemptid = $DB->insert_record('aicoach_attempts', (object) [
@@ -325,10 +328,20 @@ final class backup_restore_test extends \advanced_testcase {
         $cm = get_fast_modinfo($course)->get_cm($coach->cmid);
         (new \completion_info($course))->update_state($cm, COMPLETION_COMPLETE, $student->id);
         $this->assertTrue($DB->record_exists('course_modules_completion', ['coursemoduleid' => $coach->cmid]));
+        // The same global backup must still carry completion data for other activities.
+        $DB->set_field('course_modules', 'completion', COMPLETION_TRACKING_MANUAL, ['id' => $sources[0]->cmid]);
+        rebuild_course_cache($course->id, true);
+        $pagecm = get_fast_modinfo($course)->get_cm($sources[0]->cmid);
+        (new \completion_info($course))->update_state($pagecm, COMPLETION_COMPLETE, $student->id);
         [, $copy] = $this->roundtrip($course, $coach);
         $this->assertFalse($DB->record_exists('aicoach_attempts', ['aicoachid' => $copy->id]));
         $this->assertFalse($DB->record_exists('course_modules_completion', ['coursemoduleid' => $copy->cmid]));
         $this->assertTrue($DB->record_exists('aicoach_attempts', ['id' => $attemptid]));
+        $pages = get_fast_modinfo($copy->course)->get_instances_of('page');
+        $restoredpage = reset($pages);
+        $this->assertEquals(COMPLETION_COMPLETE, $DB->get_field('course_modules_completion', 'completionstate', [
+            'coursemoduleid' => $restoredpage->id, 'userid' => $student->id,
+        ]));
     }
 
     /**
@@ -376,6 +389,22 @@ final class backup_restore_test extends \advanced_testcase {
         [, $alone] = $this->roundtrip($course, $coach, (int) $target->id, true, [], [], true);
         $this->assertSame([], source_selection::selected($alone->cmid));
         $this->assertCount(3, source_restore::missing($alone));
+    }
+
+    /**
+     * A coincidental old module ID on another site cannot bypass the native same-site check.
+     */
+    public function test_foreign_site_does_not_reuse_coincidental_source_ids(): void {
+        global $DB;
+        [, $coach, $sources] = $this->fixture();
+        $page = $sources[0];
+        $DB->set_field('aicoach', 'restorepending', json_encode(['pending' => [
+            ['cmid' => $page->cmid, 'name' => 'La page', 'modname' => 'page'],
+        ]]), ['id' => $coach->id]);
+        source_restore::resolve($coach->id, static fn(int $id): int => 0, false);
+        $this->assertSame([], source_selection::selected($coach->cmid));
+        $activity = $DB->get_record('aicoach', ['id' => $coach->id]);
+        $this->assertSame([['name' => 'La page', 'modname' => 'page']], source_restore::missing($activity));
     }
 
     /**
