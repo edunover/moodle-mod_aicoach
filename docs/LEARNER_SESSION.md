@@ -109,8 +109,8 @@ Le champ de réponse obligatoire est indiqué près de la saisie, sans légende 
 
 Les formulaires POST sont enrichis par `session.js` : le serveur applique les mêmes droits, sesskey, révisions et verrous,
 puis le navigateur remplace uniquement le fil et ses contrôles avec le fragment HTML retourné. Aucun script de la page reçue
-n’est exécuté, aucun nouvel endpoint n’est ajouté. Les envois sont bloqués pendant le traitement ; aucun appel payant n’est
-réessayé automatiquement. Entrée envoie, Maj+Entrée ajoute une ligne. Sans JavaScript, les formulaires restent utilisables
+n’est exécuté, aucun nouvel endpoint n’est ajouté. Les envois sont bloqués pendant le traitement. Le navigateur ne renvoie pas automatiquement une requête après une
+panne réseau ; le remplacement interne des contenus IA refusés est décrit plus haut. Entrée envoie, Maj+Entrée ajoute une ligne. Sans JavaScript, les formulaires restent utilisables
 avec rechargement classique. Aucun dialogue ni brouillon n’est ajouté au stockage du navigateur.
 
 Après la fin, le mode complet permet de revoir le fil ; les autres modes effacent les échanges de travail et affichent

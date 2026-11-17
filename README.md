@@ -21,7 +21,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Fil de discussion continu inspiré des messageries : bulles du coach et de l’apprenant, envoi sans rechargement.
 - Position et panneaux conservés dans la préparation après soumission ; les erreurs restent prioritaires.
 - Pictogramme de robot « Assistant IA » dans le sélecteur d’activités.
-- Structure d'activité Moodle, table de configuration, capacités et interfaces FR/EN.
+- Structure d'activité Moodle, table de configuration, capacités et interfaces FR/NL/EN.
 - Paramètres : tentatives, nombre de questions, difficulté, progression, mode et durée de conservation. Les objectifs sont saisis dans la préparation des sources.
 - Sélection persistante des Pages, Livres et Fichiers PDF, avec sections imbriquées dans le panneau de préparation.
 - Panneaux repliables de prévisualisation des sources et de la question, avec références aux Pages, chapitres et pages des PDF.
