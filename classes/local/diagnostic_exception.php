@@ -28,6 +28,15 @@ final class diagnostic_exception extends \moodle_exception {
     private array $diagnostics;
 
     /**
+     * Return the fixed rejection identifier for content-free staff notifications.
+     *
+     * @return string Trusted reason identifier.
+     */
+    public function reason(): string {
+        return $this->diagnostics['reason'];
+    }
+
+    /**
      * Attach a precise failure reason without changing the public language string.
      *
      * @param string $errorcode Plugin language string identifier.

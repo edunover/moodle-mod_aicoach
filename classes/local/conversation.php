@@ -64,7 +64,8 @@ final class conversation {
         global $OUTPUT;
         $active = array_filter($attempts, static fn($attempt) => $attempt->status === 'active');
         $current = $active ? reset($active) : null;
-        $canstart = attempt_policy::can_start((int) $activity->maxattempts, count($attempts), false);
+        $used = count(array_filter($attempts, static fn($attempt) => $attempt->status !== 'interrupted'));
+        $canstart = attempt_policy::can_start((int) $activity->maxattempts, $used, false);
         return $OUTPUT->render_from_template('mod_aicoach/attempt_actions', [
             'cmid' => $cmid, 'attempt' => $current->id ?? 0, 'revision' => $current->revision ?? 0,
             'sesskey' => sesskey(), 'startkey' => bin2hex(random_bytes(32)),
@@ -109,6 +110,7 @@ final class conversation {
                 $messages[] = [
                     'key' => $prefix . '-outcome', 'result' => true,
                     'text' => get_string('outcome_' . $turn['outcome'], 'mod_aicoach'),
+                    'explanation' => $turn['explanation'] ?? '',
                     'sourceurl' => (new \moodle_url($turn['sourceurl']))->out(false),
                     'sourcetitle' => $turn['sourcetitle'],
                 ];
@@ -155,6 +157,7 @@ final class conversation {
             'active' => $active, 'awaiting' => $active && $status === 'awaiting',
             'retry' => $active && $status === 'retry', 'next' => $active && $status === 'closed',
             'draft' => $draft, 'finished' => !$active,
+            'interrupted' => $state['status'] === 'interrupted',
             'progress' => $active ? get_string('questionposition', 'mod_aicoach', (object) [
                 'current' => $state['turn']['position'], 'total' => $state['questioncount'],
             ]) : get_string('status_' . $state['status'], 'mod_aicoach'),
@@ -165,6 +168,7 @@ final class conversation {
             $data['summary'][] = [
                 'question' => $item['question'], 'outcome' => get_string('outcome_' . $item['outcome'], 'mod_aicoach'),
                 'reflection' => $messages ? '' : $item['reflection'], 'sourcetitle' => $item['sourcetitle'],
+                'explanation' => $messages ? '' : ($item['explanation'] ?? ''),
                 'sourceurl' => (new \moodle_url($item['sourceurl']))->out(false),
             ];
         }

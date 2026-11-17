@@ -93,12 +93,20 @@ final class sessions {
             if ($active && !$replaceid) {
                 return (int) $active->id;
             }
-            $used = $DB->count_records('aicoach_attempts', $where);
+            $total = $DB->count_records('aicoach_attempts', $where);
+            $used = $total - $DB->count_records('aicoach_attempts', $where + ['status' => 'interrupted']);
             if (!attempt_policy::can_start((int) $activity->maxattempts, $used, false)) {
                 throw new \moodle_exception('attemptlimit', 'mod_aicoach');
             }
             $snapshot = learner_access::snapshot($cmid);
-            $question = session_ai::question($snapshot, (int) $activity->difficulty, [], self::generator($generator));
+            $question = generation_recovery::run(
+                $snapshot,
+                'question',
+                static fn($input) => session_ai::question($input, (int) $activity->difficulty, [], self::generator($generator))
+            );
+            if ($question === null) {
+                throw new \moodle_exception('generationunavailable', 'mod_aicoach');
+            }
             // Recheck access/content after the provider call, before storing or displaying its output.
             if ($snapshot['fingerprint'] !== learner_access::snapshot($cmid)['fingerprint']) {
                 throw new \moodle_exception('sessionchanged', 'mod_aicoach');
@@ -109,7 +117,7 @@ final class sessions {
                 self::finish($active, 'abandoned');
             }
             $attempt = (object) ($where + [
-                'attemptno' => $used + 1, 'status' => 'active', 'startkey' => $key,
+                'attemptno' => $total + 1, 'status' => 'active', 'startkey' => $key,
                 'fingerprint' => $snapshot['fingerprint'], 'language' => $snapshot['language'],
                 'questioncount' => $activity->maxquestions, 'maxfollowups' => $snapshot['maxfollowups'],
                 'answered' => 0, 'revision' => 0,
@@ -165,13 +173,7 @@ final class sessions {
             $turn = self::turn($attempt);
             if ($action === 'next' && $turn->status === 'closed' && $attempt->answered < $attempt->questioncount) {
                 self::advance($attempt);
-                $previous = [];
-                foreach ($DB->get_records('aicoach_turns', ['attemptid' => $attempt->id], 'position') as $old) {
-                    $previous[] = json_decode($old->questiondata, true)['question'];
-                }
-                $question = session_ai::question($snapshot, (int) $attempt->difficulty, $previous, self::generator($generator));
-                learner_access::unchanged($cmid, $attempt);
-                self::insert_question($attempt, $question);
+                self::next_question($snapshot, $attempt, self::generator($generator));
                 return;
             }
             $dialogue = json_decode($turn->dialogue ?? '[]', true);
@@ -194,8 +196,31 @@ final class sessions {
                 throw new \moodle_exception('stalesession', 'mod_aicoach');
             }
             $question = json_decode($turn->questiondata, true);
-            $result = session_ai::coach($snapshot, $question, $dialogue, self::generator($generator));
+            $result = generation_recovery::run(
+                $snapshot,
+                'analysis',
+                static fn($input) => session_ai::coach($input, $question, $dialogue, self::generator($generator))
+            );
             learner_access::unchanged($cmid, $attempt);
+            if ($result === null) {
+                // A failed assessment is never attributed to the learner. Move on without requiring another submission.
+                $turn->assessment = 'notassessed';
+                $turn->status = 'closed';
+                $turn->timemodified = time();
+                $attempt->answered++;
+                $transaction = $DB->start_delegated_transaction();
+                $DB->update_record('aicoach_turns', $turn);
+                if ($attempt->answered >= $attempt->questioncount) {
+                    self::finish($attempt, 'interrupted');
+                } else {
+                    self::advance($attempt);
+                }
+                $transaction->allow_commit();
+                if ($attempt->status === 'active') {
+                    self::next_question($snapshot, $attempt, self::generator($generator));
+                }
+                return;
+            }
             $dialogue[count($dialogue) - 1]['reflection'] = $result['reflection'];
             $turn->dialogue = json_encode($dialogue, JSON_UNESCAPED_UNICODE);
             $turn->feedback = json_encode($result, JSON_UNESCAPED_UNICODE);
@@ -224,7 +249,7 @@ final class sessions {
     }
 
     /**
-     * Read only learner-visible fields; the expected answer and internal citation never reach the page.
+     * Read learner-visible fields; the prepared explanation appears only after exhausted unsuccessful coaching.
      *
      * @param int $cmid Course module ID.
      * @param int $attemptid Attempt ID.
@@ -272,6 +297,7 @@ final class sessions {
             'prompt' => $turn->prompt, 'dialogue' => json_decode($turn->dialogue ?? '[]', true),
             'relances' => $turn->relances, 'outcome' => self::outcome($turn),
             'reflection' => json_decode($turn->feedback ?? '[]', true)['reflection'] ?? '',
+            'explanation' => $turn->status === 'closed' && self::outcome($turn) === 'review' ? $question['answer'] : '',
             'sourcetitle' => $question['title'], 'sourceurl' => $question['url'],
         ];
     }
@@ -322,6 +348,34 @@ final class sessions {
     }
 
     /**
+     * Replace rejected questions within the current action, or finish without charging the attempt quota.
+     *
+     * @param array $snapshot Authorised sources and settings.
+     * @param \stdClass $attempt Owned active attempt.
+     * @param ai\text_generator $generator Native adapter or test double.
+     */
+    private static function next_question(array $snapshot, \stdClass $attempt, ai\text_generator $generator): void {
+        global $DB;
+        $previous = [];
+        foreach ($DB->get_records('aicoach_turns', ['attemptid' => $attempt->id], 'position') as $old) {
+            $previous[] = json_decode($old->questiondata, true)['question'];
+        }
+        $question = generation_recovery::run(
+            $snapshot,
+            'question',
+            static fn($input) => session_ai::question($input, (int) $attempt->difficulty, $previous, $generator)
+        );
+        learner_access::unchanged($snapshot['cmid'], $attempt);
+        $transaction = $DB->start_delegated_transaction();
+        if ($question === null) {
+            self::finish($attempt, 'interrupted');
+        } else {
+            self::insert_question($attempt, $question);
+        }
+        $transaction->allow_commit();
+    }
+
+    /**
      * Invalidate previously printed action forms without storing their tokens.
      *
      * @param \stdClass $attempt Mutable attempt record.
@@ -353,7 +407,7 @@ final class sessions {
      * Finish with a deterministic summary and apply the activity's retention policy.
      *
      * @param \stdClass $attempt Mutable owned attempt.
-     * @param string $status completed or abandoned.
+     * @param string $status completed, abandoned or interrupted by invalid AI generations.
      */
     private static function finish(\stdClass $attempt, string $status): void {
         global $DB, $SESSION;
@@ -363,6 +417,7 @@ final class sessions {
             $summary[] = [
                 'question' => $question['question'], 'outcome' => self::outcome($turn),
                 'reflection' => json_decode($turn->feedback ?? '[]', true)['reflection'] ?? '',
+                'explanation' => $turn->status === 'closed' && self::outcome($turn) === 'review' ? $question['answer'] : '',
                 'sourceid' => $question['sourceid'], 'sourcetitle' => $question['title'], 'sourceurl' => $question['url'],
             ];
         }

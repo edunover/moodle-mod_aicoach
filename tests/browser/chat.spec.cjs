@@ -41,7 +41,7 @@ test('Send updates real templates in place, with POST fields and a fresh revisio
     expect(page.url()).toBe(initialUrl); expect(navigations).toBe(0);
 });
 for (const mode of ['next', 'nextfail']) {
-    test(`${mode}: next question updates counter and content, with explicit recovery on failure`, async ({page}) => {
+    test(`${mode}: next question updates counter and content, with automatic replacement on validation failure`, async ({page}) => {
         const key = await open(page, {mode});
         const initialUrl = page.url();
         await expect(page.locator('.aicoach-chat-progress')).toHaveText('Question 1 sur 10');
@@ -51,13 +51,6 @@ for (const mode of ['next', 'nextfail']) {
         await expect(next).toBeVisible();
         await expect(page.locator('#aicoach-answer')).toHaveCount(0);
         await next.click();
-        if (mode === 'nextfail') {
-            await expect(page.locator('[data-chat-error]')).toContainText('Le compteur reste inchangé');
-            await expect(page.locator('.aicoach-chat-progress')).toHaveText('Question 1 sur 10');
-            await expect(next).toBeVisible();
-            expect((await stats(page, key)).generations).toBe(1);
-            await next.click();
-        }
         await expect(page.locator('.aicoach-chat-progress')).toHaveText('Question 2 sur 10');
         await expect(page.locator('.aicoach-message-coach').last()).toContainText('Quelle conséquence observez-vous ?');
         await expect(page.locator('#aicoach-answer')).toBeVisible();
@@ -67,6 +60,7 @@ for (const mode of ['next', 'nextfail']) {
         expect(state.payload.chatrequest).toBe('1');
         expect(state.payload.answer).toBeUndefined();
         expect(state.analyses).toBe(1);
+        expect(state.posts).toBe(2);
         expect(state.generations).toBe(mode === 'nextfail' ? 2 : 1);
         expect(page.url()).toBe(initialUrl);
         await page.reload();
@@ -144,3 +138,41 @@ for (const [label, width, height, footer, internal] of [
         })).toBeLessThanOrEqual(0);
     });
 }
+
+test('Admin presets fill read-only CSS; Custom retains the last palette and accepts edits', async ({page}) => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    await page.setContent(`<select name="s_mod_aicoach_chatstyle">
+        <option value="green">Green</option><option value="blue">Blue</option>
+        <option value="burgundy">Burgundy</option><option value="purple">Purple</option>
+        <option value="custom">Custom</option></select><textarea name="s_mod_aicoach_chatcss">Saved CSS</textarea>`);
+    await page.addScriptTag({content: fs.readFileSync(path.resolve(__dirname, '../../adminstyles.js'), 'utf8')});
+    await page.evaluate(() => M.mod_aicoach.init_chat_styles({green: 'Green CSS', blue: 'Blue CSS',
+        burgundy: 'Burgundy CSS', purple: 'Purple CSS'}));
+    const choice = page.locator('select');
+    const css = page.locator('textarea');
+    await expect(css).toHaveValue('Green CSS');
+    await expect(css).toHaveJSProperty('readOnly', true);
+    await choice.selectOption('blue');
+    await expect(css).toHaveValue('Blue CSS');
+    await choice.selectOption('custom');
+    await expect(css).toHaveValue('Blue CSS');
+    await expect(css).toHaveJSProperty('readOnly', false);
+    await css.fill('#aicoach-chat-root { color: #123456; }');
+    await choice.selectOption('burgundy');
+    await expect(css).toHaveValue('Burgundy CSS');
+    await expect(css).toHaveJSProperty('readOnly', true);
+    await choice.selectOption('custom');
+    await expect(css).toHaveValue('Burgundy CSS');
+});
+
+test('Admin custom CSS is kept when reopening the settings', async ({page}) => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    await page.setContent('<select name="s_mod_aicoach_chatstyle"><option value="custom" selected>Custom</option></select>' +
+        '<textarea name="s_mod_aicoach_chatcss">#aicoach-chat-root { color: #123456; }</textarea>');
+    await page.addScriptTag({content: fs.readFileSync(path.resolve(__dirname, '../../adminstyles.js'), 'utf8')});
+    await page.evaluate(() => M.mod_aicoach.init_chat_styles({green: 'Green CSS'}));
+    await expect(page.locator('textarea')).toHaveValue('#aicoach-chat-root { color: #123456; }');
+    await expect(page.locator('textarea')).toHaveJSProperty('readOnly', false);
+});

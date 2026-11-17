@@ -41,6 +41,10 @@ final class provider implements
      * @return collection Updated metadata.
      */
     public static function get_metadata(collection $collection): collection {
+        $collection->add_subsystem_link('core_message', [
+            'userto' => 'privacy:metadata:core_message:userto',
+            'fullmessage' => 'privacy:metadata:core_message:fullmessage',
+        ], 'privacy:metadata:core_message');
         $collection->add_subsystem_link('core_ai', [
             'userid' => 'privacy:metadata:core_ai:userid',
             'contextid' => 'privacy:metadata:core_ai:contextid',

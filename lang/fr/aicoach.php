@@ -23,43 +23,46 @@
  */
 defined('MOODLE_INTERNAL') || die();
 
-$string['aiaccessdenied'] = 'Le fournisseur IA refuse l’accès à cette génération. Demandez à l’administrateur de vérifier '
-    . 'les autorisations du compte et du modèle configuré.';
-$string['aiauthfailed'] = 'Le fournisseur IA refuse l’authentification. Demandez à l’administrateur de vérifier la clé '
-    . 'API et les paramètres du compte fournisseur dans Moodle.';
+$string['aiaccessdenied'] = 'Le fournisseur IA refuse l’accès à cette génération. Demandez à l’administrateur de '
+    . 'vérifier les autorisations du compte et du modèle configuré.';
+$string['aiauthfailed'] = 'Le fournisseur IA refuse l’authentification. Demandez à l’administrateur de vérifier la '
+    . 'clé API et les paramètres du compte fournisseur dans Moodle.';
 $string['aicoach:addinstance'] = 'Ajouter une activité Coach IA';
 $string['aicoach:attempt'] = 'Utiliser le Coach IA';
 $string['aicoach:preview'] = 'Générer une question de prévisualisation pour l’enseignant';
+$string['aicoach:receivealerts'] = 'Recevoir les alertes de génération du Coach IA';
 $string['aicoach:view'] = 'Consulter une activité Coach IA';
-$string['aicreditexhausted'] = 'Le fournisseur IA indique que le crédit API est épuisé. Demandez à l’administrateur de '
-    . 'recharger le compte fournisseur, puis relancez la génération.';
+$string['aicreditexhausted'] = 'Le fournisseur IA indique que le crédit API est épuisé. Demandez à l’administrateur '
+    . 'de recharger le compte fournisseur, puis relancez la génération.';
 $string['aidisabled'] = 'La génération de texte IA est désactivée dans ce contexte.';
 $string['aiempty'] = 'Le service IA a renvoyé une réponse vide.';
-$string['aiendpointunavailable'] = 'Le fournisseur IA ne trouve pas le modèle ou l’adresse de service demandé. Demandez à '
-    . 'l’administrateur de vérifier les paramètres de génération de texte dans Moodle.';
-$string['aifailed'] = 'La génération IA a échoué sans cause identifiable par le Coach. Demandez à l’administrateur '
-    . 'de consulter le rapport d’utilisation IA de Moodle et, si nécessaire, les journaux du '
-    . 'serveur.';
-$string['ainogroundedquestion'] = 'L’IA n’a proposé aucune question fondée sur les sources sélectionnées. Vérifiez les sources '
-    . 'et les objectifs pédagogiques avant de réessayer.';
+$string['aiendpointunavailable'] = 'Le fournisseur IA ne trouve pas le modèle ou l’adresse de service demandé. '
+    . 'Demandez à l’administrateur de vérifier les paramètres de génération de texte '
+    . 'dans Moodle.';
+$string['aifailed'] = 'La génération IA a échoué sans cause identifiable par le Coach. Demandez à l’administrateur de '
+    . 'consulter le rapport d’utilisation IA de Moodle et, si nécessaire, les journaux du serveur.';
+$string['ainogroundedquestion'] = 'L’IA n’a proposé aucune question fondée sur les sources sélectionnées. Vérifiez '
+    . 'les sources et les objectifs pédagogiques avant de réessayer.';
 $string['ainoprovider'] = 'Aucun fournisseur IA disponible ne prend en charge la génération de texte. Demandez à '
-    . 'l’administrateur de vérifier le fournisseur, sa configuration et l’activation de l’action « '
-    . 'Générer texte ».';
-$string['aipaymentrequired'] = 'Le fournisseur IA demande un paiement avant de poursuivre. Demandez à l’administrateur de '
-    . 'vérifier la facturation du compte fournisseur, puis relancez la génération.';
+    . 'l’administrateur de vérifier le fournisseur, sa configuration et l’activation de l’action '
+    . '« Générer texte ».';
+$string['aipaymentrequired'] = 'Le fournisseur IA demande un paiement avant de poursuivre. Demandez à '
+    . 'l’administrateur de vérifier la facturation du compte fournisseur, puis relancez la '
+    . 'génération.';
 $string['aipolicyrequired'] = 'Acceptez la politique IA de Moodle avant d’utiliser le coach.';
 $string['aiquotaexhausted'] = 'Le fournisseur IA indique que le quota API est épuisé. Demandez à l’administrateur de '
-    . 'vérifier la facturation et les limites du compte fournisseur, puis relancez la génération.';
-$string['airatelimited'] = 'Trop de requêtes IA ont été envoyées sur une courte période. Patientez avant de relancer la '
-    . 'génération. Si le blocage persiste, contactez l’administrateur.';
+    . 'vérifier la facturation et les limites du compte fournisseur, puis relancez la '
+    . 'génération.';
+$string['airatelimited'] = 'Trop de requêtes IA ont été envoyées sur une courte période. Patientez avant de relancer '
+    . 'la génération. Si le blocage persiste, contactez l’administrateur.';
 $string['airequestrejected'] = 'Le fournisseur IA a refusé la requête de génération. Demandez à l’administrateur de '
     . 'consulter le rapport d’utilisation IA et de vérifier le modèle et ses paramètres dans '
     . 'Moodle.';
-$string['aiserviceunavailable'] = 'Le service IA rencontre une erreur côté fournisseur. Réessayez plus tard. Si le problème '
-    . 'persiste, contactez l’administrateur.';
-$string['aiusagelimit'] = 'Une limite d’utilisation du service IA est atteinte. Moodle ne précise pas s’il s’agit d’un '
-    . 'crédit ou quota épuisé, ou d’une limite temporaire de requêtes. Demandez à l’administrateur '
-    . 'de vérifier le rapport d’utilisation IA et le compte fournisseur.';
+$string['aiserviceunavailable'] = 'Le service IA rencontre une erreur côté fournisseur. Réessayez plus tard. Si le '
+    . 'problème persiste, contactez l’administrateur.';
+$string['aiusagelimit'] = 'Une limite d’utilisation du service IA est atteinte. Moodle ne précise pas s’il s’agit '
+    . 'd’un crédit ou quota épuisé, ou d’une limite temporaire de requêtes. Demandez à '
+    . 'l’administrateur de vérifier le rapport d’utilisation IA et le compte fournisseur.';
 $string['answerpending'] = 'Votre réponse est enregistrée. Son analyse n’a pas abouti. Vous pouvez réessayer sans la '
     . 'retaper.';
 $string['attemptlimit'] = 'Le nombre de tentatives autorisées est atteint.';
@@ -72,6 +75,11 @@ $string['chatanswerhelp'] = '4 000 caractères maximum.';
 $string['chatanswerlabel'] = 'Votre réponse (obligatoire)';
 $string['chatcoach'] = 'Coach IA';
 $string['chatconversation'] = 'Conversation avec le coach';
+$string['chatcss'] = 'CSS du chat';
+$string['chatcss_desc'] = 'Le choix d’une palette remplit ce champ en lecture seule. Personnalisé permet de le '
+    . 'modifier en conservant le CSS du dernier choix. Enregistrez pour appliquer les '
+    . 'changements. Préfixez les sélecteurs par #aicoach-chat-root et vérifiez les contrastes de '
+    . 'vos couleurs.';
 $string['chatinvalidanalysis'] = 'Le coach a renvoyé une analyse inexploitable. Elle n’a pas été retenue.';
 $string['chatinvalidanalysisquote'] = 'Le coach n’a pas pu vérifier dans les sources le passage utilisé pour analyser '
     . 'votre réponse. Cette analyse n’a pas été retenue.';
@@ -79,68 +87,93 @@ $string['chatinvalidquestion'] = 'Le coach n’a pas pu préparer une question e
 $string['chatinvalidquestionquote'] = 'Le coach n’a pas pu vérifier dans les sources le passage utilisé pour préparer '
     . 'la question. Elle n’a pas été retenue. Vous pouvez réessayer.';
 $string['chatlearner'] = 'Vous';
-$string['chatnetworkerror'] = 'La connexion a été interrompue. Votre texte reste dans le champ. Vous pouvez '
-    . 'réessayer ; si la réponse avait déjà été enregistrée, le dialogue sera '
-    . 'actualisé sans nouvelle analyse.';
+$string['chatnetworkerror'] = 'La connexion a été interrompue. Votre texte reste dans le champ. Vous pouvez réessayer '
+    . '; si la réponse avait déjà été enregistrée, le dialogue sera actualisé sans nouvelle '
+    . 'analyse.';
 $string['chatnextfailed'] = 'Le passage à la question suivante n’a pas abouti. Le compteur reste inchangé. {$a}';
 $string['chatnogroundedquestion'] = 'Les sources disponibles n’ont pas permis au coach de préparer une question.';
 $string['chatonestep'] = 'Une seule question à la fois, à votre rythme.';
 $string['chatplaceholder'] = 'Écrivez votre réponse…';
 $string['chatpreparing'] = 'Le coach prépare la question suivante…';
 $string['chatrefresh'] = 'Actualiser le dialogue sans nouvel appel IA';
-$string['chatresponseerror'] = 'Le serveur a répondu, mais le dialogue n’a pas pu être actualisé. Votre texte reste dans'
-    . ' le champ. Copiez-le avant d’actualiser la page.';
+$string['chatresponseerror'] = 'Le serveur a répondu, mais le dialogue n’a pas pu être actualisé. Votre texte reste '
+    . 'dans le champ. Copiez-le avant d’actualiser la page.';
 $string['chatsaving'] = 'Enregistrement en cours…';
 $string['chatsend'] = 'Envoyer';
-$string['chatservererror'] = 'Le serveur n’a pas pu traiter la demande. Votre texte reste dans le champ. Réessayez ou'
-    . ' copiez-le avant d’actualiser le dialogue.';
-$string['chatsessionerror'] = 'La session Moodle a expiré ou l’accès a changé. Copiez votre réponse, puis actualisez la'
-    . ' page pour vous reconnecter.';
+$string['chatservererror'] = 'Le serveur n’a pas pu traiter la demande. Votre texte reste dans le champ. Réessayez ou '
+    . 'copiez-le avant d’actualiser le dialogue.';
+$string['chatsessionerror'] = 'La session Moodle a expiré ou l’accès a changé. Copiez votre réponse, puis actualisez '
+    . 'la page pour vous reconnecter.';
 $string['chatshortcuts'] = 'Entrée pour envoyer · Maj+Entrée pour changer de ligne.';
+$string['chatstyle'] = 'Style du chat';
+$string['chatstyle_blue'] = 'Bleu';
+$string['chatstyle_burgundy'] = 'Bordeaux';
+$string['chatstyle_custom'] = 'Personnalisé';
+$string['chatstyle_desc'] = 'Choisissez une palette commune aux conversations du site, ou Personnalisé pour adapter '
+    . 'son CSS.';
+$string['chatstyle_green'] = 'Vert';
+$string['chatstyle_purple'] = 'Violet';
 $string['chatthinking'] = 'Le coach analyse votre réponse…';
 $string['chatvalidationadminhelp'] = 'Consultez le détail de l’appel dans le rapport d’utilisation IA de Moodle : '
-    . 'comparez le contenu généré au texte des sources transmis dans le prompt. Le mode de débogage développeur '
-    . 'fournit aussi le motif du refus, à l’écran ou dans les journaux selon la configuration Moodle.';
+    . 'comparez le contenu généré au texte des sources transmis dans le prompt. Le '
+    . 'mode de débogage développeur fournit aussi le motif du refus, à l’écran ou dans '
+    . 'les journaux selon la configuration Moodle.';
 $string['chatvalidationlearnerhelp'] = 'Si le problème se répète, signalez-le à votre enseignant.';
 $string['coachnotready'] = 'L’enseignant doit préparer les sources et les objectifs avant de démarrer le coach.';
 $string['constantonly'] = 'Ce premier parcours apprenant nécessite une progression constante. Les modes progressif et '
     . 'adaptatif restent à développer.';
 $string['defaultlanguagelevel'] = 'Niveau de langage par défaut';
-$string['defaultlanguagelevel_desc'] = 'Niveau proposé à la création d’une activité Coach IA. L’enseignant peut le modifier '
-    . 'dans les paramètres de l’activité. Ce réglage ne change pas les activités existantes. La valeur initiale est '
-    . '5 — Adulte : langage courant.';
+$string['defaultlanguagelevel_desc'] = 'Niveau proposé à la création d’une activité Coach IA. L’enseignant peut le '
+    . 'modifier dans les paramètres de l’activité. Ce réglage ne change pas les '
+    . 'activités existantes. La valeur initiale est 5 — Adulte : langage courant.';
 $string['difficulty'] = 'Difficulté initiale';
 $string['easy'] = 'Facile';
-$string['emptysource'] = 'Une source sélectionnée ne contient aucun texte exploitable. Vérifiez les '
-    . 'contenus vides, les chapitres masqués ou les ressources composées uniquement de '
-    . 'médias.';
+$string['emptysource'] = 'Une source sélectionnée ne contient aucun texte exploitable. Vérifiez les contenus vides, '
+    . 'les chapitres masqués ou les ressources composées uniquement de médias.';
 $string['expectedanswer'] = 'Éléments de réponse attendus';
-$string['expiredpreview'] = 'Cette demande de génération a expiré ou a déjà été utilisée. Rechargez la page '
-    . 'de préparation et vérifiez à nouveau le texte.';
+$string['expiredpreview'] = 'Cette demande de génération a expiré ou a déjà été utilisée. Rechargez la page de '
+    . 'préparation et vérifiez à nouveau le texte.';
+$string['explanation'] = 'Pour comprendre';
 $string['extractedtext'] = 'Prévisualiser la source d’information';
-$string['extractionnotice'] = 'Vérifiez le texte ci-dessous avant la génération. Les chapitres masqués des Livres et leurs '
-    . 'sous-chapitres sont exclus. Seule la couche de texte des PDF est extraite : les pages scannées, '
-    . 'images, schémas et médias ne sont pas lus. Les fichiers externes ne sont pas téléchargés et les '
-    . 'filtres dynamiques ne sont pas exécutés. Cette prévisualisation utilise vos propres droits '
-    . 'd’accès.';
+$string['extractionnotice'] = 'Vérifiez le texte ci-dessous avant la génération. Les chapitres masqués des Livres et '
+    . 'leurs sous-chapitres sont exclus. Seule la couche de texte des PDF est extraite : les '
+    . 'pages scannées, images, schémas et médias ne sont pas lus. Les fichiers externes ne '
+    . 'sont pas téléchargés et les filtres dynamiques ne sont pas exécutés. Cette '
+    . 'prévisualisation utilise vos propres droits d’accès.';
 $string['finishattempt'] = 'Terminer cette tentative maintenant';
 $string['generatedquestion'] = 'Question générée';
 $string['generatequestion'] = 'Générer une question à partir du texte vérifié';
-$string['generationnotice'] = 'La génération transmet les objectifs enregistrés et le texte affiché ci-dessus '
-    . 'au fournisseur IA configuré dans Moodle. Enregistrez d’abord les modifications '
-    . 'du formulaire. Chaque clic demande une génération et peut consommer du crédit '
+$string['generationnotice'] = 'La génération transmet les objectifs enregistrés et le texte affiché ci-dessus au '
+    . 'fournisseur IA configuré dans Moodle. Enregistrez d’abord les modifications du '
+    . 'formulaire. Chaque clic demande une génération et peut consommer du crédit '
     . 'fournisseur. Les journaux IA de Moodle et la conservation du fournisseur restent '
     . 'applicables. L’activité n’enregistre pas la question générée.';
+$string['generationunavailable'] = 'La séance ne peut pas démarrer pour le moment. Aucune tentative n’a été '
+    . 'décomptée.';
 $string['hard'] = 'Difficile';
 $string['history_full'] = 'Dialogue complet et bilan dans l’activité';
 $string['history_none'] = 'Sans dialogue ni bilan dans l’activité';
 $string['history_summary'] = 'Bilan uniquement dans l’activité';
 $string['historymode'] = 'Conservation du dialogue dans l’activité';
-$string['historymode_help'] = 'Pendant la tentative, les données nécessaires à la reprise sont enregistrées temporairement. '
-    . 'À la fin : aucune conservation supprime le dialogue et le bilan en base, bilan conserve le '
-    . 'résumé seul, complète conserve les échanges. Sans conservation, le bilan reste consultable '
-    . '15 minutes dans la session courante. Les compteurs restent conservés. Ce réglage ne '
-    . 'désactive pas les journaux IA natifs ni ceux du fournisseur.';
+$string['historymode_help'] = 'Pendant la tentative, les données nécessaires à la reprise sont enregistrées '
+    . 'temporairement. À la fin : aucune conservation supprime le dialogue et le bilan en '
+    . 'base, bilan conserve le résumé seul, complète conserve les échanges. Sans '
+    . 'conservation, le bilan reste consultable 15 minutes dans la session courante. Les '
+    . 'compteurs restent conservés. Ce réglage ne désactive pas les journaux IA natifs ni '
+    . 'ceux du fournisseur.';
+$string['incidentbody'] = 'Activité : {$a->activity}. Date : {$a->time}. Étape : {$a->stage}. Générations refusées : '
+    . '{$a->count}. Motif du dernier refus : {$a->reason}. Résultat : {$a->outcome}. Le contenu '
+    . 'refusé n’a pas été affiché à l’apprenant. Vérifiez les sources et les paramètres du '
+    . 'fournisseur si ces incidents se répètent. Le rapport d’utilisation IA de Moodle permet à '
+    . 'un administrateur de consulter les appels correspondants.';
+$string['incidentdeliveryfailed'] = 'La notification de l’incident IA n’a pas pu être remise.';
+$string['incidentoutcome_exhausted'] = 'La limite de trois essais automatiques a été atteinte.';
+$string['incidentoutcome_recovered'] = 'Une génération de remplacement valide a permis de continuer automatiquement.';
+$string['incidentoutcome_stopped'] = 'La reprise a été arrêtée par une autre erreur ou un changement d’accès ou de '
+    . 'configuration.';
+$string['incidentstage_analysis'] = 'Analyse d’une réponse';
+$string['incidentstage_question'] = 'Préparation d’une question';
+$string['incidentsubject'] = 'Coach IA : génération refusée — {$a}';
 $string['invalidactor'] = 'La demande IA doit appartenir à l’utilisateur connecté.';
 $string['invalidaiquote'] = 'L’extrait cité par l’IA ne correspond pas au texte de la source annoncée, même après '
     . 'uniformisation des espaces. Il peut avoir été traduit ou reformulé. Aucune question n’a '
@@ -148,8 +181,9 @@ $string['invalidaiquote'] = 'L’extrait cité par l’IA ne correspond pas au t
     . 'Moodle.';
 $string['invalidaiquoteshort'] = 'L’IA a renvoyé une citation trop courte pour être vérifiée. Aucune question n’a été '
     . 'acceptée. La citation doit contenir au moins cinq caractères.';
-$string['invalidairesponse'] = 'La réponse IA ne respecte pas le format attendu. Aucune question n’a été '
-    . 'acceptée. Demandez à l’administrateur de consulter le rapport d’utilisation IA de Moodle et les diagnostics développeur.';
+$string['invalidairesponse'] = 'La réponse IA ne respecte pas le format attendu. Aucune question n’a été acceptée. '
+    . 'Demandez à l’administrateur de consulter le rapport d’utilisation IA de Moodle et les '
+    . 'diagnostics développeur.';
 $string['invalidaisource'] = 'L’IA a renvoyé une référence qui ne correspond à aucune source sélectionnée. Aucune '
     . 'question n’a été acceptée. Le détail de la réponse est consultable dans le rapport '
     . 'd’utilisation IA de Moodle.';
@@ -160,8 +194,8 @@ $string['invalidlearneranswer'] = 'Saisissez une réponse de 1 à 4 000 caractè
 $string['invalidmaxattempts'] = 'Saisissez un entier entre 0 et 100.';
 $string['invalidmaxfollowups'] = 'Choisissez un nombre entier de relances entre 0 et 10.';
 $string['invalidmaxquestions'] = 'Saisissez un entier entre 1 et 50.';
-$string['invalidobjectives'] = 'Précisez les objectifs pédagogiques et raccourcissez le texte si nécessaire (4 '
-    . '000 octets maximum).';
+$string['invalidobjectives'] = 'Précisez les objectifs pédagogiques et raccourcissez le texte si nécessaire (4 000 '
+    . 'octets maximum).';
 $string['invalidprogression'] = 'Choisissez une progression valide.';
 $string['invalidprompt'] = 'Le texte transmis doit contenir entre 1 et 60000 octets.';
 $string['invalidretentiondays'] = 'Saisissez une durée de 1 à 3 650 jours.';
@@ -172,72 +206,77 @@ $string['languagelevel_3'] = '3 — 15–18 ans';
 $string['languagelevel_4'] = '4 — 18–23 ans';
 $string['languagelevel_5'] = '5 — Adulte : langage courant';
 $string['languagelevel_6'] = '6 — Adulte : langage académique';
-$string['languagelevel_help'] = 'Adapte le vocabulaire, la longueur des phrases et les explications dans les questions, '
-    . 'relances, indices et retours. La difficulté pédagogique se règle séparément. Les âges sont des repères : choisissez '
-    . 'selon les besoins du public. Les deux niveaux adultes décrivent le registre de langage, pas le diplôme. '
-    . 'Le niveau proposé est choisi par l’administrateur du site. Toute modification s’applique aux prochains messages, '
-    . 'y compris dans une '
-    . 'tentative en cours ; les échanges déjà affichés restent tels quels. La prévisualisation enseignant suit aussi ce réglage.';
+$string['languagelevel_help'] = 'Adapte le vocabulaire, la longueur des phrases et les explications dans les '
+    . 'questions, relances, indices et retours. La difficulté pédagogique se règle '
+    . 'séparément. Les âges sont des repères : choisissez selon les besoins du public. Les '
+    . 'deux niveaux adultes décrivent le registre de langage, pas le diplôme. Le niveau '
+    . 'proposé est choisi par l’administrateur du site. Toute modification s’applique aux '
+    . 'prochains messages, y compris dans une tentative en cours ; les échanges déjà '
+    . 'affichés restent tels quels. La prévisualisation enseignant suit aussi ce réglage.';
 $string['learnercoach'] = 'Ouvrir le coach';
 $string['maxattempts'] = 'Nombre maximal de tentatives';
-$string['maxattempts_help'] = '0 signifie illimité ; sinon, de 1 à 100. Une tentative commencée compte même '
-    . 'si elle est arrêtée volontairement. Une erreur avant la première question ne '
-    . 'consomme pas de tentative.';
+$string['maxattempts_help'] = '0 signifie illimité ; sinon, de 1 à 100. Une tentative commencée compte même si elle '
+    . 'est arrêtée volontairement. Une erreur avant la première question ou une interruption '
+    . 'après épuisement des générations automatiques ne consomme pas de tentative.';
 $string['maxfollowups'] = 'Nombre maximal de relances par question';
-$string['maxfollowups_help'] = 'De 0 à 10 relances après chaque question initiale. La valeur par défaut est 3. '
-    . 'Une relance approfondit, reformule ou donne un indice. Avec 0, le coach '
-    . 'analyse la réponse puis clôture la question. Augmenter ce nombre permet un '
-    . 'accompagnement plus long et peut augmenter le nombre d’appels IA. Modifier ce '
-    . 'réglage interrompt la poursuite des tentatives en cours.';
+$string['maxfollowups_help'] = 'De 0 à 10 relances après chaque question initiale. La valeur par défaut est 3. Une '
+    . 'relance approfondit, reformule ou donne un indice. Avec 0, le coach analyse la '
+    . 'réponse puis clôture la question. Augmenter ce nombre permet un accompagnement plus '
+    . 'long et peut augmenter le nombre d’appels IA. Modifier ce réglage interrompt la '
+    . 'poursuite des tentatives en cours.';
 $string['maxquestions'] = 'Questions par session';
-$string['maxquestions_help'] = 'Nombre de questions initiales. Chaque question peut être suivie de relances, '
-    . 'dans la limite réglée ci-dessus. Le tuteur pose une seule question à la fois '
-    . 'et attend la réponse avant de choisir la suite.';
+$string['maxquestions_help'] = 'Nombre de questions initiales. Chaque question peut être suivie de relances, dans la '
+    . 'limite réglée ci-dessus. Le tuteur pose une seule question à la fois et attend la '
+    . 'réponse avant de choisir la suite.';
 $string['medium'] = 'Intermédiaire';
-$string['missingsources'] = 'Certaines sources enregistrées ne sont plus disponibles. L’enregistrement d’une '
-    . 'nouvelle sélection supprime leurs références.';
+$string['messageprovider:generationincident'] = 'Incidents de génération du Coach IA';
+$string['missingsources'] = 'Certaines sources enregistrées ne sont plus disponibles. L’enregistrement d’une nouvelle '
+    . 'sélection supprime leurs références.';
 $string['modulename'] = 'Coach IA';
-$string['modulename_help'] = 'Activité de coaching formatif. L’enseignant sélectionne des Pages, Livres et '
-    . 'Fichiers PDF, vérifie leur texte et prépare les objectifs. Le coach accompagne '
-    . 'ensuite l’apprenant par des questions socratiques, une à la fois.';
+$string['modulename_help'] = 'Activité de coaching formatif. L’enseignant sélectionne des Pages, Livres et Fichiers '
+    . 'PDF, vérifie leur texte et prépare les objectifs. Le coach accompagne ensuite '
+    . 'l’apprenant par des questions socratiques, une à la fois.';
 $string['modulenameplural'] = 'Coachs IA';
 $string['newattempt'] = 'Nouvelle tentative';
-$string['newattempthelp'] = 'Cette action clôture la tentative en cours et utilise une nouvelle tentative. Si la'
-    . ' première question ne peut pas être générée, la tentative en cours est conservée.';
+$string['newattempthelp'] = 'Cette action clôture la tentative en cours et utilise une nouvelle tentative. Si la '
+    . 'première question ne peut pas être générée, la tentative en cours est conservée.';
 $string['nextquestion'] = 'Passer à la question suivante';
-$string['nosavedsummary'] = 'Aucun bilan n’est conservé pour cette tentative, selon le mode de conservation ou la durée '
-    . 'écoulée.';
+$string['nosavedsummary'] = 'Aucun bilan n’est conservé pour cette tentative, selon le mode de conservation ou la '
+    . 'durée écoulée.';
 $string['objectives'] = 'Objectifs pédagogiques';
 $string['opensource'] = 'Ouvrir la source';
 $string['outcome_assisted'] = 'Compréhension démontrée avec l’aide du coach.';
 $string['outcome_independent'] = 'Compréhension démontrée sans relance.';
 $string['outcome_notassessed'] = 'Compréhension non évaluée.';
-$string['outcome_review'] = 'Notion à retravailler. Relisez la source indiquée avant un nouvel essai.';
-$string['pdfencrypted'] = 'Ce PDF est protégé ou chiffré. Déposez une copie non chiffrée que vous êtes autorisé à utiliser.';
+$string['outcome_review'] = 'Notion à retravailler. Voici l’explication pour comprendre le raisonnement.';
+$string['pdfencrypted'] = 'Ce PDF est protégé ou chiffré. Déposez une copie non chiffrée que vous êtes autorisé à '
+    . 'utiliser.';
 $string['pdfnotext'] = 'Aucun texte exploitable n’a été trouvé dans ce PDF. Si le document est scanné, appliquez une '
     . 'reconnaissance de texte (OCR), puis remplacez le fichier dans le cours.';
 $string['pdfpage'] = 'page {$a}';
-$string['pdfpagerepaired'] = 'Cette page contient quelques caractères non reconnus. Ils sont signalés par � ; les caractères '
-    . 'de contrôle ont été remplacés par des espaces. Vérifiez le texte avant de générer une question.';
-$string['pdftextrepaired'] = 'Quelques caractères du PDF n’ont pas pu être décodés. Les pages concernées sont signalées '
-    . 'ci-dessous. Les caractères illisibles sont marqués � et les caractères de contrôle remplacés '
-    . 'par des espaces. Relisez ces pages avant la génération ; si la perte change le sens du texte, '
-    . 'utilisez une autre version du document.';
-$string['pdftoolarge'] = 'Ce PDF dépasse une limite de lecture : 5 Mio, 100 pages ou un volume interne trop important. '
-    . 'Divisez ou simplifiez le document, puis réessayez. Aucun texte partiel n’a été accepté.';
-$string['pdfunavailable'] = 'Le fichier principal de cette ressource doit être un PDF déposé localement dans Moodle. Les '
-    . 'liens et alias vers des fichiers externes ne sont pas pris en charge.';
+$string['pdfpagerepaired'] = 'Cette page contient quelques caractères non reconnus. Ils sont signalés par � ; les '
+    . 'caractères de contrôle ont été remplacés par des espaces. Vérifiez le texte avant de '
+    . 'générer une question.';
+$string['pdftextrepaired'] = 'Quelques caractères du PDF n’ont pas pu être décodés. Les pages concernées sont '
+    . 'signalées ci-dessous. Les caractères illisibles sont marqués � et les caractères de '
+    . 'contrôle remplacés par des espaces. Relisez ces pages avant la génération ; si la perte '
+    . 'change le sens du texte, utilisez une autre version du document.';
+$string['pdftoolarge'] = 'Ce PDF dépasse une limite de lecture : 5 Mio, 100 pages ou un volume interne trop '
+    . 'important. Divisez ou simplifiez le document, puis réessayez. Aucun texte partiel n’a été '
+    . 'accepté.';
+$string['pdfunavailable'] = 'Le fichier principal de cette ressource doit être un PDF déposé localement dans Moodle. '
+    . 'Les liens et alias vers des fichiers externes ne sont pas pris en charge.';
 $string['pdfunreadable'] = 'Le texte de ce PDF n’a pas pu être extrait. Le fichier peut être endommagé ou utiliser un '
     . 'encodage non pris en charge. Essayez de le réexporter en PDF avec une couche de texte.';
 $string['pluginadministration'] = 'Administration du Coach IA';
 $string['pluginname'] = 'Coach IA';
 $string['preparation'] = 'Préparer les sources et prévisualiser une question';
-$string['preparationbusy'] = 'Une autre modification de la préparation est en cours d’enregistrement. '
-    . 'Réessayez.';
+$string['preparationbusy'] = 'Une autre modification de la préparation est en cours d’enregistrement. Réessayez.';
 $string['previousexchanges'] = 'Échanges précédents pour cette question';
 $string['privacy:metadata:attempts'] = 'Tentatives, compteurs, paramètres de reprise et bilans éventuels.';
-$string['privacy:metadata:attempts:state'] = 'Propriétaire, configuration, état, horodatage, contrôle de reprise ou bilan '
-    . 'de la tentative. Les compteurs sont conservés après la purge du contenu.';
+$string['privacy:metadata:attempts:state'] = 'Propriétaire, configuration, état, horodatage, contrôle de reprise ou '
+    . 'bilan de la tentative. Les compteurs sont conservés après la purge du '
+    . 'contenu.';
 $string['privacy:metadata:core_ai'] = 'Les prévisualisations et dialogues transmettent l’utilisateur et le contexte '
     . 'courants, les objectifs, le texte sélectionné et les réponses apprenantes au '
     . 'sous-système IA natif. Celui-ci conserve la politique acceptée et ses '
@@ -245,18 +284,25 @@ $string['privacy:metadata:core_ai'] = 'Les prévisualisations et dialogues trans
     . 'fournisseur configuré reste indépendante.';
 $string['privacy:metadata:core_ai:contextid'] = 'L’identifiant du contexte de l’activité.';
 $string['privacy:metadata:core_ai:generatedcontent'] = 'La réponse générée par le fournisseur IA configuré.';
-$string['privacy:metadata:core_ai:prompt'] = 'La consigne, les objectifs, les sources et, pendant une session, les réponses '
-    . 'de l’apprenant.';
+$string['privacy:metadata:core_ai:prompt'] = 'La consigne, les objectifs, les sources et, pendant une session, les '
+    . 'réponses de l’apprenant.';
 $string['privacy:metadata:core_ai:userid'] = 'L’identifiant de l’utilisateur qui demande la génération.';
+$string['privacy:metadata:core_message'] = 'Les notifications d’incident sont confiées à la messagerie Moodle. Elles '
+    . 'contiennent l’activité, l’étape, le nombre de refus et leur motif, sans '
+    . 'identité d’apprenant, réponse, citation ni source.';
+$string['privacy:metadata:core_message:fullmessage'] = 'Avertissement destiné à l’équipe pédagogique et aux '
+    . 'administrateurs.';
+$string['privacy:metadata:core_message:userto'] = 'Destinataire autorisé de la notification.';
 $string['privacy:metadata:turns'] = 'Questions et échanges de travail, conservés selon le mode et la durée choisis.';
-$string['privacy:metadata:turns:content'] = 'Référence de tentative, question, réponse attendue interne, réponse apprenant, '
-    . 'retour du coach, évaluation, aide reçue ou état de traitement.';
+$string['privacy:metadata:turns:content'] = 'Référence de tentative, question, réponse attendue interne, réponse '
+    . 'apprenant, retour du coach, évaluation, aide reçue ou état de '
+    . 'traitement.';
 $string['progression'] = 'Progression des questions';
 $string['progression_adaptive'] = 'Adaptative';
 $string['progression_constant'] = 'Constante';
-$string['progression_help'] = 'Constante conserve la difficulté initiale. Progressive commence toujours au niveau facile. '
-    . 'Adaptative augmente après deux réponses correctes sans aide et diminue après une réponse '
-    . 'incorrecte.';
+$string['progression_help'] = 'Seule la progression constante est actuellement disponible dans le dialogue. Elle '
+    . 'conserve la difficulté initiale. Les modes de facile à difficile et adaptatif restent '
+    . 'à intégrer au parcours apprenant.';
 $string['progression_progressive'] = 'Du facile au difficile';
 $string['purgehistory'] = 'Supprimer les dialogues et bilans arrivés à expiration';
 $string['questionposition'] = 'Question {$a->current} sur {$a->total}';
@@ -264,53 +310,56 @@ $string['questionpreview'] = 'Prévisualisation d’une question';
 $string['repeatedquestion'] = 'L’IA a répété une question déjà posée. Réessayez pour obtenir une nouvelle question.';
 $string['resumeattempt'] = 'Reprendre ma tentative';
 $string['retentiondays'] = 'Conservation des données de session (jours)';
-$string['retentiondays_help'] = 'Les données de travail permettent de reprendre une tentative. Elles expirent après cette '
-    . 'durée sans échange. Après la fin, le mode choisi conserve aucun dialogue, le bilan seul ou '
-    . 'le dialogue complet pendant cette durée. Les compteurs de tentatives restent conservés '
-    . 'pour appliquer la limite. Les journaux IA natifs ont leurs propres règles.';
+$string['retentiondays_help'] = 'Les données de travail permettent de reprendre une tentative. Elles expirent après '
+    . 'cette durée sans échange. Après la fin, le mode choisi conserve aucun dialogue, le '
+    . 'bilan seul ou le dialogue complet pendant cette durée. Les compteurs de tentatives '
+    . 'restent conservés pour appliquer la limite. Les journaux IA natifs ont leurs propres '
+    . 'règles.';
 $string['retrycoaching'] = 'Réessayer l’analyse de ma réponse';
 $string['savedobjectives'] = 'Objectifs enregistrés :';
 $string['savesources'] = 'Enregistrer et prévisualiser la source d’information';
-$string['scaffoldnotice'] = 'Préparation des sources et premier parcours apprenant socratique disponibles. Le parcours '
-    . 'apprenant utilise une difficulté constante.';
-$string['selectionhelp'] = 'Sélectionnez au maximum 20 Pages, Livres ou ressources Fichier dont le fichier principal est un '
-    . 'PDF local. Les autres contenus sont affichés à titre indicatif. Limites par PDF : 5 Mio et 100 '
-    . 'pages. Les PDF scannés nécessitent une reconnaissance de texte (OCR) préalable.';
+$string['scaffoldnotice'] = 'Préparation des sources et premier parcours apprenant socratique disponibles. Le '
+    . 'parcours apprenant utilise une difficulté constante.';
+$string['selectionhelp'] = 'Sélectionnez au maximum 20 Pages, Livres ou ressources Fichier dont le fichier principal '
+    . 'est un PDF local. Les autres contenus sont affichés à titre indicatif. Limites par PDF : '
+    . '5 Mio et 100 pages. Les PDF scannés nécessitent une reconnaissance de texte (OCR) '
+    . 'préalable.';
 $string['selectsources'] = 'Sélectionnez au moins une Page, un Livre ou un Fichier PDF.';
 $string['sendanswer'] = 'Envoyer ma réponse';
 $string['sessionbusy'] = 'Une opération est déjà en cours pour votre coach. Patientez, puis rechargez la page.';
 $string['sessionchanged'] = 'Les sources, leurs accès ou les paramètres ont changé. Terminez cette tentative puis '
     . 'recommencez avec la nouvelle préparation.';
-$string['socraticnotice'] = 'Le coach vous aide à construire votre réponse : une question à la fois, puis '
-    . 'une analyse de votre raisonnement. Selon votre réponse, il approfondit, '
-    . 'reformule, propose un indice ou passe à la suite. Nombre maximal de relances '
-    . 'par question initiale : {$a}.';
+$string['sessioninterrupted'] = 'La séance s’arrête ici pour le moment. Le bilan reprend uniquement les questions '
+    . 'abordées. Cette interruption ne réduit pas le nombre de tentatives autorisées.';
+$string['socraticnotice'] = 'Le coach vous aide à construire votre réponse : une question à la fois, puis une analyse '
+    . 'de votre raisonnement. Selon votre réponse, il approfondit, reformule, propose un indice '
+    . 'ou passe à la suite. Nombre maximal de relances par question initiale : {$a}.';
 $string['sourceinventory'] = 'Inventaire des sources du cours';
 $string['sourcequotation'] = 'Citation vérifiée dans la source';
-$string['sourcetoolarge'] = 'La sélection dépasse la limite de prévisualisation de 40 000 octets ou de 100 '
-    . 'passages. Réduisez la sélection ou le texte des sources. Aucun contenu n’a été '
-    . 'tronqué.';
-$string['sourceunavailable'] = 'Une source sélectionnée n’est pas prise en charge, est inaccessible ou '
-    . 'n’appartient plus à ce cours. Vérifiez la sélection.';
+$string['sourcetoolarge'] = 'La sélection dépasse la limite de prévisualisation de 40 000 octets ou de 100 passages. '
+    . 'Réduisez la sélection ou le texte des sources. Aucun contenu n’a été tronqué.';
+$string['sourceunavailable'] = 'Une source sélectionnée n’est pas prise en charge, est inaccessible ou n’appartient '
+    . 'plus à ce cours. Vérifiez la sélection.';
 $string['stalesession'] = 'Cette action a déjà été traitée ou la session a changé. Rechargez la page pour reprendre à '
     . 'l’étape actuelle.';
-$string['stalesources'] = 'Les sources ou les paramètres ont changé depuis votre vérification. Vérifiez le '
-    . 'texte actualisé avant de générer une question.';
+$string['stalesources'] = 'Les sources ou les paramètres ont changé depuis votre vérification. Vérifiez le texte '
+    . 'actualisé avant de générer une question.';
 $string['startattempt'] = 'Commencer une tentative';
 $string['status'] = 'État';
 $string['status_abandoned'] = 'Arrêtée';
 $string['status_active'] = 'en cours';
 $string['status_completed'] = 'terminée';
 $string['status_expired'] = 'expirée';
-$string['summarynotice'] = 'Ce bilan formatif concerne uniquement les questions abordées. Une réussite avec aide reste '
-    . 'distinguée d’une réussite sans relance. Il ne constitue pas une certification.';
-$string['teacherreview'] = 'Prévisualisation enseignant : relisez la question et les éléments de réponse. La '
-    . 'présence de la citation confirme la source, pas la justesse pédagogique. Aucune '
-    . 'évaluation d’apprenant n’a eu lieu.';
+$string['status_interrupted'] = 'Interrompue';
+$string['summarynotice'] = 'Ce bilan formatif concerne uniquement les questions abordées. Une réussite avec aide '
+    . 'reste distinguée d’une réussite sans relance. Il ne constitue pas une certification.';
+$string['teacherreview'] = 'Prévisualisation enseignant : relisez la question et les éléments de réponse. La présence '
+    . 'de la citation confirme la source, pas la justesse pédagogique. Aucune évaluation '
+    . 'd’apprenant n’a eu lieu.';
 $string['toomanysources'] = 'Sélectionnez au maximum 20 sources.';
 $string['type'] = 'Type';
 $string['unsupported'] = 'Ce contenu n’est pas pris en charge';
-$string['workingretention'] = 'Les échanges nécessaires à la reprise sont conservés temporairement, au maximum {$a} jours '
-    . 'sans échange. Après la fin, la conservation suit le réglage de l’activité. Les appels au '
-    . 'fournisseur et ses journaux suivent la politique IA Moodle.';
+$string['workingretention'] = 'Les échanges nécessaires à la reprise sont conservés temporairement, au maximum {$a} '
+    . 'jours sans échange. Après la fin, la conservation suit le réglage de l’activité. Les '
+    . 'appels au fournisseur et ses journaux suivent la politique IA Moodle.';
 $string['youranswer'] = 'Votre réponse';

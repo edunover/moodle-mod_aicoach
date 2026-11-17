@@ -219,4 +219,25 @@ final class conversation_test extends \advanced_testcase {
         $this->assertStringContainsString('data-chat-action="retry"', $html);
         $this->assertStringNotContainsString('<textarea', $html);
     }
+    /**
+     * The final explanation is escaped and shown once, both in the full thread and in a retained summary.
+     */
+    public function test_final_explanation_is_escaped_and_not_duplicated(): void {
+        [$state, $cmid] = $this->fixture();
+        $state['status'] = 'completed';
+        $state['turns'][1]['status'] = 'closed';
+        $state['turns'][1]['outcome'] = 'review';
+        $state['turns'][1]['explanation'] = '<script>explanation_unique</script>';
+        $state['summary'] = [$state['turns'][1]];
+        foreach ([true, false] as $full) {
+            if (!$full) {
+                $state['turns'] = [];
+            }
+            $html = conversation::render($state, $cmid);
+            $this->assertSame(1, substr_count($html, 'explanation_unique'));
+            $this->assertStringContainsString('&lt;script&gt;explanation_unique&lt;/script&gt;', $html);
+            $this->assertStringNotContainsString('<script>', $html);
+        }
+    }
+
 }

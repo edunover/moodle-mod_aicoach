@@ -13,7 +13,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 ## Déjà présent
 
 - Parcours apprenant : une question à la fois ; analyse avant choix d’approfondissement, reformulation, indice ou progression.
-- De 0 à 10 relances maximum par question initiale, 3 par défaut ; réponse attendue et preuve interne jamais rendues par la page apprenant.
+- De 0 à 10 relances maximum par question initiale, 3 par défaut ; explication disponible uniquement après des relances infructueuses ; citation de contrôle gardée en interne.
 - Six niveaux de langage, distincts de la difficulté, pour les questions, relances, indices et retours ; défaut configurable par l’administrateur, initialement 5.
 - Tentatives persistantes, reprise après interruption, réponse conservée si son analyse échoue, verrous et contrôles de révision.
 - Bilan des seules questions abordées, distinguant réussite autonome, réussite avec aide, révision et absence d’évaluation.
@@ -61,12 +61,29 @@ La conversation ChatGPT ayant servi au développement n'est pas un fournisseur a
 7. Choisir une progression constante. Avec un compte étudiant inscrit, ouvrir **Ouvrir le coach**, puis démarrer une tentative.
    Voir le [scénario d’essai socratique](docs/LEARNER_SESSION.md) pour la reprise, les relances et le bilan.
 
-La mise à jour **0.3.5-dev** adapte les messages de validation aux droits de la personne qui teste le dialogue.
-Les administrateurs disposant de `moodle/site:config` sont orientés vers le détail de l’appel dans le rapport IA
-et le diagnostic développeur Moodle. Les apprenants et enseignants sans ce droit conservent le message pédagogique.
-Le motif technique reste soumis au mode développeur et aux contrôles existants ; aucun contenu privé n’est ajouté à l’alerte.
-Le contrôle des citations est inchangé. Cette correction de message ne détermine pas la cause d’un rejet donné.
-Aucun changement de schéma ; remplacer les fichiers puis terminer **Administration du site > Notifications**.
+La mise à jour **0.3.5-dev** ajoute la traduction complète FR/NL/EN et remplace automatiquement les générations
+refusées, avec trois appels au maximum par génération. Les citations restent strictement vérifiées. Une question
+refusée n’est jamais affichée ni comptée ; une analyse toujours invalide est classée « non évaluée » et le coach
+passe automatiquement à la suivante. Si aucune nouvelle question valide n’est obtenue, la séance est interrompue
+avec son bilan disponible, sans consommer le quota de tentatives.
+
+Une notification Moodle est mise en file pour les enseignants inscrits disposant de `mod/aicoach:receivealerts` et
+les administrateurs du site. Le cron la remet selon les préférences de notification : cloche activée par défaut,
+courriel désactivé par défaut. Elle contient l’activité, l’étape, le nombre de refus et leur motif, sans identité,
+réponse ou source d’un apprenant. Les erreurs de fournisseur, crédit ou accès ne provoquent pas ces appels automatiques.
+
+Le dialogue parle des notions à comprendre ensemble, sans supposer que l’apprenant voit le passage source.
+Après la dernière relance infructueuse, le coach affiche l’explication préparée avec la question et le raisonnement,
+puis laisse la source accessible pour approfondir. Ce résultat reste « à retravailler », jamais « acquis ».
+L’explication reste masquée pendant la recherche et n’est pas affichée pour une réponse non évaluée par suite d’une erreur.
+
+L’administration propose cinq styles de chat : Vert, Bleu, Bordeaux, Violet et Personnalisé. Le CSS de chaque
+palette est visible en lecture seule ; Personnalisé le rend éditable en conservant la dernière palette sélectionnée.
+Le CSS personnalisé est sauvegardé et s’applique à toutes les conversations du site après rechargement.
+
+Aucun changement de schéma ; remplacer les fichiers puis terminer **Administration du site > Notifications** pour
+installer la capacité et le fournisseur de notifications. Les remplacements automatiques peuvent consommer du crédit IA.
+La version ne prétend pas identifier la cause exacte du rejet signalé : il faut pour cela la réponse et le prompt du rapport IA.
 
 La mise à jour **0.3.4-dev** ajoute **Niveau de langage du coach** aux paramètres de l’activité et capitalise « Arrêtée ».
 Le choix guide le vocabulaire et la formulation, sans changer les objectifs, la difficulté ni les critères de compréhension.

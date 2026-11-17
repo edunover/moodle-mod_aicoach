@@ -25,6 +25,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $capabilities = [
+    'mod/aicoach:receivealerts' => [
+        'captype' => 'read',
+        'contextlevel' => CONTEXT_MODULE,
+        'archetypes' => ['teacher' => CAP_ALLOW, 'editingteacher' => CAP_ALLOW, 'manager' => CAP_ALLOW],
+    ],
     'mod/aicoach:addinstance' => [
         'riskbitmask' => RISK_XSS,
         'captype' => 'write',

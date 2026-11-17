@@ -24,6 +24,10 @@
             <li data-message-key="{{key}}" class="aicoach-message {{#bubble}}aicoach-message-{{speaker}}{{/bubble}}{{#marker}}aicoach-message-marker{{/marker}}{{#result}}aicoach-message-result{{/result}}">
                 {{#bubble}}<span class="aicoach-message-author">{{author}}</span>{{/bubble}}
                 <div class="aicoach-message-text">{{text}}</div>
+                {{#explanation}}
+                <p class="mt-3 mb-1"><strong>{{#str}} explanation, mod_aicoach {{/str}}</strong></p>
+                <div class="aicoach-message-text">{{explanation}}</div>
+                {{/explanation}}
                 {{#sourceurl}}<a class="aicoach-message-source" href="{{sourceurl}}">{{sourcetitle}}</a>{{/sourceurl}}
             </li>
             {{/messages}}
@@ -77,6 +81,9 @@
 </div>
 {{/active}}
 {{#finished}}
+{{#interrupted}}
+<p class="alert alert-info">{{#str}} sessioninterrupted, mod_aicoach {{/str}}</p>
+{{/interrupted}}
 <section class="aicoach-chat-summary" aria-labelledby="aicoach-summary-title">
     <h3 id="aicoach-summary-title" tabindex="-1">{{#str}} attemptsummary, mod_aicoach {{/str}}</h3>
     <p>{{#str}} summarynotice, mod_aicoach {{/str}}</p>
@@ -84,6 +91,10 @@
     <div class="card mb-3"><div class="card-body">
         <h4 class="h5">{{question}}</h4><p>{{outcome}}</p>
         {{#reflection}}<p>{{reflection}}</p>{{/reflection}}
+        {{#explanation}}
+        <p><strong>{{#str}} explanation, mod_aicoach {{/str}}</strong></p>
+        <p class="aicoach-message-text">{{explanation}}</p>
+        {{/explanation}}
         <a href="{{sourceurl}}">{{sourcetitle}}</a>
     </div></div>
     {{/summary}}

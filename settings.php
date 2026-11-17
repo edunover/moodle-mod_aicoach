@@ -23,6 +23,7 @@
  */
 
 defined('MOODLE_INTERNAL') || die();
+global $PAGE;
 
 if ($ADMIN->fulltree) {
     $languagelevels = [];
@@ -36,4 +37,27 @@ if ($ADMIN->fulltree) {
         \mod_aicoach\local\configuration::DEFAULT_LANGUAGE_LEVEL,
         $languagelevels
     ));
+    $chatstyles = [];
+    $presets = \mod_aicoach\local\chat_appearance::presets();
+    foreach (array_merge(array_keys($presets), ['custom']) as $style) {
+        $chatstyles[$style] = get_string('chatstyle_' . $style, 'mod_aicoach');
+    }
+    $settings->add(new admin_setting_configselect(
+        'mod_aicoach/chatstyle',
+        get_string('chatstyle', 'mod_aicoach'),
+        get_string('chatstyle_desc', 'mod_aicoach'),
+        'green',
+        $chatstyles
+    ));
+    $settings->add(new admin_setting_configtextarea(
+        'mod_aicoach/chatcss',
+        get_string('chatcss', 'mod_aicoach'),
+        get_string('chatcss_desc', 'mod_aicoach'),
+        $presets['green'],
+        PARAM_RAW,
+        70,
+        16
+    ));
+    $PAGE->requires->js(new moodle_url('/mod/aicoach/adminstyles.js'));
+    $PAGE->requires->js_init_call('M.mod_aicoach.init_chat_styles', [$presets]);
 }

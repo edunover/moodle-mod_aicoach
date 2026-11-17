@@ -33,8 +33,9 @@ final class privacy_test extends \core_privacy\tests\provider_testcase {
         $this->resetAfterTest();
         $collection = new \core_privacy\local\metadata\collection('mod_aicoach');
         $metadata = \mod_aicoach\privacy\provider::get_metadata($collection)->get_collection();
-        $this->assertCount(3, $metadata);
-        $this->assertSame('core_ai', $metadata[0]->get_name());
+        $this->assertCount(4, $metadata);
+        $this->assertSame('core_message', $metadata[0]->get_name());
+        $this->assertSame('core_ai', $metadata[1]->get_name());
         $user = $this->getDataGenerator()->create_user();
         $this->assertSame([], \mod_aicoach\privacy\provider::get_contexts_for_userid($user->id)->get_contextids());
     }
