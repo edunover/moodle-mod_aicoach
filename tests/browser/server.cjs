@@ -15,18 +15,20 @@ const words = {
     chatthinking: 'Le coach analyse votre réponse…', nextquestion: 'Passer à la question suivante'
 };
 function page(url, state, error = '') {
+    const coachname = url.searchParams.get('coachname') || 'Coach IA';
     const count = Number(url.searchParams.get('messages') || 12);
     const messages = Array.from({length: count}, (_, i) => ({key: `old-${i}`, bubble: true,
-        speaker: i % 2 ? 'learner' : 'coach', author: i % 2 ? 'Vous' : 'Coach IA',
+        speaker: i % 2 ? 'learner' : 'coach', author: i % 2 ? 'Vous' : coachname,
         text: i % 2 ? 'Une réponse antérieure.' : 'Comment reliez-vous ces éléments à la question initiale ?'}));
     const nextScenario = ['next', 'nextfail'].includes(url.searchParams.get('mode'));
     const question = state.position === 1 ? 'Quelle cause proposez-vous ?' : 'Quelle conséquence observez-vous ?';
     messages.push(...state.messages, {key: `current-${state.revision}`, bubble: true, speaker: 'coach',
-        author: 'Coach IA', text: state.revision ? 'Votre raisonnement progresse. Quel lien explique cette conséquence ?' :
+        author: coachname, text: state.revision ? 'Votre raisonnement progresse. Quel lien explique cette conséquence ?' :
             'Quelle cause proposez-vous ?'});
     if (nextScenario) messages[messages.length - 1].text = question;
+    messages.forEach(message => { if (message.speaker === 'coach') message.author = coachname; });
     const content = Mustache.render(template, {
-        cmid: 3, attempt: 7, revision: state.revision, sesskey: 'synthetic-session', actionurl: url.pathname + url.search,
+        coachname, cmid: 3, attempt: 7, revision: state.revision, sesskey: 'synthetic-session', actionurl: url.pathname + url.search,
         progress: `Question ${nextScenario ? state.position : 2} sur 10`, active: true,
         awaiting: !state.closed, next: !!state.closed, hasmessages: true, messages,
         str: () => (text) => words[text.split(',')[0].trim()] || text.split(',')[0].trim(), pix: () => () => '◉'

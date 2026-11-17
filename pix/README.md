@@ -1,8 +1,9 @@
-# Icône Assistant IA
+# Icône Coach IA
 
-Pictogramme robot, selon le choix du propriétaire pour le sélecteur d’activités Moodle.
-Source : Bootstrap Icons 1.13.1, `robot.svg`, licence MIT jointe.
-https://github.com/twbs/icons/blob/v1.13.1/icons/robot.svg
+`icon.svg` est le logo original retenu : robot souriant dans une bulle de dialogue, bleu marine, blanc et violet.
+Il provient de la [proposition GitHub n° 15](https://github.com/edunover/moodle-mod_aicoach/pull/15),
+commit `6f499cc5b7928c5a8684a012c8c220bac028dfab`, intégré en 0.3.6-dev.
 
-Adaptation : couleur blanche, suppression des dimensions fixes et de la classe CSS Bootstrap.
-Le tracé est conservé. Aucune dépendance JavaScript ni requête externe.
+SVG autonome, sans police, script ni ressource externe. Il utilise le nom standard de l’icône d’activité Moodle
+et sert également d’avatar dans le chat. Une purge des caches Moodle peut être nécessaire après la mise à jour.
+Ce fichier remplace l’ancienne icône Bootstrap ; celle-ci n’est plus distribuée.

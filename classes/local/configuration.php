@@ -76,6 +76,10 @@ final class configuration {
         if (filter_var($languagelevel, FILTER_VALIDATE_INT) === false || $languagelevel < 1 || $languagelevel > 6) {
             $errors['languagelevel'] = 'invalidlanguagelevel';
         }
+        $coachname = $data['coachname'] ?? '';
+        if (!is_string($coachname) || ($coachname !== '' && \core_text::strlen($coachname) > 100)) {
+            $errors['coachname'] = 'invalidcoachname';
+        }
         return $errors;
     }
 }

@@ -1,5 +1,48 @@
 # Vérifications des 16 et 17 novembre 2026
 
+## Version 0.3.6-dev : rapport enseignant, CSV et identité du coach
+
+[Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44126241000), sur le commit
+`dc4f5aecff043e810349b45b8e75b1878239ae1c` de la [pull request n° 17](https://github.com/edunover/moodle-mod_aicoach/pull/17).
+
+| Moodle réellement installé | PHP réellement testé | Résultat PHPUnit par combinaison |
+| --- | --- | --- |
+| 4.5.16+ | 8.1.34, 8.2.35, 8.3.36 | 165 tests, 2 416 assertions : OK |
+| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 165 tests, 2 494 assertions : OK |
+| 5.1.9+ | 8.2.35, 8.3.36, 8.4.27 | 165 tests, 2 494 assertions : OK |
+| 5.2.5+ | 8.3.36, 8.4.27 | 165 tests, 2 494 assertions : OK |
+| 5.3.1+ | 8.3.36, 8.4.27 | 165 tests, 2 494 assertions : OK |
+
+Les 13 combinaisons ont réussi installation, syntaxe PHP/JS, code Moodle, PHPDoc, structure et PHPUnit :
+2 145 exécutions de tests, avec 165 méthodes réparties dans 22 fichiers. Les 16 tests Chromium passent également.
+Les 14 jobs sont au vert. Les appels IA sont simulés ; aucun crédit fournisseur n’a été consommé.
+
+Les contrôles ajoutés vérifient :
+
+- les paramètres historiques du rapport, la pagination de 52 tentatives et l’export de toutes les pages ;
+- l’accès enseignant sans droit de tentative, le refus des étudiants et des enseignants d’un autre cours,
+  ainsi que les identifiants de tentatives d’une autre activité ;
+- les groupes séparés imposés, les enseignants sans groupe et la même restriction dans le CSV ;
+- les modes Aucune, Bilan et Complète, les données expirées, et l’absence de prompts, citations internes,
+  réponses attendues privées, empreintes et clés de démarrage dans les résultats et exports ;
+- le CSV UTF-8 à 17 colonnes, les accents, guillemets, points-virgules et sauts de ligne, et la neutralisation
+  de sept cas de préfixes interprétables comme formules par un tableur ;
+- les niveaux de langage enregistrés au démarrage, à l’analyse et à la question suivante, sans réécrire
+  les valeurs passées ; une période antérieure non enregistrée reste signalée ;
+- le nom facultatif du coach, la limite de 100 caractères, les valeurs du formulaire, le retour au nom traduit,
+  l’échappement HTML et sa conservation après envoi AJAX et rechargement ;
+- la migration des activités et tentatives existantes, sans attribuer de niveau de langage historique supposé.
+
+Les 237 clés FR/NL/EN concordent. Le SVG est celui préparé dans la proposition n° 15, sans ressource externe ;
+les déclarations et la licence propres à l’ancienne icône Bootstrap ont été retirées. La migration `2026111703`
+ajoute le nom du coach et l’historique des niveaux de langage. Terminer la mise à jour dans les notifications Moodle ;
+purger les caches si l’ancienne icône demeure affichée.
+
+Après le commit testé, seul ce compte rendu a été ajouté. L’essai visuel du rapport, du CSV dans le tableur utilisé
+et de l’icône dans le thème réel reste à effectuer : [procédure manuelle](TEACHER_REPORT.md).
+La progression constante reste la seule disponible dans le parcours apprenant ; les progressions croissante et adaptative
+ne sont pas activées par cette version.
+
 ## Version 0.3.5-dev : reprise automatique, explications, langues et CSS du chat
 
 [Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44117250029), sur le commit

@@ -45,7 +45,7 @@ des relances avec un modèle réel et l’interface restent à vérifier sur une
 
 ## 4 — Intégration Moodle à compléter
 
-- Rapports enseignant, respect des groupes et des capacités.
+- Rapport enseignant, groupes imposés et capacités, export CSV : implémentés en 0.3.6-dev.
 - Sauvegarde/restauration et contrôle de l’inclusion des données utilisateur.
 - Achèvement et éventuelle intégration au carnet de notes, avec une portée formative explicite.
 - Étendre les sources au-delà des Pages, Livres et Fichiers PDF après validation de leurs droits d’accès.

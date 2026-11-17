@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.3.5-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.3.6-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et premier parcours apprenant socratique, à difficulté constante. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -20,7 +20,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Conservation aucune/bilan/complète après la tentative, données de travail temporaires, purge et Privacy API.
 - Fil de discussion continu inspiré des messageries : bulles du coach et de l’apprenant, envoi sans rechargement.
 - Position et panneaux conservés dans la préparation après soumission ; les erreurs restent prioritaires.
-- Pictogramme de robot « Assistant IA » dans le sélecteur d’activités.
+- Logo SVG original : robot dans une bulle de dialogue, dans le sélecteur d’activités et le chat.
 - Structure d'activité Moodle, table de configuration, capacités et interfaces FR/NL/EN.
 - Paramètres : tentatives, nombre de questions, difficulté, progression, mode et durée de conservation. Les objectifs sont saisis dans la préparation des sources.
 - Sélection persistante des Pages, Livres et Fichiers PDF, avec sections imbriquées dans le panneau de préparation.
@@ -32,9 +32,31 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Tests PHPUnit unitaires et d'intégration Moodle ; doubles du gestionnaire IA, aucun appel payant.
 - CI GitHub Actions : 13 combinaisons couvrant Moodle 4.5 LTS, 5.0, 5.1, 5.2 et 5.3 LTS avec toutes leurs versions mineures PHP officiellement compatibles, sur PostgreSQL 17. [Matrice détaillée](docs/TESTING.md) et [résultats](docs/VALIDATION.md).
 
+## Rapport enseignant et CSV — 0.3.6-dev
+
+L’activité propose **Résultats** aux enseignants autorisés et administrateurs. La liste paginée affiche l’apprenant,
+la tentative, son état, les dates, la progression réalisée, la difficulté initiale, les niveaux de langage utilisés,
+la politique de progression et le mode de conservation. Le détail présente le bilan et, en conservation complète,
+le dialogue. Les groupes séparés imposés par le cours sont respectés, sauf droit de consulter tous les groupes.
+
+L’export CSV utilise le même périmètre et les mêmes règles de conservation. Il contient une ligne par question,
+ou une ligne d’informations générales si le contenu n’est plus disponible. Format UTF-8 avec BOM, séparateur point-virgule,
+champs échappés et protection contre les formules de tableur. L’export porte sur tous les résultats accessibles,
+pas seulement la page affichée ; depuis un détail, il porte sur cette seule tentative.
+
+La difficulté et la progression proviennent de la tentative. Les niveaux de langage réellement utilisés sont mémorisés
+à partir de cette version ; les valeurs historiques inconnues restent « Non enregistré ». Un changement de niveau
+pendant le dialogue ajoute le nouveau niveau, sans réécrire les précédents. Les contenus non conservés ou expirés
+ne sont pas reconstruits depuis les données temporaires ou les journaux IA.
+
+Le champ **Nom du coach** dans les paramètres de l’activité personnalise l’en-tête et les auteurs des bulles,
+indépendamment du titre de l’activité. Vide, il utilise le libellé par défaut FR/NL/EN. Il n’altère pas le rôle de l’IA.
+La mise à niveau `2026111703` ajoute ce champ et l’historique des niveaux, et enregistre `mod/aicoach:viewreports`.
+Voir [les essais du rapport](docs/TEACHER_REPORT.md).
+
 ## Pas encore implémenté
 
-Progression croissante/adaptative dans le parcours apprenant, rapport enseignant des sessions, sauvegarde/restauration et règles d’achèvement. Les fichiers autres que les PDF locaux, les H5P, médias et pages externes ne sont pas extraits.
+Progression croissante/adaptative dans le parcours apprenant, sauvegarde/restauration et règles d’achèvement. Les fichiers autres que les PDF locaux, les H5P, médias et pages externes ne sont pas extraits.
 
 ## Dépendances
 

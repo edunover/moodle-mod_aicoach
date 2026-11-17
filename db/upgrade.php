@@ -122,5 +122,19 @@ function xmldb_aicoach_upgrade(int $oldversion): bool {
         }
         upgrade_mod_savepoint(true, 2026111701, 'aicoach');
     }
+    if ($oldversion < 2026111703) {
+        $table = new xmldb_table('aicoach');
+        $field = new xmldb_field('coachname', XMLDB_TYPE_CHAR, '100', null, XMLDB_NOTNULL);
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $table = new xmldb_table('aicoach_attempts');
+        $field = new xmldb_field('languagelevels', XMLDB_TYPE_TEXT);
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        // Do not infer historical language levels from the current activity setting.
+        upgrade_mod_savepoint(true, 2026111703, 'aicoach');
+    }
     return true;
 }

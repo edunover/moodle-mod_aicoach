@@ -51,6 +51,7 @@ final class generation_recovery {
                 $current['replacement'] = $call > 0;
                 try {
                     $result = $generate($current);
+                    $result['languagelevel'] = $current['languagelevel'];
                     $outcome = 'recovered';
                     return $result;
                 } catch (\moodle_exception $exception) {

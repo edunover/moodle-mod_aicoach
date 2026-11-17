@@ -96,4 +96,17 @@ final class configuration_test extends \basic_testcase {
             );
         }
     }
+    /**
+     * Coach names may be empty or up to 100 Unicode characters, but not non-text or longer values.
+     */
+    public function test_coach_name_limits(): void {
+        $base = ['maxattempts' => 1, 'maxquestions' => 10, 'difficulty' => 1,
+            'progression' => 'constant', 'historymode' => 'summary'];
+        foreach (['', 'Socrate', str_repeat('é', 100)] as $name) {
+            $this->assertSame([], configuration::errors($base + ['coachname' => $name]));
+        }
+        foreach ([str_repeat('é', 101), ['Socrate']] as $name) {
+            $this->assertSame(['coachname' => 'invalidcoachname'], configuration::errors($base + ['coachname' => $name]));
+        }
+    }
 }

@@ -39,7 +39,9 @@ final class mod_form_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('aicoach', ['course' => $course->id, 'languagelevel' => 6]);
+        $activity = $this->getDataGenerator()->create_module('aicoach', [
+            'course' => $course->id, 'languagelevel' => 6, 'coachname' => 'Socrate',
+        ]);
         $cm = get_coursemodule_from_instance('aicoach', $activity->id);
         $PAGE->set_course($course);
         $PAGE->set_context(\context_course::instance($course->id));
@@ -58,6 +60,9 @@ final class mod_form_test extends \advanced_testcase {
             $dom = new \DOMDocument();
             $dom->loadHTML($form->render(), LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
             $xpath = new \DOMXPath($dom);
+            $name = $xpath->query('//input[@name="coachname"]')->item(0);
+            $this->assertNotNull($name);
+            $this->assertSame($editing ? 'Socrate' : '', $name->getAttribute('value'));
             $options = $xpath->query('//select[@name="languagelevel"]/option');
             $this->assertSame(6, $options->length);
             foreach ($options as $index => $option) {
