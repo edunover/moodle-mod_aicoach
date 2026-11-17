@@ -1,4 +1,48 @@
-# Vérifications du 16 novembre 2026
+# Vérifications des 16 et 17 novembre 2026
+
+## Version 0.3.3-dev : erreurs apprenant, citations et passage à la question suivante
+
+[Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44092241643), sur le commit
+`e1cf3d93a11b170314577808b2b87221cb484ffa` de la [pull request n° 12](https://github.com/edunover/moodle-mod_aicoach/pull/12).
+
+| Moodle réellement installé | PHP réellement testé | Résultat PHPUnit par combinaison |
+| --- | --- | --- |
+| 4.5.16+ | 8.1.34, 8.2.35, 8.3.36 | 138 tests, 879 assertions : OK |
+| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 138 tests, 882 assertions : OK |
+| 5.1.9+ | 8.2.35, 8.3.36, 8.4.27 | 138 tests, 882 assertions : OK |
+| 5.2.5+ | 8.3.36, 8.4.27 | 138 tests, 882 assertions : OK |
+| 5.3.1+ | 8.3.36, 8.4.27 | 138 tests, 882 assertions : OK |
+
+Les 13 combinaisons ont réussi installation, syntaxe PHP/JS, code Moodle, PHPDoc, structure et PHPUnit.
+Le job Chromium a réussi ses **13 tests**, dont les deux nouveaux scénarios de passage à la question suivante.
+Les 14 jobs sont au vert. Les appels IA sont simulés : aucun crédit fournisseur consommé.
+
+Les nouveaux tests vérifient :
+
+- le rejet d’une citation d’analyse reformulée, avec conservation de la réponse, sans appréciation, relance ou tentative
+  supplémentaire ; la reprise explicite analyse la même réponse sans la dupliquer ;
+- le dialogue français avec une preuve anglaise, la restitution des espaces originaux et le refus des traductions,
+  reformulations, changements de ponctuation ou assemblages non continus ;
+- les messages FR/EN adaptés à l’analyse, à la génération initiale et à l’échec du passage à la question suivante,
+  sans diagnostic privé ni instruction de consultation d’un rapport administratif pour les erreurs de validation ;
+- la conservation de la position 1 après une génération suivante vide ou répétée, puis le passage à la position 2
+  après une génération valide, avec historique intact et compteur sur 10 ;
+- le rendu du compteur courant plutôt que celui du premier message du fil ;
+- dans Chromium, le POST « next », le compteur 1 → 2, le nouveau texte, l’échec visible, la reprise manuelle et le
+  maintien de la position après rechargement, avec les vrais gabarits et JavaScript du plugin.
+
+Le contrôle des citations n’est pas assoupli. Les consignes séparent la langue du dialogue de celle des preuves et
+demandent un autre aspect des objectifs pour la question suivante. Elles ne garantissent ni la conformité de chaque
+réponse du modèle ni la diversité sémantique des questions.
+
+**Limites :** la réponse IA brute correspondant au rejet signalé n’était pas disponible. La modification exacte de la
+citation n’a donc pas été identifiée. Le compteur bloqué signalé sur le site réel n’a pas été reproduit : les scénarios
+serveur et navigateur passent. Cette version améliore le diagnostic et les consignes, sans prétendre avoir identifié
+la cause de ce blocage. Les essais avec le fournisseur réel et le thème de cette installation restent nécessaires.
+
+Vérifications locales : syntaxe PHP/JS, diff sans erreur d’espacement, 169 clés FR/EN concordantes et ordonnées.
+Aucun changement de schéma ; tentatives et réponses en attente conservées. Après le commit testé, seul ce compte rendu
+de validation a été ajouté.
 
 ## Version 0.3.2-dev : envoi, bandeau inférieur et nouvelle tentative
 
