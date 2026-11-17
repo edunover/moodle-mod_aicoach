@@ -39,7 +39,7 @@ final class reports_test extends \advanced_testcase {
         $this->setAdminUser();
         $g = $this->getDataGenerator();
         $course = $g->create_course($settings);
-        $activity = $g->create_module('aicoach', ['course' => $course->id, 'difficulty' => 3, 'languagelevel' => 1]);
+        $activity = $g->create_module('aicoach', ['course' => $course->id, 'difficulty' => 3, 'languagelevel' => 11]);
         $teacher = $g->create_user();
         $g->enrol_user($teacher->id, $course->id, 'teacher');
         $users = [$g->create_user(), $g->create_user()];
@@ -132,6 +132,27 @@ final class reports_test extends \advanced_testcase {
         $this->assertCount(2, reports::listing($activity->cmid, 1)['rows']);
         [, $rows] = $this->csv($activity->cmid);
         $this->assertCount(53, $rows);
+    }
+
+    /**
+     * A mixed attempt keeps historical levels separate from new profiles in both the report and CSV.
+     */
+    public function test_mixed_language_profiles_keep_historical_labels(): void {
+        [, $activity, $teacher, $users] = $this->fixture();
+        $id = $this->attempt($activity, $users[0]->id, ['languagelevels' => '[1,2,3,4,5,6,null,11,12,13,14]']);
+        $this->setUser($teacher);
+        $labels = [];
+        foreach (range(1, 6) as $old) {
+            $labels[] = get_string('languagelevel_' . $old, 'mod_aicoach');
+        }
+        $labels[] = get_string('reportunknown', 'mod_aicoach');
+        foreach (['accessible', 'child', 'adult', 'academic'] as $key) {
+            $labels[] = get_string('languageprofile_' . $key, 'mod_aicoach');
+        }
+        $expected = implode(' · ', $labels);
+        $this->assertSame($expected, reports::detail($activity->cmid, $id)['attempt']['languagelevels']);
+        [, $rows] = $this->csv($activity->cmid, $id);
+        $this->assertSame($expected, $rows[1][8]);
     }
 
     /**

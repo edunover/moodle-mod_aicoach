@@ -1,5 +1,37 @@
 # Vérifications des 16 et 17 novembre 2026
 
+## Préparation 0.3.7-dev : quatre profils de langage
+
+[Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44133056308), sur le commit
+`2f6a6858e4b01dd1c26392b0f7574fd80d0a407b` de la [pull request n° 18](https://github.com/edunover/moodle-mod_aicoach/pull/18).
+
+| Moodle réellement installé | PHP réellement testé | Résultat PHPUnit par combinaison |
+| --- | --- | --- |
+| 4.5.16+ | 8.1.34, 8.2.35, 8.3.36 | 167 tests, 2 667 assertions : OK |
+| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 167 tests, 2 799 assertions : OK |
+| 5.1.9+ | 8.2.35, 8.3.36, 8.4.27 | 167 tests, 2 799 assertions : OK |
+| 5.2.5+ | 8.3.36, 8.4.27 | 167 tests, 2 799 assertions : OK |
+| 5.3.1+ | 8.3.36, 8.4.27 | 167 tests, 2 799 assertions : OK |
+
+Les 14 jobs sont au vert : installation, syntaxe, code Moodle, PHPDoc, structure, 167 tests PHPUnit sur chacune
+des 13 combinaisons (2 171 exécutions) et 16 scénarios Chromium. Les 241 clés FR/NL/EN concordent.
+La suite compte 22 fichiers de tests. Les appels IA restent simulés, sans consommation de crédit.
+
+Les tests couvrent les quatre choix du formulaire, le défaut administrateur, le rejet des anciens identifiants
+en saisie et la propagation des consignes aux prévisualisations, questions et relances en FR/NL/EN.
+La langue de session des tests est explicite, sans téléchargement des packs de langue du cœur.
+Les citations et la difficulté restent inchangées. Les tests ne jugent pas la qualité du texte produit par un modèle réel.
+
+La migration `2026111704` convertit les six anciens réglages et le défaut du site, conserve les nouveaux identifiants
+lors d’une reprise, préserve intégralement les enregistrements de tentatives et garde leur historique de langage.
+Un rapport et son CSV peuvent combiner anciens niveaux, période inconnue et nouveaux profils sans confusion de libellés.
+Les tentatives actives continuent après migration ; le prochain message utilise le profil courant.
+
+Après le commit testé, seul ce compte rendu a été ajouté. La préparation reste sur sa branche de proposition.
+Une relecture comparative avec le fournisseur réel est nécessaire :
+[essai des profils](LEARNER_SESSION.md#essai-du-réglage-de-langage).
+« Très accessible — inspiré du FALC » ne constitue pas une validation FALC.
+
 ## Version 0.3.6-dev : rapport enseignant, CSV et identité du coach
 
 [Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44126241000), sur le commit

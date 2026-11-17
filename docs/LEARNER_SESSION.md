@@ -22,49 +22,52 @@ aux questions initiales ; les relances peuvent reformuler ou simplifier pour gui
 
 ## Niveau de langage
 
-Le paramètre **Niveau de langage du coach** se règle dans chaque activité. Il est distinct de la difficulté pédagogique.
-Il guide les questions initiales, relances, indices et retours, ainsi que la prévisualisation enseignant et ses éléments
-de réponse. Les preuves citées conservent leur formulation originale.
+Le paramètre **Profil de langage du coach** se règle dans chaque activité. Il adapte les questions, relances, indices
+et explications, ainsi que la prévisualisation enseignant. Les objectifs, la difficulté et les critères de compréhension
+restent indépendants. Les citations gardent toujours la formulation originale de la source.
 
-| Niveau | Repère proposé | Formulation demandée |
-| --- | --- | --- |
-| 1 | 6–10 ans | Mots simples, phrases très courtes, une idée par phrase, termes indispensables expliqués. |
-| 2 | 10–15 ans | Vocabulaire courant, phrases courtes, liens explicites, introduction des termes de la matière. |
-| 3 | 15–18 ans | Vocabulaire disciplinaire progressif, phrases directes, notions abstraites clarifiées. |
-| 4 | 18–23 ans | Vocabulaire disciplinaire précis, raisonnement structuré, termes spécialisés expliqués si nécessaire. |
-| 5 | Adulte — langage courant | Formulation claire, directe et respectueuse, jargon expliqué, sans infantilisation. |
-| 6 | Adulte — langage académique | Terminologie rigoureuse, distinctions conceptuelles, précision sans complexité inutile. |
+| Profil | Formulation demandée |
+| --- | --- |
+| Très accessible — inspiré du FALC | Une idée par phrase, mots fréquents, phrases très courtes, formulation explicite, mot difficile expliqué séparément. Ton adulte sans infantilisation. |
+| Enfant | Vocabulaire concret, situations familières autorisées par les sources, phrases courtes, encouragement naturel. |
+| Adulte | Langage courant et direct, question concise, termes techniques nécessaires expliqués. |
+| Académique | Terminologie disciplinaire précise, nuances pertinentes, sans augmenter la difficulté ni ajouter du jargon gratuit. |
 
-L’administrateur choisit **Niveau de langage par défaut** dans **Administration du site > Plugins > Modules d’activité > Coach IA**.
-La valeur initiale est 5. Ce choix préremplit les nouvelles activités ; l’enseignant peut le modifier dans chacune d’elles.
-Changer le défaut du site ne modifie pas les activités existantes. Un réglage absent ou invalide revient au niveau 5.
+Le profil Très accessible s’inspire du FALC ; les textes générés ne sont pas présentés comme du FALC validé.
+La participation des personnes concernées fait partie de la démarche FALC :
+[règles de l’Unapei](https://falc.unapei.org/quest-ce-que-le-falc/les-regles-du-falc/).
+Ces profils ne supposent ni âge réel, ni diplôme, ni handicap. Une seule question est posée à la fois dans chaque profil.
 
-Les âges sont des repères pour l’enseignant ; ils ne sont pas déduits du profil de
-l’apprenant. Les registres adultes ne constituent pas un classement par diplôme ou capacité. Ce réglage ne remplace pas
-une évaluation de lisibilité et ne garantit pas que chaque réponse du modèle respecte parfaitement le registre demandé.
-Aux âges de transition, l’enseignant choisit le profil selon l’aisance de lecture du groupe.
+L’administrateur choisit **Profil de langage par défaut** dans **Administration du site > Plugins > Modules d’activité > Coach IA**.
+Le choix initial est Adulte ; il préremplit les nouvelles activités. Changer le défaut ne modifie pas les activités existantes.
+Le profil de l’activité s’applique à la prochaine génération, même pendant une tentative en cours, sans réécrire les échanges.
+Après modification, recharger la préparation avant de demander une nouvelle prévisualisation.
 
-Une modification s’applique à la prochaine génération, y compris dans une tentative en cours. Les questions et messages
-déjà affichés restent inchangés. Les objectifs, sources, critères d’appréciation et compteurs ne sont pas modifiés.
-Après une modification, recharger la préparation enseignant avant de demander une nouvelle prévisualisation.
+La mise à jour 0.3.7 convertit les anciens niveaux 1–2 vers Enfant, 3–5 vers Adulte et 6 vers Académique.
+Le défaut administrateur suit la même conversion. Les niveaux historiques enregistrés restent affichés avec leur ancien libellé.
+Le profil Très accessible n’est jamais attribué automatiquement à partir d’un âge.
 
 ### Essai du réglage de langage
 
-1. Dans l’administration du plugin, choisir le défaut **2 — 10–15 ans**. Créer une activité : le niveau 2 doit être proposé.
-2. Dans cette activité, choisir le niveau 6 et enregistrer. Passer le défaut du site à 1 : l’activité conserve le niveau 6,
-   et une nouvelle activité propose le niveau 1.
-3. Pour les mêmes sources, objectifs et difficulté, comparer une prévisualisation au niveau 1 et une au niveau 6.
-   Relire le vocabulaire et les phrases ; vérifier que les citations restent identiques à la source.
-4. Commencer une tentative, puis changer le niveau de l’activité. Le prochain message doit suivre la nouvelle consigne,
-   sans modifier les anciens échanges, le compteur ni la possibilité de reprendre la tentative.
+1. Choisir Enfant comme défaut administrateur. Créer une activité : ce profil doit être sélectionné.
+2. Choisir Académique dans cette activité, puis passer le défaut du site à Adulte : l’activité conserve Académique.
+3. Avec les mêmes sources, objectifs, difficulté et modèle, comparer les quatre profils sur plusieurs générations.
+   Relire aussi les indices et l’explication finale, pas seulement la question initiale. Contrôler le vocabulaire,
+   la longueur et l’organisation des phrases, sans accepter de changement des objectifs ni de citation reformulée.
+4. Tester séparément en français, néerlandais et anglais. Les termes du profil doivent être traduits dans l’interface ;
+   la génération conserve la langue demandée, avec vouvoiement en français.
+5. Reprendre une tentative créée avant la mise à jour, répondre puis consulter le rapport et son CSV : l’ancien niveau
+   et le nouveau profil doivent rester distincts. Les réponses antérieures, le compteur et la reprise sont conservés.
+6. Pour une installation existante, vérifier la conversion des six anciens choix et du défaut du site.
 
-Ces générations manuelles utilisent le fournisseur du site et peuvent consommer du crédit API.
+Les limites de longueur dans le prompt sont des consignes, pas une garantie automatique. La qualité pédagogique
+et la lisibilité nécessitent une relecture avec le modèle réel. Ces essais manuels peuvent consommer du crédit API.
 
 ## Mise à jour et essai
 
 1. Installer comme mise à jour et terminer Administration du site > Notifications. La migration ajoute les tentatives,
    les échanges et une durée de conservation (30 jours par défaut), sans supprimer les sources ni les paramètres.
-   Depuis la 0.3.3, seul le champ de niveau de langage est ajouté, avec 5 pour les activités existantes.
+   La 0.3.7 convertit le réglage de langage vers les quatre profils, sans modifier les historiques.
 2. Préparer les sources et objectifs avec un enseignant. Choisir une progression constante, trois questions et deux tentatives.
 3. Entrer avec un vrai compte étudiant inscrit au cours, ouvrir le coach, accepter la politique IA et commencer.
 4. Répondre partiellement : vérifier que le tuteur pose une seule question adaptée. Répondre « je ne sais pas », puis

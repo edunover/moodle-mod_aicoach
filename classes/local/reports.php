@@ -103,11 +103,7 @@ final class reports {
      */
     private static function row(\stdClass $attempt): array {
         $levels = json_decode($attempt->languagelevels ?? 'null', true) ?? [null];
-        $labels = array_map(
-            static fn($level) => $level >= 1 && $level <= 6
-                ? get_string('languagelevel_' . $level, 'mod_aicoach') : get_string('reportunknown', 'mod_aicoach'),
-            $levels
-        );
+        $labels = array_map([language_style::class, 'label'], $levels);
         $difficulty = [1 => 'easy', 2 => 'medium', 3 => 'hard'];
         return [
             'id' => $attempt->id, 'userid' => $attempt->userid, 'participant' => fullname($attempt),

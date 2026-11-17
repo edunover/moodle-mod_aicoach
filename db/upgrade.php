@@ -136,5 +136,24 @@ function xmldb_aicoach_upgrade(int $oldversion): bool {
         // Do not infer historical language levels from the current activity setting.
         upgrade_mod_savepoint(true, 2026111703, 'aicoach');
     }
+    if ($oldversion < 2026111704) {
+        $table = new xmldb_table('aicoach');
+        $field = new xmldb_field('languagelevel', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '13');
+        $dbman->change_field_precision($table, $field);
+        $dbman->change_field_default($table, $field);
+        // Do not reuse IDs 1-6: stored attempt history must keep its original meaning.
+        $mapping = [1 => 12, 2 => 12, 3 => 13, 4 => 13, 5 => 13, 6 => 14];
+        foreach ($mapping as $old => $new) {
+            $DB->set_field('aicoach', 'languagelevel', $new, ['languagelevel' => $old]);
+        }
+        $default = get_config('mod_aicoach', 'defaultlanguagelevel');
+        if ($default !== false) {
+            $value = filter_var($default, FILTER_VALIDATE_INT);
+            $profile = $mapping[$value] ?? (in_array($value, [11, 12, 13, 14], true) ? $value : 13);
+            set_config('defaultlanguagelevel', $profile, 'mod_aicoach');
+        }
+        // No attempt, dialogue, source or historical languagelevels value is changed.
+        upgrade_mod_savepoint(true, 2026111704, 'aicoach');
+    }
     return true;
 }

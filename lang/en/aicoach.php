@@ -117,10 +117,10 @@ $string['coachname_help'] = 'Name displayed in the chat header and coach message
 $string['coachnotready'] = 'Your teacher must prepare sources and objectives before coaching can begin.';
 $string['constantonly'] = 'This first learner journey requires constant difficulty. Progressive and adaptive modes '
     . 'are not yet available.';
-$string['defaultlanguagelevel'] = 'Default language level';
-$string['defaultlanguagelevel_desc'] = 'Level proposed when creating an AI Coach activity. Teachers can change it in '
-    . 'the activity settings. This setting does not change existing activities. The '
-    . 'initial value is 5 — Adult: everyday language.';
+$string['defaultlanguagelevel'] = 'Default language profile';
+$string['defaultlanguagelevel_desc'] = 'Profile proposed when creating an activity. Teachers can change it. Changing '
+    . 'this default does not affect existing activities. The initial choice is '
+    . 'Adult.';
 $string['difficulty'] = 'Initial difficulty';
 $string['easy'] = 'Easy';
 $string['emptysource'] = 'A selected source has no extractable text. Check for empty content, hidden chapters or '
@@ -180,7 +180,7 @@ $string['invalidaisource'] = 'The AI returned a reference that does not match an
 $string['invalidcoachname'] = 'The coach name must contain at most 100 characters.';
 $string['invaliddifficulty'] = 'Choose a difficulty from 1 to 3.';
 $string['invalidhistorymode'] = 'Choose a valid activity retention mode.';
-$string['invalidlanguagelevel'] = 'Choose a language level from 1 to 6.';
+$string['invalidlanguagelevel'] = 'Choose one of the four language profiles.';
 $string['invalidlearneranswer'] = 'Enter an answer containing 1 to 4,000 characters.';
 $string['invalidmaxattempts'] = 'Enter an integer between 0 and 100.';
 $string['invalidmaxfollowups'] = 'Choose a whole number of follow-up questions from 0 to 10.';
@@ -190,19 +190,23 @@ $string['invalidobjectives'] = 'Enter the learning objectives, using a shorter t
 $string['invalidprogression'] = 'Choose a valid progression mode.';
 $string['invalidprompt'] = 'The prompt must contain between 1 and 60000 bytes.';
 $string['invalidretentiondays'] = 'Enter a duration from 1 to 3,650 days.';
-$string['languagelevel'] = 'Coach language level';
+$string['languagelevel'] = 'Coach language profile';
 $string['languagelevel_1'] = '1 — Ages 6–10';
 $string['languagelevel_2'] = '2 — Ages 10–15';
 $string['languagelevel_3'] = '3 — Ages 15–18';
 $string['languagelevel_4'] = '4 — Ages 18–23';
 $string['languagelevel_5'] = '5 — Adult: everyday language';
 $string['languagelevel_6'] = '6 — Adult: academic language';
-$string['languagelevel_help'] = 'Adjusts vocabulary, sentence length and explanations in questions, follow-ups, hints '
-    . 'and feedback. Learning difficulty is configured separately. Ages are writing guides: '
-    . 'choose according to your audience’s needs. The adult levels describe language '
-    . 'registers, not qualifications. The site administrator chooses the default. Changes '
-    . 'apply to future messages, including in ongoing attempts; existing exchanges remain '
-    . 'unchanged. The teacher preview also uses this setting.';
+$string['languagelevel_help'] = 'Adapts the wording of questions, follow-ups, hints and explanations without changing '
+    . 'objectives or difficulty. Very accessible draws on Easy-to-Read principles but does '
+    . 'not constitute validated Easy-to-Read content. Child favours concrete wording; Adult '
+    . 'everyday language; Academic disciplinary precision. The selection does not infer '
+    . 'age, qualifications or disability. Changes apply to subsequent messages without '
+    . 'rewriting earlier exchanges.';
+$string['languageprofile_academic'] = 'Academic';
+$string['languageprofile_accessible'] = 'Very accessible — inspired by Easy-to-Read';
+$string['languageprofile_adult'] = 'Adult';
+$string['languageprofile_child'] = 'Child';
 $string['learnercoach'] = 'Open the coach';
 $string['maxattempts'] = 'Maximum attempts';
 $string['maxattempts_help'] = '0 means unlimited; otherwise, from 1 to 100. A started attempt counts even when '
@@ -298,7 +302,7 @@ $string['reportcol_difficulty'] = 'Initial difficulty';
 $string['reportcol_explanation'] = 'Explanation';
 $string['reportcol_finished'] = 'Finished';
 $string['reportcol_historymode'] = 'Retention';
-$string['reportcol_languagelevels'] = 'Coach language level';
+$string['reportcol_languagelevels'] = 'Coach language profile';
 $string['reportcol_outcome'] = 'Outcome';
 $string['reportcol_participant'] = 'Learner';
 $string['reportcol_position'] = 'Question number';
@@ -315,8 +319,8 @@ $string['reportexport'] = 'Export as CSV';
 $string['reportnocontent'] = 'The content of this attempt was not retained or its retention period has elapsed. Only '
     . 'general information remains available.';
 $string['reportnotice'] = 'Formative results for authorised attempts. Settings are those recorded during the attempt. '
-    . 'Multiple language levels may appear if wording settings changed during the dialogue. '
-    . 'Unrecorded historical values remain unknown.';
+    . 'Multiple profiles or former levels may appear if wording settings changed during the '
+    . 'dialogue. Historical levels keep their original labels; unrecorded values remain unknown.';
 $string['reportoverview'] = 'Back to results';
 $string['reportunknown'] = 'Not recorded';
 $string['results'] = 'Results';

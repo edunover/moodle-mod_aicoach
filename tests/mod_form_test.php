@@ -32,7 +32,7 @@ require_once($CFG->dirroot . '/mod/aicoach/mod_form.php');
  */
 final class mod_form_test extends \advanced_testcase {
     /**
-     * Six choices follow the site default for new activities and retain an existing activity's selection.
+     * Four profiles follow the site default for new activities and retain an existing activity's selection.
      */
     public function test_language_level_selector(): void {
         global $PAGE;
@@ -40,13 +40,13 @@ final class mod_form_test extends \advanced_testcase {
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
         $activity = $this->getDataGenerator()->create_module('aicoach', [
-            'course' => $course->id, 'languagelevel' => 6, 'coachname' => 'Socrate',
+            'course' => $course->id, 'languagelevel' => 14, 'coachname' => 'Socrate',
         ]);
         $cm = get_coursemodule_from_instance('aicoach', $activity->id);
         $PAGE->set_course($course);
         $PAGE->set_context(\context_course::instance($course->id));
         $PAGE->set_url('/course/modedit.php');
-        $cases = [[null, false, '5'], [2, false, '2'], [2, true, '6']];
+        $cases = [[null, false, '13'], [11, false, '11'], [11, true, '14']];
         foreach ($cases as [$default, $editing, $expected]) {
             if ($default === null) {
                 unset_config('defaultlanguagelevel', 'mod_aicoach');
@@ -64,9 +64,9 @@ final class mod_form_test extends \advanced_testcase {
             $this->assertNotNull($name);
             $this->assertSame($editing ? 'Socrate' : '', $name->getAttribute('value'));
             $options = $xpath->query('//select[@name="languagelevel"]/option');
-            $this->assertSame(6, $options->length);
+            $this->assertSame(4, $options->length);
             foreach ($options as $index => $option) {
-                $this->assertSame((string) ($index + 1), $option->getAttribute('value'));
+                $this->assertSame((string) ($index + 11), $option->getAttribute('value'));
             }
             $selected = $xpath->query('//select[@name="languagelevel"]/option[@selected]');
             $this->assertSame(1, $selected->length);

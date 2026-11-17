@@ -26,10 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 global $PAGE;
 
 if ($ADMIN->fulltree) {
-    $languagelevels = [];
-    for ($level = 1; $level <= 6; $level++) {
-        $languagelevels[$level] = get_string('languagelevel_' . $level, 'mod_aicoach');
-    }
+    $languagelevels = \mod_aicoach\local\language_style::options();
     $settings->add(new admin_setting_configselect(
         'mod_aicoach/defaultlanguagelevel',
         get_string('defaultlanguagelevel', 'mod_aicoach'),

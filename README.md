@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.3.6-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.3.7-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et premier parcours apprenant socratique, à difficulté constante. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -14,7 +14,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 
 - Parcours apprenant : une question à la fois ; analyse avant choix d’approfondissement, reformulation, indice ou progression.
 - De 0 à 10 relances maximum par question initiale, 3 par défaut ; explication disponible uniquement après des relances infructueuses ; citation de contrôle gardée en interne.
-- Six niveaux de langage, distincts de la difficulté, pour les questions, relances, indices et retours ; défaut configurable par l’administrateur, initialement 5.
+- Quatre profils de langage : Très accessible (inspiré du FALC), Enfant, Adulte et Académique ; consignes et exemples distincts, défaut Adulte configurable par l’administrateur.
 - Tentatives persistantes, reprise après interruption, réponse conservée si son analyse échoue, verrous et contrôles de révision.
 - Bilan des seules questions abordées, distinguant réussite autonome, réussite avec aide, révision et absence d’évaluation.
 - Conservation aucune/bilan/complète après la tentative, données de travail temporaires, purge et Privacy API.
@@ -31,6 +31,20 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Politiques pures de progression et d'autorisation de tentative, testables indépendamment du fournisseur.
 - Tests PHPUnit unitaires et d'intégration Moodle ; doubles du gestionnaire IA, aucun appel payant.
 - CI GitHub Actions : 13 combinaisons couvrant Moodle 4.5 LTS, 5.0, 5.1, 5.2 et 5.3 LTS avec toutes leurs versions mineures PHP officiellement compatibles, sur PostgreSQL 17. [Matrice détaillée](docs/TESTING.md) et [résultats](docs/VALIDATION.md).
+
+## Quatre profils de langage — 0.3.7-dev en préparation
+
+Les profils remplacent les six repères précédents. Ils pilotent la prévisualisation, les questions, relances, indices
+et explications, indépendamment de la difficulté. Le profil Très accessible applique des consignes inspirées du FALC ;
+il ne garantit pas une validation FALC. Les exemples de style ne constituent pas de nouvelles sources pédagogiques.
+
+La migration `2026111704` convertit les activités et le défaut du site : anciens niveaux 1–2 vers Enfant,
+3–5 vers Adulte, 6 vers Académique. Très accessible reste un choix explicite. Les anciens niveaux enregistrés
+par tentative ne sont pas réécrits ; ils restent lisibles dans le rapport et le CSV, y compris dans une tentative reprise.
+Les nouveaux profils ont des identifiants distincts des anciens niveaux. Les échanges et sources sont conservés.
+
+Les consignes sont contrôlées automatiquement ; la différence de formulation produite par le modèle doit être vérifiée
+sur les mêmes objectifs et sources. Voir [l’essai des quatre profils](docs/LEARNER_SESSION.md#niveau-de-langage).
 
 ## Rapport enseignant et CSV — 0.3.6-dev
 
@@ -114,7 +128,7 @@ Le réglage **Niveau de langage par défaut**, dans l’administration du plugin
 Sa valeur initiale est 5 ; l’enseignant peut choisir un autre niveau. Les activités existantes conservent leur choix.
 La migration ajoute `languagelevel`, avec 5 (adulte, langage courant) pour les activités existantes. Après remplacement
 des fichiers, terminer **Administration du site > Notifications**. Les tentatives restent reprenables ; un changement
-de niveau s’applique aux prochains messages sans réécrire les échanges antérieurs. [Détail des six niveaux](docs/LEARNER_SESSION.md#niveau-de-langage).
+de niveau s’applique aux prochains messages sans réécrire les échanges antérieurs. [Profils actuels et conversion](docs/LEARNER_SESSION.md#niveau-de-langage).
 
 La mise à jour **0.3.3-dev** adapte les erreurs de validation au parcours étudiant : une analyse refusée est distinguée
 d’une question non générée, sans renvoi vers un rapport d’administration. La réponse reste disponible pour une reprise

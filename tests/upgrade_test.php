@@ -44,11 +44,11 @@ final class upgrade_test extends \advanced_testcase {
         set_config('version', 2026111500, 'mod_aicoach');
         $this->assertTrue(xmldb_aicoach_upgrade(2026111500));
         $this->assertTrue($DB->get_manager()->table_exists($table));
-        $this->assertEquals(2026111703, get_config('mod_aicoach', 'version'));
+        $this->assertEquals(2026111704, get_config('mod_aicoach', 'version'));
         $saved = $DB->get_record('aicoach', ['id' => $activity->id], '*', MUST_EXIST);
         $this->assertSame('Objectif à préserver', $saved->objectives);
         $this->assertEquals(3, $saved->difficulty);
-        $this->assertTrue(xmldb_aicoach_upgrade(2026111703));
+        $this->assertTrue(xmldb_aicoach_upgrade(2026111704));
     }
 
     /**
@@ -72,8 +72,53 @@ final class upgrade_test extends \advanced_testcase {
         $this->assertTrue($dbman->field_exists(new \xmldb_table('aicoach_turns'), new \xmldb_field('dialogue')));
         $this->assertEquals(30, $DB->get_field('aicoach', 'retentiondays', ['id' => $activity->id]));
         $this->assertSame($activity->objectives, $DB->get_field('aicoach', 'objectives', ['id' => $activity->id]));
-        $this->assertEquals(2026111703, get_config('mod_aicoach', 'version'));
+        $this->assertEquals(2026111704, get_config('mod_aicoach', 'version'));
     }
+    /**
+     * Old levels map to compatible profiles without rewriting attempt history or choosing accessibility implicitly.
+     */
+    public function test_four_profiles_preserve_historical_levels(): void {
+        global $CFG, $DB;
+        require_once($CFG->libdir . '/upgradelib.php');
+        require_once($CFG->dirroot . '/mod/aicoach/db/upgrade.php');
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $g = $this->getDataGenerator();
+        $course = $g->create_course();
+        $user = $g->create_user();
+        $activities = [];
+        foreach ([1 => 12, 2 => 12, 3 => 13, 4 => 13, 5 => 13, 6 => 14] as $old => $new) {
+            $activity = $g->create_module('aicoach', ['course' => $course->id]);
+            $DB->set_field('aicoach', 'languagelevel', $old, ['id' => $activity->id]);
+            $activities[$activity->id] = $new;
+        }
+        $id = $DB->insert_record('aicoach_attempts', (object) [
+            'aicoachid' => $activity->id, 'userid' => $user->id, 'startkey' => str_repeat('b', 64),
+            'fingerprint' => str_repeat('f', 64), 'initialdifficulty' => 3, 'progression' => 'constant',
+            'languagelevels' => '[1,2,3,4,5,6,null]', 'summary' => '[{"question":"Keep this question"}]',
+        ]);
+        $before = $DB->get_record('aicoach_attempts', ['id' => $id]);
+        $defaults = [[1, 12], [2, 12], [3, 13], [4, 13], [5, 13], [6, 14], [11, 11], ['bad', 13], [null, null]];
+        foreach ($defaults as [$old, $new]) {
+            if ($old === null) {
+                unset_config('defaultlanguagelevel', 'mod_aicoach');
+            } else {
+                set_config('defaultlanguagelevel', $old, 'mod_aicoach');
+            }
+            set_config('version', 2026111703, 'mod_aicoach');
+            $this->assertTrue(xmldb_aicoach_upgrade(2026111703));
+            upgrade_finished();
+            foreach ($activities as $activityid => $expected) {
+                $this->assertEquals($expected, $DB->get_field('aicoach', 'languagelevel', ['id' => $activityid]));
+            }
+            $value = get_config('mod_aicoach', 'defaultlanguagelevel');
+            $this->assertSame($new === null ? false : (string) $new, $value);
+            $this->assertEquals($before, $DB->get_record('aicoach_attempts', ['id' => $id]));
+            $this->assertEquals(13, $DB->get_columns('aicoach', false)['languagelevel']->default_value);
+        }
+        $this->assertTrue(xmldb_aicoach_upgrade(2026111704));
+    }
+
     /**
      * Old attempts remain unknown rather than being assigned today's language setting during migration.
      */
@@ -85,7 +130,7 @@ final class upgrade_test extends \advanced_testcase {
         $this->setAdminUser();
         $g = $this->getDataGenerator();
         $course = $g->create_course();
-        $activity = $g->create_module('aicoach', ['course' => $course->id, 'languagelevel' => 6]);
+        $activity = $g->create_module('aicoach', ['course' => $course->id, 'languagelevel' => 14]);
         $user = $g->create_user();
         $id = $DB->insert_record('aicoach_attempts', (object) [
             'aicoachid' => $activity->id, 'userid' => $user->id, 'startkey' => str_repeat('a', 64),
@@ -102,6 +147,6 @@ final class upgrade_test extends \advanced_testcase {
         $this->assertEquals(2, $record->initialdifficulty);
         $this->assertSame('constant', $record->progression);
         $this->assertSame('', $DB->get_field('aicoach', 'coachname', ['id' => $activity->id]));
-        $this->assertEquals(6, $DB->get_field('aicoach', 'languagelevel', ['id' => $activity->id]));
+        $this->assertEquals(14, $DB->get_field('aicoach', 'languagelevel', ['id' => $activity->id]));
     }
 }
