@@ -155,5 +155,14 @@ function xmldb_aicoach_upgrade(int $oldversion): bool {
         // No attempt, dialogue, source or historical languagelevels value is changed.
         upgrade_mod_savepoint(true, 2026111704, 'aicoach');
     }
+    if ($oldversion < 2026111705) {
+        $table = new xmldb_table('aicoach');
+        $field = new xmldb_field('completionattempt', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        // Leave existing activities' completion choices unchanged; teachers enable the new rule explicitly.
+        upgrade_mod_savepoint(true, 2026111705, 'aicoach');
+    }
     return true;
 }

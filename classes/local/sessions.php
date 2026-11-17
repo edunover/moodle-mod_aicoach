@@ -452,6 +452,28 @@ final class sessions {
             $SESSION->aicoachsummary = array_slice($SESSION->aicoachsummary ?? [], -4, null, true);
             $SESSION->aicoachsummary[$attempt->id] = ['time' => time(), 'summary' => $summary];
         }
+        if ($status === 'completed') {
+            self::update_completion($attempt);
+        }
+    }
+
+    /**
+     * Ask Moodle to recalculate participation completion from the persisted attempt metadata.
+     *
+     * @param \stdClass $attempt Finished attempt; called inside the finishing transaction.
+     */
+    private static function update_completion(\stdClass $attempt): void {
+        global $CFG;
+        require_once($CFG->libdir . '/completionlib.php');
+        $record = get_coursemodule_from_instance('aicoach', $attempt->aicoachid, 0, false, MUST_EXIST);
+        $cm = get_fast_modinfo($record->course, $attempt->userid)->get_cm($record->id);
+        $completion = new \completion_info(get_course($cm->course));
+        if (
+            $completion->is_enabled($cm) == COMPLETION_TRACKING_AUTOMATIC
+            && !empty($cm->customdata['customcompletionrules']['completionattempt'])
+        ) {
+            $completion->update_state($cm, COMPLETION_COMPLETE, (int) $attempt->userid);
+        }
     }
 
     /**

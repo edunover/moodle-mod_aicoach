@@ -91,6 +91,47 @@ class mod_aicoach_mod_form extends moodleform_mod {
     }
 
     /**
+     * Offer a participation-based rule in Moodle's standard completion section.
+     *
+     * @return string[] Completion form element names, including the bulk-edit suffix.
+     */
+    public function add_completion_rules() {
+        $name = 'completionattempt' . $this->get_suffix();
+        $this->_form->addElement('checkbox', $name, '', get_string('completionattempt', 'mod_aicoach'));
+        $this->_form->addHelpButton($name, 'completionattempt', 'mod_aicoach');
+        $this->_form->setDefault($name, 1);
+        return [$name];
+    }
+
+    /**
+     * Tell Moodle whether a custom condition was selected.
+     *
+     * @param array $data Submitted form values.
+     * @return bool Whether the attempt rule is enabled.
+     */
+    public function completion_rule_enabled($data) {
+        return !empty($data['completionattempt' . $this->get_suffix()]);
+    }
+
+    /**
+     * Persist an unchecked rule as zero, while preserving locked completion settings.
+     *
+     * @param stdClass $data Submitted values, also used by Moodle's bulk completion editor.
+     */
+    public function data_postprocessing($data) {
+        parent::data_postprocessing($data);
+        if (!empty($data->completionunlocked)) {
+            $suffix = $this->get_suffix();
+            if (
+                ($data->{'completion' . $suffix} ?? COMPLETION_TRACKING_NONE) != COMPLETION_TRACKING_AUTOMATIC
+                || empty($data->{'completionattempt' . $suffix})
+            ) {
+                $data->{'completionattempt' . $suffix} = 0;
+            }
+        }
+    }
+
+    /**
      * Validate the shared settings contract.
      *
      * @param array $data Submitted values.

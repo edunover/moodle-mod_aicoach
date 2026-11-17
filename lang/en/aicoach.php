@@ -376,3 +376,5 @@ $string['workingretention'] = 'Exchanges needed to resume are stored temporarily
     . 'exchange. After completion, the activity retention setting applies. Provider requests '
     . 'and logs follow Moodle’s AI policy.';
 $string['youranswer'] = 'Your answer';
+$string['completionattempt'] = 'Complete at least one attempt';
+$string['completionattempt_help'] = 'The attempt must reach the end of all planned questions. Correct answers are not required. Stopping early, expiry or a technical interruption does not meet this condition. An earlier completed attempt also counts. Completion is retained after dialogue history is purged.';

@@ -32,10 +32,10 @@ function aicoach_supports($feature) {
     switch ($feature) {
         case FEATURE_MOD_INTRO:
         case FEATURE_SHOW_DESCRIPTION:
+        case FEATURE_COMPLETION_HAS_RULES:
             return true;
         case FEATURE_GRADE_HAS_GRADE:
         case FEATURE_COMPLETION_TRACKS_VIEWS:
-        case FEATURE_COMPLETION_HAS_RULES:
         case FEATURE_BACKUP_MOODLE2:
         case FEATURE_GROUPS:
             return false;
@@ -44,6 +44,46 @@ function aicoach_supports($feature) {
         default:
             return null;
     }
+}
+
+/**
+ * Cache the activity description and its automatic completion rule for native Moodle displays.
+ *
+ * @param stdClass $coursemodule Course module record.
+ * @return cached_cm_info|false Cached activity information, or false if the instance is missing.
+ */
+function aicoach_get_coursemodule_info($coursemodule) {
+    global $DB;
+    $activity = $DB->get_record('aicoach', ['id' => $coursemodule->instance],
+        'id, name, intro, introformat, completionattempt');
+    if (!$activity) {
+        return false;
+    }
+    $info = new cached_cm_info();
+    $info->name = $activity->name;
+    if ($coursemodule->showdescription) {
+        $info->content = format_module_intro('aicoach', $activity, $coursemodule->id, false);
+    }
+    if ($coursemodule->completion == COMPLETION_TRACKING_AUTOMATIC) {
+        $info->customdata['customcompletionrules']['completionattempt'] = (int) $activity->completionattempt;
+    }
+    return $info;
+}
+
+/**
+ * Describe the enabled rule for Moodle completion forms and reports.
+ *
+ * @param cm_info|stdClass $cm Course module with cached custom completion rules.
+ * @return string[] Active rule descriptions.
+ */
+function mod_aicoach_get_completion_active_rule_descriptions($cm): array {
+    if (
+        $cm->completion != COMPLETION_TRACKING_AUTOMATIC
+        || empty($cm->customdata['customcompletionrules']['completionattempt'])
+    ) {
+        return [];
+    }
+    return [get_string('completionattempt', 'mod_aicoach')];
 }
 
 /**

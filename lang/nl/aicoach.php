@@ -397,3 +397,5 @@ $string['workingretention'] = 'Uitwisselingen die nodig zijn om te hervatten wor
     . '{$a} dagen zonder uitwisseling. Na afloop geldt de bewaarmodus van de activiteit. '
     . 'Aanvragen aan de provider en logboeken vallen onder het AI-beleid van Moodle.';
 $string['youranswer'] = 'Uw antwoord';
+$string['completionattempt'] = 'Minstens één poging voltooien';
+$string['completionattempt_help'] = 'De poging moet alle geplande vragen doorlopen. Juiste antwoorden zijn niet vereist. Voortijdig stoppen, het verlopen van een poging of een technische onderbreking voldoet niet aan deze voorwaarde. Een eerder voltooide poging telt ook mee. De voltooiing blijft behouden nadat de dialoog is verwijderd.';

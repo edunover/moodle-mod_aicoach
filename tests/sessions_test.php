@@ -46,6 +46,146 @@ final class sessions_test extends \advanced_testcase {
     private const SOURCE = 'Le cron exécute les tâches planifiées de Moodle.';
 
     /**
+     * Participation completes with correct or still-partial answers, for all three retention choices.
+     */
+    public function test_finished_attempt_updates_native_completion(): void {
+        global $CFG, $DB;
+        require_once($CFG->libdir . '/completionlib.php');
+        foreach (['none', 'summary', 'full'] as $history) {
+            foreach (['advance', 'hint'] as $move) {
+                [$activity, $page, $student] = $this->fixture([
+                    'completion' => COMPLETION_TRACKING_AUTOMATIC, 'completionattempt' => 1,
+                    'maxfollowups' => 0, 'historymode' => $history,
+                ]);
+                $cm = get_fast_modinfo($activity->course)->get_cm($activity->cmid);
+                $completion = new \completion_info(get_course($activity->course));
+                $ai = $this->generator($this->question($page), $this->coaching($move, $move === 'hint' ? 'Quel lien ?' : ''));
+                $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+                $this->assertEquals(COMPLETION_INCOMPLETE, $completion->get_data($cm)->completionstate);
+                sessions::act($activity->cmid, $id, 0, 'answer', 'Une tâche planifiée.', $ai);
+                $view = sessions::view($activity->cmid, $id);
+                $this->assertSame('completed', $view['status']);
+                $this->assertSame($move === 'advance' ? 'independent' : 'review', $view['summary'][0]['outcome']);
+                $this->assertEquals(COMPLETION_COMPLETE, $completion->get_data($cm)->completionstate);
+                $this->assertEquals(COMPLETION_COMPLETE, $DB->get_field('course_modules_completion', 'completionstate', [
+                    'coursemoduleid' => $cm->id, 'userid' => $student->id,
+                ]));
+                $this->assertFalse($DB->record_exists('grade_items', ['itemmodule' => 'aicoach', 'iteminstance' => $activity->id]));
+            }
+        }
+    }
+
+    /**
+     * Neither a follow-up nor closing the first question completes a two-question attempt.
+     */
+    public function test_completion_waits_for_last_question(): void {
+        global $CFG;
+        require_once($CFG->libdir . '/completionlib.php');
+        [$activity, $page] = $this->fixture([
+            'completion' => COMPLETION_TRACKING_AUTOMATIC, 'completionattempt' => 1, 'maxquestions' => 2,
+        ]);
+        $cm = get_fast_modinfo($activity->course)->get_cm($activity->cmid);
+        $completion = new \completion_info(get_course($activity->course));
+        $ai = $this->generator($this->question($page), $this->coaching('hint', 'Quel lien faites-vous ?'),
+            $this->coaching(), $this->question($page, 'Pourquoi planifier le cron ?'), $this->coaching());
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        foreach (['answer', 'answer', 'next', 'answer'] as $index => $action) {
+            $view = sessions::view($activity->cmid, $id);
+            sessions::act($activity->cmid, $id, $view['revision'], $action, 'Une tâche planifiée.', $ai);
+            $this->assertEquals($index === 3 ? COMPLETION_COMPLETE : COMPLETION_INCOMPLETE,
+                $completion->get_data($cm)->completionstate);
+        }
+    }
+
+    /**
+     * Early stopping and exhausted AI recovery do not complete the native activity.
+     */
+    public function test_stopped_or_interrupted_does_not_complete(): void {
+        global $CFG;
+        require_once($CFG->libdir . '/completionlib.php');
+        foreach (['stop', 'analysis', 'next'] as $scenario) {
+            [$activity, $page, $student] = $this->fixture([
+                'completion' => COMPLETION_TRACKING_AUTOMATIC, 'completionattempt' => 1,
+                'maxquestions' => $scenario === 'next' ? 2 : 1,
+            ]);
+            $responses = [$this->question($page)];
+            if ($scenario === 'next') {
+                $responses[] = $this->coaching();
+            }
+            if ($scenario !== 'stop') {
+                $responses = array_merge($responses, ['{}', '{}', '{}']);
+            }
+            $ai = $this->generator(...$responses);
+            $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+            sessions::act($activity->cmid, $id, 0, $scenario === 'stop' ? 'finish' : 'answer', 'Une tâche.', $ai);
+            if ($scenario === 'next') {
+                $view = sessions::view($activity->cmid, $id);
+                sessions::act($activity->cmid, $id, $view['revision'], 'next', '', $ai);
+            }
+            $view = sessions::view($activity->cmid, $id);
+            $this->assertSame($scenario === 'stop' ? 'abandoned' : 'interrupted', $view['status']);
+            $cm = get_fast_modinfo($activity->course)->get_cm($activity->cmid);
+            $completion = new \completion_info(get_course($activity->course));
+            $this->assertEquals(COMPLETION_INCOMPLETE, $completion->get_data($cm)->completionstate);
+            $custom = new \mod_aicoach\completion\custom_completion($cm, (int) $student->id);
+            $this->assertSame(COMPLETION_INCOMPLETE, $custom->get_state('completionattempt'));
+        }
+    }
+
+    /**
+     * No automatic writes occur for manual tracking, disabled tracking, an unchecked rule or a disabled course.
+     */
+    public function test_completion_respects_native_tracking_choices(): void {
+        global $CFG, $DB;
+        require_once($CFG->libdir . '/completionlib.php');
+        $cases = [
+            [COMPLETION_TRACKING_NONE, 1, 1], [COMPLETION_TRACKING_MANUAL, 1, 1],
+            [COMPLETION_TRACKING_AUTOMATIC, 0, 1], [COMPLETION_TRACKING_AUTOMATIC, 1, 0],
+        ];
+        foreach ($cases as [$mode, $rule, $courseenabled]) {
+            [$activity, $page, $student] = $this->fixture(['completion' => $mode, 'completionattempt' => $rule]);
+            if (!$courseenabled) {
+                $DB->set_field('course', 'enablecompletion', 0, ['id' => $activity->course]);
+                rebuild_course_cache($activity->course, true);
+            }
+            $ai = $this->generator($this->question($page), $this->coaching());
+            $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+            sessions::act($activity->cmid, $id, 0, 'answer', 'Une tâche planifiée.', $ai);
+            $this->assertSame('completed', sessions::view($activity->cmid, $id)['status']);
+            $this->assertFalse($DB->record_exists('course_modules_completion', [
+                'coursemoduleid' => $activity->cmid, 'userid' => $student->id, 'completionstate' => COMPLETION_COMPLETE,
+            ]));
+        }
+    }
+
+    /**
+     * History expiry and starting or stopping another attempt cannot revoke completion.
+     */
+    public function test_completion_survives_purge_and_later_attempt(): void {
+        global $CFG, $DB;
+        require_once($CFG->libdir . '/completionlib.php');
+        [$activity, $page, $student] = $this->fixture([
+            'completion' => COMPLETION_TRACKING_AUTOMATIC, 'completionattempt' => 1,
+            'historymode' => 'full', 'retentiondays' => 1, 'maxattempts' => 2,
+        ]);
+        $ai = $this->generator($this->question($page), $this->coaching(), $this->question($page));
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        sessions::act($activity->cmid, $id, 0, 'answer', 'Une tâche planifiée.', $ai);
+        $DB->set_field('aicoach_attempts', 'timemodified', time() - 2 * DAYSECS, ['id' => $id]);
+        (new \mod_aicoach\task\purge_history())->execute();
+        $this->assertFalse($DB->record_exists('aicoach_turns', ['attemptid' => $id]));
+        $this->assertNull($DB->get_field('aicoach_attempts', 'summary', ['id' => $id]));
+        $second = sessions::start($activity->cmid, str_repeat('b', 64), $ai);
+        sessions::act($activity->cmid, $second, 0, 'finish');
+        $cm = get_fast_modinfo($activity->course)->get_cm($activity->cmid);
+        $custom = new \mod_aicoach\completion\custom_completion($cm, (int) $student->id);
+        $this->assertSame(COMPLETION_COMPLETE, $custom->get_state('completionattempt'));
+        $completion = new \completion_info(get_course($activity->course));
+        $completion->update_state($cm, COMPLETION_UNKNOWN);
+        $this->assertEquals(COMPLETION_COMPLETE, $completion->get_data($cm)->completionstate);
+    }
+
+    /**
      * Initial questions and follow-ups use the chosen style independently of learning difficulty.
      */
     public function test_language_levels_reach_both_learner_prompts(): void {
@@ -278,7 +418,8 @@ final class sessions_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         $generator = $this->getDataGenerator();
-        $course = $generator->create_course();
+        set_config('enablecompletion', 1);
+        $course = $generator->create_course(['enablecompletion' => !empty($settings['completion'])]);
         $activity = $generator->create_module('aicoach', $settings + [
             'course' => $course->id, 'maxquestions' => 1, 'maxattempts' => 1,
         ]);

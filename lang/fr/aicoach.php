@@ -400,3 +400,5 @@ $string['workingretention'] = 'Les échanges nécessaires à la reprise sont con
     . 'jours sans échange. Après la fin, la conservation suit le réglage de l’activité. Les '
     . 'appels au fournisseur et ses journaux suivent la politique IA Moodle.';
 $string['youranswer'] = 'Votre réponse';
+$string['completionattempt'] = 'Avoir terminé au moins une tentative';
+$string['completionattempt_help'] = 'La tentative doit avoir parcouru toutes les questions prévues. Les bonnes réponses ne sont pas exigées. Un arrêt volontaire, une expiration ou une interruption technique ne valide pas cette condition. Une tentative complète antérieure compte aussi. L’achèvement est conservé après la purge du dialogue.';
