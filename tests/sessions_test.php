@@ -123,7 +123,11 @@ final class sessions_test extends \advanced_testcase {
         global $DB;
         [$activity, $page] = $this->fixture(['maxquestions' => 10, 'historymode' => 'full']);
         $ai = $this->generator(
-            $this->question($page), $this->coaching(), '{}', '{}', '{}',
+            $this->question($page),
+            $this->coaching(),
+            '{}',
+            '{}',
+            '{}',
             $this->question($page, 'Pourquoi faut-il planifier le cron ?')
         );
         $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
@@ -151,20 +155,33 @@ final class sessions_test extends \advanced_testcase {
      * Exhausted analysis leaves no fabricated assessment and automatically asks the next question.
      */
     public function test_exhausted_analysis_skips_without_penalty(): void {
-        [$activity, $page] = $this->fixture(['maxquestions' => 3]);
-        $ai = $this->generator(
-            $this->question($page), 'not JSON', 'not JSON', 'not JSON',
-            $this->question($page, 'Pourquoi faut-il planifier le cron ?')
-        );
-        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
-        sessions::act($activity->cmid, $id, 0, 'answer', 'Une tâche planifiée.', $ai);
-        $after = sessions::view($activity->cmid, $id);
-        $this->assertEquals(2, $after['turn']['position']);
-        $this->assertSame('awaiting', $after['turn']['status']);
-        $this->assertSame('notassessed', $after['turns'][0]['outcome']);
-        $this->assertCount(1, $after['turns'][0]['dialogue']);
-        $this->assertArrayNotHasKey('reflection', $after['turns'][0]['dialogue'][0]);
-        $this->assertSame('Une tâche planifiée.', $after['turns'][0]['dialogue'][0]['answer']);
+        foreach ([0, 1] as $followups) {
+            [$activity, $page] = $this->fixture(['maxquestions' => 3]);
+            $responses = [$this->question($page)];
+            if ($followups) {
+                $responses[] = $this->coaching('hint', 'Quel lien faites-vous avec le temps ?');
+            }
+            $responses = array_merge(
+                $responses,
+                ['not JSON', 'not JSON', 'not JSON', $this->question($page, 'Pourquoi faut-il planifier le cron ?')]
+            );
+            $ai = $this->generator(...$responses);
+            $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+            if ($followups) {
+                sessions::act($activity->cmid, $id, 0, 'answer', 'Une tâche.', $ai);
+            }
+            $before = sessions::view($activity->cmid, $id);
+            sessions::act($activity->cmid, $id, $before['revision'], 'answer', 'Une tâche planifiée.', $ai);
+            $after = sessions::view($activity->cmid, $id);
+            $this->assertEquals(2, $after['turn']['position']);
+            $this->assertSame('awaiting', $after['turn']['status']);
+            $this->assertSame('notassessed', $after['turns'][0]['outcome']);
+            $this->assertSame('', $after['turns'][0]['reflection']);
+            $this->assertSame('', $after['turns'][0]['explanation']);
+            $this->assertCount($followups + 1, $after['turns'][0]['dialogue']);
+            $this->assertArrayNotHasKey('reflection', $after['turns'][0]['dialogue'][$followups]);
+            $this->assertSame('Une tâche planifiée.', $after['turns'][0]['dialogue'][$followups]['answer']);
+        }
     }
 
     /**

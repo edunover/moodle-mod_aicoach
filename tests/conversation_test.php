@@ -127,6 +127,9 @@ final class conversation_test extends \advanced_testcase {
         $html = conversation::attempt_actions((object) ['maxattempts' => 2], $attempts, $cmid);
         $this->assertStringContainsString('name="action" value="start"', $html);
         $this->assertStringNotContainsString('aicoach-restart-help', $html);
+        $attempts[12]->status = 'interrupted';
+        $html = conversation::attempt_actions((object) ['maxattempts' => 1], $attempts, $cmid);
+        $this->assertStringContainsString('name="action" value="start"', $html);
     }
 
     /**
@@ -219,6 +222,7 @@ final class conversation_test extends \advanced_testcase {
         $this->assertStringContainsString('data-chat-action="retry"', $html);
         $this->assertStringNotContainsString('<textarea', $html);
     }
+
     /**
      * The final explanation is escaped and shown once, both in the full thread and in a retained summary.
      */
@@ -239,5 +243,4 @@ final class conversation_test extends \advanced_testcase {
             $this->assertStringNotContainsString('<script>', $html);
         }
     }
-
 }

@@ -205,6 +205,7 @@ final class sessions {
             if ($result === null) {
                 // A failed assessment is never attributed to the learner. Move on without requiring another submission.
                 $turn->assessment = 'notassessed';
+                $turn->feedback = null;
                 $turn->status = 'closed';
                 $turn->timemodified = time();
                 $attempt->answered++;

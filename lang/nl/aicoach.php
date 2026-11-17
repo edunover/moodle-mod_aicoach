@@ -244,7 +244,7 @@ $string['opensource'] = 'De bron openen';
 $string['outcome_assisted'] = 'Begrip aangetoond met begeleiding van de coach.';
 $string['outcome_independent'] = 'Begrip aangetoond zonder vervolgvraag.';
 $string['outcome_notassessed'] = 'Begrip niet beoordeeld.';
-$string['outcome_review'] = 'Dit begrip vraagt nog oefening. Hier is een uitleg van de redenering.';
+$string['outcome_review'] = 'Begrip om verder te oefenen.';
 $string['pdfencrypted'] = 'Dit PDF-bestand is beveiligd of versleuteld. Upload een niet-versleutelde kopie die u mag '
     . 'gebruiken.';
 $string['pdfnotext'] = 'Er is geen bruikbare tekst gevonden in dit PDF-bestand. Pas bij een gescand document eerst '

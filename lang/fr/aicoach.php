@@ -248,7 +248,7 @@ $string['opensource'] = 'Ouvrir la source';
 $string['outcome_assisted'] = 'Compréhension démontrée avec l’aide du coach.';
 $string['outcome_independent'] = 'Compréhension démontrée sans relance.';
 $string['outcome_notassessed'] = 'Compréhension non évaluée.';
-$string['outcome_review'] = 'Notion à retravailler. Voici l’explication pour comprendre le raisonnement.';
+$string['outcome_review'] = 'Notion à retravailler.';
 $string['pdfencrypted'] = 'Ce PDF est protégé ou chiffré. Déposez une copie non chiffrée que vous êtes autorisé à '
     . 'utiliser.';
 $string['pdfnotext'] = 'Aucun texte exploitable n’a été trouvé dans ce PDF. Si le document est scanné, appliquez une '

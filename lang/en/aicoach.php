@@ -232,7 +232,7 @@ $string['opensource'] = 'Open the source';
 $string['outcome_assisted'] = 'Understanding demonstrated with coaching support.';
 $string['outcome_independent'] = 'Understanding demonstrated without a follow-up.';
 $string['outcome_notassessed'] = 'Understanding not assessed.';
-$string['outcome_review'] = 'This concept needs further work. Here is an explanation of the reasoning.';
+$string['outcome_review'] = 'Concept to review.';
 $string['pdfencrypted'] = 'This PDF is protected or encrypted. Upload an unencrypted copy that you are authorised to '
     . 'use.';
 $string['pdfnotext'] = 'No usable text was found in this PDF. If the document is scanned, apply optical character '
