@@ -41,6 +41,7 @@ des relances avec un modèle réel et l’interface restent à vérifier sur une
 - Intégrer les progressions croissante et adaptative au parcours persistant validé.
 - Tester les décisions pédagogiques sur un corpus relu : compréhension partielle, erreurs, demandes de corrigé.
 - Affiner les indices et le bilan à partir des essais réels ; ne pas déclarer acquise une notion non interrogée.
+- Structurer la couverture des objectifs et le bilan par notion, au-delà du bilan actuel par question.
 - Ajouter les informations de consommation disponibles via le sous-système IA natif.
 
 ## 4 — Intégration Moodle à compléter

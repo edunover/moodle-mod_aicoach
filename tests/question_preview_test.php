@@ -32,12 +32,12 @@ final class question_preview_test extends \advanced_testcase {
      * The teacher preview sends each selected wording level without changing difficulty or source quotations.
      */
     public function test_language_levels_reach_preview_prompt(): void {
-        global $DB;
+        global $DB, $SESSION;
         [$activity] = $this->reviewed();
-        force_current_language('en');
         $DB->set_field('aicoach', 'difficulty', 3, ['id' => $activity->id]);
         foreach (['fr', 'nl', 'en'] as $language) {
-            force_current_language($language);
+            // CI ships only English core strings; set the session locale explicitly for prompt propagation.
+            $SESSION->forcelang = $language;
             foreach ([11, 12, 13, 14] as $level) {
                 $DB->set_field('aicoach', 'languagelevel', $level, ['id' => $activity->id]);
                 $snapshot = \mod_aicoach\local\question_preview::snapshot($activity->cmid);

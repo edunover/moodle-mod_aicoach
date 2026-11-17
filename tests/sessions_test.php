@@ -49,10 +49,11 @@ final class sessions_test extends \advanced_testcase {
      * Initial questions and follow-ups use the chosen style independently of learning difficulty.
      */
     public function test_language_levels_reach_both_learner_prompts(): void {
-        global $DB;
+        global $DB, $SESSION;
         [$activity, $page] = $this->fixture(['difficulty' => 3]);
         foreach (['fr', 'nl', 'en'] as $language) {
-            force_current_language($language);
+            // CI ships only English core strings; set the session locale explicitly for prompt propagation.
+            $SESSION->forcelang = $language;
             foreach ([11, 12, 13, 14] as $level) {
                 $DB->set_field('aicoach', 'languagelevel', $level, ['id' => $activity->id]);
                 $snapshot = learner_access::snapshot($activity->cmid, $language);
