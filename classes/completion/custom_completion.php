@@ -33,10 +33,12 @@ final class custom_completion extends \core_completion\activity_custom_completio
     public function get_state(string $rule): int {
         global $DB;
         $this->validate_rule($rule);
-        $complete = $DB->record_exists_select('aicoach_attempts',
+        $complete = $DB->record_exists_select(
+            'aicoach_attempts',
             'aicoachid = :activity AND userid = :userid AND status = :status
              AND questioncount > 0 AND answered >= questioncount',
-            ['activity' => $this->cm->instance, 'userid' => $this->userid, 'status' => 'completed']);
+            ['activity' => $this->cm->instance, 'userid' => $this->userid, 'status' => 'completed']
+        );
         return $complete ? COMPLETION_COMPLETE : COMPLETION_INCOMPLETE;
     }
 

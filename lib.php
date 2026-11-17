@@ -54,8 +54,11 @@ function aicoach_supports($feature) {
  */
 function aicoach_get_coursemodule_info($coursemodule) {
     global $DB;
-    $activity = $DB->get_record('aicoach', ['id' => $coursemodule->instance],
-        'id, name, intro, introformat, completionattempt');
+    $activity = $DB->get_record(
+        'aicoach',
+        ['id' => $coursemodule->instance],
+        'id, name, intro, introformat, completionattempt'
+    );
     if (!$activity) {
         return false;
     }

@@ -124,6 +124,8 @@ $string['coachname'] = 'Nom du coach';
 $string['coachname_help'] = 'Nom affiché dans l’en-tête et les bulles du chat, indépendant du nom de l’activité. '
     . 'Laissez vide pour utiliser le nom par défaut de la langue de l’interface.';
 $string['coachnotready'] = 'L’enseignant doit préparer les sources et les objectifs avant de démarrer le coach.';
+$string['completionattempt'] = 'Avoir terminé au moins une tentative';
+$string['completionattempt_help'] = 'La tentative doit avoir parcouru toutes les questions prévues. Les bonnes réponses ne sont pas exigées. Un arrêt volontaire, une expiration ou une interruption technique ne valide pas cette condition. Une tentative complète antérieure compte aussi. L’achèvement est conservé après la purge du dialogue.';
 $string['constantonly'] = 'Ce premier parcours apprenant nécessite une progression constante. Les modes progressif et '
     . 'adaptatif restent à développer.';
 $string['defaultlanguagelevel'] = 'Profil de langage par défaut';
@@ -400,5 +402,3 @@ $string['workingretention'] = 'Les échanges nécessaires à la reprise sont con
     . 'jours sans échange. Après la fin, la conservation suit le réglage de l’activité. Les '
     . 'appels au fournisseur et ses journaux suivent la politique IA Moodle.';
 $string['youranswer'] = 'Votre réponse';
-$string['completionattempt'] = 'Avoir terminé au moins une tentative';
-$string['completionattempt_help'] = 'La tentative doit avoir parcouru toutes les questions prévues. Les bonnes réponses ne sont pas exigées. Un arrêt volontaire, une expiration ou une interruption technique ne valide pas cette condition. Une tentative complète antérieure compte aussi. L’achèvement est conservé après la purge du dialogue.';

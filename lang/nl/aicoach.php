@@ -120,6 +120,8 @@ $string['coachname'] = 'Naam van de coach';
 $string['coachname_help'] = 'Naam in de chatkop en de berichten van de coach, los van de activiteitsnaam. Laat leeg '
     . 'voor de standaardnaam in de interfacetaal.';
 $string['coachnotready'] = 'Uw leraar moet bronnen en leerdoelen voorbereiden voordat het coachen kan beginnen.';
+$string['completionattempt'] = 'Minstens één poging voltooien';
+$string['completionattempt_help'] = 'De poging moet alle geplande vragen doorlopen. Juiste antwoorden zijn niet vereist. Voortijdig stoppen, het verlopen van een poging of een technische onderbreking voldoet niet aan deze voorwaarde. Een eerder voltooide poging telt ook mee. De voltooiing blijft behouden nadat de dialoog is verwijderd.';
 $string['constantonly'] = 'Dit eerste leertraject vereist een constante moeilijkheidsgraad. De oplopende en adaptieve '
     . 'modi zijn nog niet beschikbaar.';
 $string['defaultlanguagelevel'] = 'Standaardtaalprofiel';
@@ -397,5 +399,3 @@ $string['workingretention'] = 'Uitwisselingen die nodig zijn om te hervatten wor
     . '{$a} dagen zonder uitwisseling. Na afloop geldt de bewaarmodus van de activiteit. '
     . 'Aanvragen aan de provider en logboeken vallen onder het AI-beleid van Moodle.';
 $string['youranswer'] = 'Uw antwoord';
-$string['completionattempt'] = 'Minstens één poging voltooien';
-$string['completionattempt_help'] = 'De poging moet alle geplande vragen doorlopen. Juiste antwoorden zijn niet vereist. Voortijdig stoppen, het verlopen van een poging of een technische onderbreking voldoet niet aan deze voorwaarde. Een eerder voltooide poging telt ook mee. De voltooiing blijft behouden nadat de dialoog is verwijderd.';

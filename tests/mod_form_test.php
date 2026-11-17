@@ -76,19 +76,9 @@ final class mod_form_test extends \advanced_testcase {
         $PAGE->set_context(\context_course::instance($course->id));
         $PAGE->set_url('/course/modedit.php');
         $current = (object) ['course' => $course->id, 'instance' => 0];
-        $forms = [new \mod_aicoach_mod_form($current, 0, null, $course)];
-        $forms[] = new class ($current, 0, null, $course) extends \mod_aicoach_mod_form {
-            /**
-             * Simulate a native bulk editor's suffixed field names.
-             *
-             * @return string Field suffix.
-             */
-            public function get_suffix(): string {
-                return '_bulk';
-            }
-        };
-        foreach ($forms as $form) {
-            $suffix = $form->get_suffix();
+        foreach (['', '_bulk'] as $suffix) {
+            $form = new \mod_aicoach_mod_form($current, 0, null, $course);
+            $form->set_suffix($suffix);
             $field = 'completionattempt' . $suffix;
             $cases = [
                 [1, COMPLETION_TRACKING_AUTOMATIC, 1, 1],

@@ -86,14 +86,21 @@ final class sessions_test extends \advanced_testcase {
         ]);
         $cm = get_fast_modinfo($activity->course)->get_cm($activity->cmid);
         $completion = new \completion_info(get_course($activity->course));
-        $ai = $this->generator($this->question($page), $this->coaching('hint', 'Quel lien faites-vous ?'),
-            $this->coaching(), $this->question($page, 'Pourquoi planifier le cron ?'), $this->coaching());
+        $ai = $this->generator(
+            $this->question($page),
+            $this->coaching('hint', 'Quel lien faites-vous ?'),
+            $this->coaching(),
+            $this->question($page, 'Pourquoi planifier le cron ?'),
+            $this->coaching()
+        );
         $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
         foreach (['answer', 'answer', 'next', 'answer'] as $index => $action) {
             $view = sessions::view($activity->cmid, $id);
             sessions::act($activity->cmid, $id, $view['revision'], $action, 'Une tâche planifiée.', $ai);
-            $this->assertEquals($index === 3 ? COMPLETION_COMPLETE : COMPLETION_INCOMPLETE,
-                $completion->get_data($cm)->completionstate);
+            $this->assertEquals(
+                $index === 3 ? COMPLETION_COMPLETE : COMPLETION_INCOMPLETE,
+                $completion->get_data($cm)->completionstate
+            );
         }
     }
 

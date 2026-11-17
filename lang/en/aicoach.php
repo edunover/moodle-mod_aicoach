@@ -115,6 +115,8 @@ $string['coachname'] = 'Coach name';
 $string['coachname_help'] = 'Name displayed in the chat header and coach messages, independently of the activity '
     . 'name. Leave empty to use the default name for the interface language.';
 $string['coachnotready'] = 'Your teacher must prepare sources and objectives before coaching can begin.';
+$string['completionattempt'] = 'Complete at least one attempt';
+$string['completionattempt_help'] = 'The attempt must reach the end of all planned questions. Correct answers are not required. Stopping early, expiry or a technical interruption does not meet this condition. An earlier completed attempt also counts. Completion is retained after dialogue history is purged.';
 $string['constantonly'] = 'This first learner journey requires constant difficulty. Progressive and adaptive modes '
     . 'are not yet available.';
 $string['defaultlanguagelevel'] = 'Default language profile';
@@ -376,5 +378,3 @@ $string['workingretention'] = 'Exchanges needed to resume are stored temporarily
     . 'exchange. After completion, the activity retention setting applies. Provider requests '
     . 'and logs follow Moodle’s AI policy.';
 $string['youranswer'] = 'Your answer';
-$string['completionattempt'] = 'Complete at least one attempt';
-$string['completionattempt_help'] = 'The attempt must reach the end of all planned questions. Correct answers are not required. Stopping early, expiry or a technical interruption does not meet this condition. An earlier completed attempt also counts. Completion is retained after dialogue history is purged.';
