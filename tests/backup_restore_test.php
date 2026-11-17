@@ -27,6 +27,8 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/backup/util/includes/backup_includes.php');
 require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
+require_once($CFG->dirroot . '/backup/moodle2/backup_stepslib.php');
+require_once($CFG->dirroot . '/backup/moodle2/restore_stepslib.php');
 require_once($CFG->dirroot . '/course/lib.php');
 require_once(__DIR__ . '/fixtures/pdf_fixture.php');
 require_once(__DIR__ . '/../backup/moodle2/backup_aicoach_activity_task.class.php');
