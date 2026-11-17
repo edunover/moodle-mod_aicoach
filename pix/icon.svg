@@ -1,18 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
   <title id="title">AI Coach — assistant de dialogue</title>
-  <path d="M23 40C23 21 40 12 63 12h10c25 0 43 17 43 42v18c0 26-19 43-46 43H50L18 125l8-29C14 85 10 72 10 58c0-7 2-13 5-19z" fill="#10244F"/>
-  <path d="M27 49c0-17 14-30 32-30h15c21 0 35 14 35 35v16c0 21-15 37-40 37H46L29 115l5-21C24 85 18 73 18 59c0-4 0-7 1-10z" fill="#FFFFFF"/>
-  <rect x="8" y="49" width="18" height="36" rx="9" fill="#10244F"/>
-  <rect x="101" y="49" width="18" height="36" rx="9" fill="#10244F"/>
-  <path d="M63 22V12" stroke="#10244F" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="63" cy="10" r="9" fill="#773EE8" stroke="#10244F" stroke-width="3"/>
-  <rect x="31" y="37" width="66" height="51" rx="21" fill="#10244F"/>
-  <path d="M44 60q8-12 16 0M70 60q8-12 16 0" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" fill="none"/>
-  <path d="M52 73q12 11 24 0" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
-  <path d="M56 101q28-17 49-16-11 18-34 20z" fill="#773EE8"/>
-  <g stroke="#773EE8" stroke-width="6" stroke-linecap="round">
-    <path d="M94 13l5-9"/>
-    <path d="M107 24l9-7"/>
-    <path d="M110 39l12-2"/>
-  </g>
+  <path d="M32 7C17 7 6 17.5 6 32c0 6.7 2.4 12 6.9 16.4L9 59l12.2-5.7C24.7 55 28.5 56 32 56c14.5 0 26-10.7 26-24S46.5 7 32 7Z" fill="#fff" stroke="#581078" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="13" y="26" width="6" height="16" rx="3" fill="#581078"/>
+  <rect x="45" y="26" width="6" height="16" rx="3" fill="#581078"/>
+  <path d="M32 20v-6" stroke="#581078" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="32" cy="13" r="4" fill="#581078"/>
+  <rect x="17" y="23" width="30" height="23" rx="9" fill="#581078"/>
+  <circle cx="26" cy="32" r="2.6" fill="#fff"/>
+  <circle cx="38" cy="32" r="2.6" fill="#fff"/>
+  <path d="M26 39q6 6 12 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
 </svg>
