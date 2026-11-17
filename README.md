@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.3.4-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.3.5-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et premier parcours apprenant socratique, à difficulté constante. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -60,6 +60,13 @@ La conversation ChatGPT ayant servi au développement n'est pas un fournisseur a
 6. Accepter la politique IA native si nécessaire, puis demander une question. Cet appel utilise le fournisseur Moodle et peut consommer du crédit.
 7. Choisir une progression constante. Avec un compte étudiant inscrit, ouvrir **Ouvrir le coach**, puis démarrer une tentative.
    Voir le [scénario d’essai socratique](docs/LEARNER_SESSION.md) pour la reprise, les relances et le bilan.
+
+La mise à jour **0.3.5-dev** adapte les messages de validation aux droits de la personne qui teste le dialogue.
+Les administrateurs disposant de `moodle/site:config` sont orientés vers le détail de l’appel dans le rapport IA
+et le diagnostic développeur Moodle. Les apprenants et enseignants sans ce droit conservent le message pédagogique.
+Le motif technique reste soumis au mode développeur et aux contrôles existants ; aucun contenu privé n’est ajouté à l’alerte.
+Le contrôle des citations est inchangé. Cette correction de message ne détermine pas la cause d’un rejet donné.
+Aucun changement de schéma ; remplacer les fichiers puis terminer **Administration du site > Notifications**.
 
 La mise à jour **0.3.4-dev** ajoute **Niveau de langage du coach** aux paramètres de l’activité et capitalise « Arrêtée ».
 Le choix guide le vocabulaire et la formulation, sans changer les objectifs, la difficulté ni les critères de compréhension.

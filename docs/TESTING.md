@@ -26,6 +26,8 @@ Ne jamais initialiser les tests sur une base de production. La documentation off
 
 ## Suite automatisée
 
+- Messages de validation du dialogue : consigne d’administration seulement avec le droit de configuration du site,
+  message pédagogique pour les étudiants et enseignants, étape courante conservée et aucun détail privé dans l’alerte.
 - Paramètres valides, manquants, hors limites et fractionnaires.
 - Six niveaux de langage : validation, stockage, sélecteur réel avec défaut administrateur (initialement 5), transmission aux trois prompts sans
   changement de difficulté, invalidation de l’ancienne prévisualisation, migration et modification en pleine tentative.

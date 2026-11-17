@@ -44,7 +44,10 @@ final class conversation_test extends \advanced_testcase {
                     $key = $pending ? 'chatinvalidanalysis' : 'chatinvalidquestion';
                     $key .= $code === 'invalidairesponse' ? '' : 'quote';
                     $message = conversation::error_message($exception, $pending ? 'analysis' : 'question');
-                    $this->assertSame(get_string($key, 'mod_aicoach'), $message);
+                    $this->assertSame(
+                        get_string($key, 'mod_aicoach') . ' ' . get_string('chatvalidationlearnerhelp', 'mod_aicoach'),
+                        $message
+                    );
                     $this->assertStringNotContainsString('PRIVATE_SOURCE', $message);
                     $this->assertStringNotContainsString('rapport', $message);
                     $this->assertStringNotContainsString('report', $message);
@@ -53,9 +56,11 @@ final class conversation_test extends \advanced_testcase {
                 $this->assertSame('PRIVATE_SOURCE_AND_PROVIDER_DATA', $exception->debuginfo);
             }
             $empty = new \moodle_exception('ainogroundedquestion', 'mod_aicoach');
-            $this->assertSame(get_string('chatnogroundedquestion', 'mod_aicoach'), conversation::error_message($empty, 'question'));
+            $emptyexpected = get_string('chatnogroundedquestion', 'mod_aicoach') . ' '
+                . get_string('chatvalidationlearnerhelp', 'mod_aicoach');
+            $this->assertSame($emptyexpected, conversation::error_message($empty, 'question'));
             $this->assertSame(
-                get_string('chatnextfailed', 'mod_aicoach', get_string('chatnogroundedquestion', 'mod_aicoach')),
+                get_string('chatnextfailed', 'mod_aicoach', $emptyexpected),
                 conversation::error_message($empty, 'next')
             );
             foreach (['invalidlearneranswer', 'stalesession', 'sourceunavailable', 'aicreditexhausted'] as $code) {
@@ -64,6 +69,41 @@ final class conversation_test extends \advanced_testcase {
             }
             $exception = new \moodle_exception('nopermissions', 'error', '', 'view');
             $this->assertSame($exception->getMessage(), conversation::error_message($exception, 'question'));
+        }
+    }
+
+    /**
+     * Administrators receive report guidance; course teachers and students never receive private diagnostic details.
+     */
+    public function test_validation_guidance_follows_site_permission(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $teacher = $this->getDataGenerator()->create_user();
+        $student = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($teacher->id, $course->id, 'editingteacher');
+        $this->getDataGenerator()->enrol_user($student->id, $course->id, 'student');
+        $users = [[get_admin(), true], [$teacher, false], [$student, false]];
+        $codes = ['invalidaiquote', 'invalidaiquoteshort', 'invalidaisource', 'invalidairesponse', 'ainogroundedquestion'];
+        foreach ($users as [$user, $admin]) {
+            $this->setUser($user);
+            foreach ($codes as $code) {
+                $exception = new \moodle_exception($code, 'mod_aicoach');
+                $exception->debuginfo = 'PRIVATE_SOURCE_AND_PROVIDER_DATA';
+                foreach (['question', 'analysis', 'next'] as $stage) {
+                    $message = conversation::error_message($exception, $stage);
+                    $expected = $admin ? 'chatvalidationadminhelp' : 'chatvalidationlearnerhelp';
+                    $excluded = $admin ? 'chatvalidationlearnerhelp' : 'chatvalidationadminhelp';
+                    $this->assertStringContainsString(get_string($expected, 'mod_aicoach'), $message);
+                    $this->assertStringNotContainsString(get_string($excluded, 'mod_aicoach'), $message);
+                    $this->assertStringNotContainsString('PRIVATE_SOURCE', $message);
+                    if ($stage === 'next') {
+                        $this->assertSame(
+                            get_string('chatnextfailed', 'mod_aicoach', conversation::error_message($exception, 'question')),
+                            $message
+                        );
+                    }
+                }
+            }
         }
     }
 

@@ -25,7 +25,7 @@ namespace mod_aicoach\local;
  */
 final class conversation {
     /**
-     * Explain validation failures at the learner's current stage, without administrative instructions.
+     * Explain validation failures at the current stage, with guidance matching site configuration permission.
      *
      * @param \moodle_exception $exception Original exception, retained separately for authorised diagnostics.
      * @param string $stage question, analysis or next, according to the current saved state and action.
@@ -36,12 +36,18 @@ final class conversation {
             return $exception->getMessage();
         }
         $message = $exception->getMessage();
+        $key = null;
         if (in_array($exception->errorcode, ['invalidaiquote', 'invalidaiquoteshort', 'invalidaisource'], true)) {
-            $message = get_string($stage === 'analysis' ? 'chatinvalidanalysisquote' : 'chatinvalidquestionquote', 'mod_aicoach');
+            $key = $stage === 'analysis' ? 'chatinvalidanalysisquote' : 'chatinvalidquestionquote';
         } else if ($exception->errorcode === 'invalidairesponse') {
-            $message = get_string($stage === 'analysis' ? 'chatinvalidanalysis' : 'chatinvalidquestion', 'mod_aicoach');
+            $key = $stage === 'analysis' ? 'chatinvalidanalysis' : 'chatinvalidquestion';
         } else if ($exception->errorcode === 'ainogroundedquestion') {
-            $message = get_string('chatnogroundedquestion', 'mod_aicoach');
+            $key = 'chatnogroundedquestion';
+        }
+        if ($key !== null) {
+            $help = has_capability('moodle/site:config', \context_system::instance())
+                ? 'chatvalidationadminhelp' : 'chatvalidationlearnerhelp';
+            $message = get_string($key, 'mod_aicoach') . ' ' . get_string($help, 'mod_aicoach');
         }
         return $stage === 'next' ? get_string('chatnextfailed', 'mod_aicoach', $message) : $message;
     }

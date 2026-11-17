@@ -68,21 +68,18 @@ $string['chatanswerhelp'] = 'Up to 4,000 characters.';
 $string['chatanswerlabel'] = 'Your answer (required)';
 $string['chatcoach'] = 'AI Coach';
 $string['chatconversation'] = 'Conversation with the coach';
-$string['chatinvalidanalysis'] = 'The coach returned an unusable analysis. It has not been accepted. '
-    . 'If the problem happens again, tell your teacher.';
+$string['chatinvalidanalysis'] = 'The coach returned an unusable analysis. It has not been accepted.';
 $string['chatinvalidanalysisquote'] = 'The coach could not verify the passage used to analyse your answer against '
-    . 'the sources. This analysis has not been accepted. If the problem happens again, tell your teacher.';
-$string['chatinvalidquestion'] = 'The coach could not prepare a usable question. Try again; '
-    . 'if the problem happens again, tell your teacher.';
+    . 'the sources. This analysis has not been accepted.';
+$string['chatinvalidquestion'] = 'The coach could not prepare a usable question. You can try again.';
 $string['chatinvalidquestionquote'] = 'The coach could not verify the passage used to prepare the question against '
-    . 'the sources. The question has not been accepted. Try again; if the problem happens again, tell your teacher.';
+    . 'the sources. The question has not been accepted. You can try again.';
 $string['chatlearner'] = 'You';
 $string['chatnetworkerror'] = 'The connection was interrupted. Your text remains in the field. You can try '
     . 'again; if the answer was already saved, the conversation will refresh without '
     . 'another analysis.';
 $string['chatnextfailed'] = 'The next question could not be opened. The question counter is unchanged. {$a}';
-$string['chatnogroundedquestion'] = 'The available sources did not allow the coach to prepare a grounded question. '
-    . 'Tell your teacher.';
+$string['chatnogroundedquestion'] = 'The available sources did not allow the coach to prepare a grounded question.';
 $string['chatonestep'] = 'One question at a time, at your pace.';
 $string['chatplaceholder'] = 'Write your answer…';
 $string['chatpreparing'] = 'The coach is preparing the next question…';
@@ -97,6 +94,10 @@ $string['chatsessionerror'] = 'Your Moodle session expired or access changed. Co
     . ' to sign in again.';
 $string['chatshortcuts'] = 'Enter to send · Shift+Enter for a new line.';
 $string['chatthinking'] = 'The coach is analysing your answer…';
+$string['chatvalidationadminhelp'] = 'Open the call details in Moodle’s AI usage report: compare the generated content '
+    . 'with the source text sent in the prompt. Developer debugging also provides the rejection reason on screen or '
+    . 'in the logs, depending on the Moodle configuration.';
+$string['chatvalidationlearnerhelp'] = 'If the problem happens again, tell your teacher.';
 $string['coachnotready'] = 'Your teacher must prepare sources and objectives before coaching can begin.';
 $string['constantonly'] = 'This first learner journey requires constant difficulty. Progressive and adaptive modes are not '
     . 'yet available.';
