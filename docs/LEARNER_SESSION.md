@@ -37,6 +37,8 @@ aux questions initiales ; les relances peuvent reformuler ou simplifier pour gui
    Si une citation est refusée, le message parle de l’analyse, sans demander à l’étudiant de consulter un rapport IA.
    La réponse ne reçoit aucune appréciation tant qu’une analyse valide n’a pas abouti. Le nombre de relances et de
    tentatives reste inchangé après cet échec. Un clic sur « Réessayer l’analyse » peut consommer du crédit fournisseur.
+   Après la clôture d’une question, « Passer à la question suivante » doit actualiser le compteur et afficher la nouvelle
+   question. Si cette génération échoue, le message précise que le compteur reste inchangé ; le bouton permet de réessayer.
 8. Modifier une source ou retirer son accès : la session doit se bloquer avant de transmettre un nouveau contenu.
    « Terminer cette tentative maintenant » reste disponible pour sortir d’une session devenue inaccessible.
 9. Vérifier les trois modes de conservation, l’expiration par la tâche planifiée et les exports/suppressions Privacy API.

@@ -66,6 +66,8 @@ manuelle. Les consignes IA précisent que la preuve doit être un extrait court,
 de la source, sans traduction ni reformulation. Le contrôle des citations reste inchangé : aucune preuve inventée
 n’est acceptée. Cette consigne réduit une ambiguïté du prompt, sans garantir la conformité de chaque réponse du modèle.
 Aucun changement de schéma ; les tentatives en cours restent reprenables.
+Un échec du passage à la question suivante explique pourquoi le compteur reste inchangé. La consigne demande d’aborder
+un autre aspect des objectifs à chaque nouvelle question initiale ; la diversité sémantique reste à vérifier avec le modèle réel.
 
 La mise à jour **0.3.2-dev** adapte la hauteur du dialogue au bandeau inférieur Moodle et à la zone visible.
 L’adresse d’envoi est lue dans l’attribut du formulaire : le champ caché `action` ne la masque plus en JavaScript.

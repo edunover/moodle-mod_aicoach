@@ -84,6 +84,7 @@ $string['chatlearner'] = 'Vous';
 $string['chatnetworkerror'] = 'La connexion a été interrompue. Votre texte reste dans le champ. Vous pouvez '
     . 'réessayer ; si la réponse avait déjà été enregistrée, le dialogue sera '
     . 'actualisé sans nouvelle analyse.';
+$string['chatnextfailed'] = 'Le passage à la question suivante n’a pas abouti. Le compteur reste inchangé. {$a}';
 $string['chatnogroundedquestion'] = 'Les sources disponibles n’ont pas permis au coach de préparer une question. '
     . 'Signalez-le à votre enseignant.';
 $string['chatonestep'] = 'Une seule question à la fois, à votre rythme.';

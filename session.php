@@ -107,7 +107,9 @@ echo html_writer::start_div('', [
 echo html_writer::div('', 'aicoach-chat-announcement', ['role' => 'status', 'data-chat-announcement' => '']);
 if ($error) {
     $analysispending = ($state['status'] ?? '') === 'active' && ($state['turn']['status'] ?? '') === 'retry';
-    $errormessage = \mod_aicoach\local\conversation::error_message($error, $analysispending);
+    $nextfailed = $action === 'next' && ($state['turn']['status'] ?? '') === 'closed';
+    $stage = $analysispending ? 'analysis' : ($nextfailed ? 'next' : 'question');
+    $errormessage = \mod_aicoach\local\conversation::error_message($error, $stage);
     echo html_writer::div(s($errormessage), 'alert alert-danger', [
         'role' => 'alert', 'tabindex' => '-1', 'data-chat-error' => '',
     ]);

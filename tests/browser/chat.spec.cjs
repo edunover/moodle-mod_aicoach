@@ -40,6 +40,39 @@ test('Send updates real templates in place, with POST fields and a fresh revisio
     expect(state.payload.chatrequest).toBe('1'); expect(state.payload.sesskey).toBe('synthetic-session');
     expect(page.url()).toBe(initialUrl); expect(navigations).toBe(0);
 });
+for (const mode of ['next', 'nextfail']) {
+    test(`${mode}: next question updates counter and content, with explicit recovery on failure`, async ({page}) => {
+        const key = await open(page, {mode});
+        const initialUrl = page.url();
+        await expect(page.locator('.aicoach-chat-progress')).toHaveText('Question 1 sur 10');
+        await page.locator('#aicoach-answer').fill('Une cause identifiée.');
+        await page.getByRole('button', {name: 'Envoyer ma réponse'}).click();
+        const next = page.getByRole('button', {name: 'Passer à la question suivante'});
+        await expect(next).toBeVisible();
+        await expect(page.locator('#aicoach-answer')).toHaveCount(0);
+        await next.click();
+        if (mode === 'nextfail') {
+            await expect(page.locator('[data-chat-error]')).toContainText('Le compteur reste inchangé');
+            await expect(page.locator('.aicoach-chat-progress')).toHaveText('Question 1 sur 10');
+            await expect(next).toBeVisible();
+            expect((await stats(page, key)).generations).toBe(1);
+            await next.click();
+        }
+        await expect(page.locator('.aicoach-chat-progress')).toHaveText('Question 2 sur 10');
+        await expect(page.locator('.aicoach-message-coach').last()).toContainText('Quelle conséquence observez-vous ?');
+        await expect(page.locator('#aicoach-answer')).toBeVisible();
+        await expect(page.locator('[data-chat-error]')).toHaveCount(0);
+        const state = await stats(page, key);
+        expect(state.payload.action).toBe('next');
+        expect(state.payload.chatrequest).toBe('1');
+        expect(state.payload.answer).toBeUndefined();
+        expect(state.analyses).toBe(1);
+        expect(state.generations).toBe(mode === 'nextfail' ? 2 : 1);
+        expect(page.url()).toBe(initialUrl);
+        await page.reload();
+        await expect(page.locator('.aicoach-chat-progress')).toHaveText('Question 2 sur 10');
+    });
+}
 test('Enter submits once; double submit is ignored; Shift+Enter is a newline', async ({page}) => {
     const key = await open(page, {mode: 'slow'});
     const answer = page.locator('#aicoach-answer');

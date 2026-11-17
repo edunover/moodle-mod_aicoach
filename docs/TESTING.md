@@ -43,6 +43,7 @@ Ne jamais initialiser les tests sur une base de production. La documentation off
 - Citation d’analyse rejetée : réponse conservée, aucune appréciation ni relance comptée, reprise manuelle sans doublon.
 - Dialogue français et preuve anglaise : espaces normalisés acceptés, traduction, reformulation et collage refusés.
 - Messages apprenant FR/EN selon l’étape (question/analyse), sans rapport d’administration ni diagnostic privé.
+- Passage à la question suivante : génération échouée ou répétée refusée, puis reprise à la bonne position sans perte du fil.
 - Conservation des dialogues/bilans, purge, export et suppression Privacy API limités aux utilisateurs concernés.
 
 Les tests du gestionnaire natif utilisent des mocks PHPUnit. Aucun secret ni compte fournisseur n'est requis. Les cas pédagogiques de `tests/fixtures/coaching_cases.json` sont des exemples synthétiques pour une future évaluation humaine : ils ne sont pas encore une suite de tests d'un modèle réel.
@@ -100,6 +101,7 @@ Playwright 1.56.1 et Mustache 4.2.0 (dépendances de développement uniquement).
 Le serveur isolé charge les vrais gabarits, `session.js` et `styles.css`. Il simule le transport et l’IA :
 envoi et révision, double soumission, raccourcis clavier, erreurs HTTP/authentification/contenu, réponse perdue après
 acceptation, puis géométrie avec et sans bandeau fixe, bandeau double, mobile et réduction de la fenêtre.
+Les scénarios « suivante » vérifient le POST, le compteur 1 → 2, le contenu actualisé, l’échec visible et la reprise explicite.
 
 ```sh
 cd tests/browser

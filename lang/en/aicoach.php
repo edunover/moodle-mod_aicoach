@@ -80,6 +80,7 @@ $string['chatlearner'] = 'You';
 $string['chatnetworkerror'] = 'The connection was interrupted. Your text remains in the field. You can try '
     . 'again; if the answer was already saved, the conversation will refresh without '
     . 'another analysis.';
+$string['chatnextfailed'] = 'The next question could not be opened. The question counter is unchanged. {$a}';
 $string['chatnogroundedquestion'] = 'The available sources did not allow the coach to prepare a grounded question. '
     . 'Tell your teacher.';
 $string['chatonestep'] = 'One question at a time, at your pace.';

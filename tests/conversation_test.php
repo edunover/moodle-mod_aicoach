@@ -43,7 +43,7 @@ final class conversation_test extends \advanced_testcase {
                 foreach ([false, true] as $pending) {
                     $key = $pending ? 'chatinvalidanalysis' : 'chatinvalidquestion';
                     $key .= $code === 'invalidairesponse' ? '' : 'quote';
-                    $message = conversation::error_message($exception, $pending);
+                    $message = conversation::error_message($exception, $pending ? 'analysis' : 'question');
                     $this->assertSame(get_string($key, 'mod_aicoach'), $message);
                     $this->assertStringNotContainsString('PRIVATE_SOURCE', $message);
                     $this->assertStringNotContainsString('rapport', $message);
@@ -53,13 +53,17 @@ final class conversation_test extends \advanced_testcase {
                 $this->assertSame('PRIVATE_SOURCE_AND_PROVIDER_DATA', $exception->debuginfo);
             }
             $empty = new \moodle_exception('ainogroundedquestion', 'mod_aicoach');
-            $this->assertSame(get_string('chatnogroundedquestion', 'mod_aicoach'), conversation::error_message($empty, false));
+            $this->assertSame(get_string('chatnogroundedquestion', 'mod_aicoach'), conversation::error_message($empty, 'question'));
+            $this->assertSame(
+                get_string('chatnextfailed', 'mod_aicoach', get_string('chatnogroundedquestion', 'mod_aicoach')),
+                conversation::error_message($empty, 'next')
+            );
             foreach (['invalidlearneranswer', 'stalesession', 'sourceunavailable', 'aicreditexhausted'] as $code) {
                 $exception = new \moodle_exception($code, 'mod_aicoach');
-                $this->assertSame($exception->getMessage(), conversation::error_message($exception, true));
+                $this->assertSame($exception->getMessage(), conversation::error_message($exception, 'analysis'));
             }
             $exception = new \moodle_exception('nopermissions', 'error', '', 'view');
-            $this->assertSame($exception->getMessage(), conversation::error_message($exception, false));
+            $this->assertSame($exception->getMessage(), conversation::error_message($exception, 'question'));
         }
     }
 
@@ -135,6 +139,8 @@ final class conversation_test extends \advanced_testcase {
         $dom = new \DOMDocument();
         $dom->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
         $xpath = new \DOMXPath($dom);
+        $progress = $xpath->query('//p[@class="aicoach-chat-progress"]')->item(0)->textContent;
+        $this->assertSame(get_string('questionposition', 'mod_aicoach', (object) ['current' => 2, 'total' => 10]), $progress);
         $this->assertSame(1, $xpath->query('//textarea[@required and @name="answer"]')->length);
         $this->assertSame(1, $xpath->query('//label[@for="aicoach-answer"]')->length);
         $this->assertSame(0, $xpath->query('//details')->length);
