@@ -1,4 +1,4 @@
-# Premier parcours apprenant socratique — 0.3.2-dev
+# Premier parcours apprenant socratique — 0.3.3-dev
 
 ## Comportement
 
@@ -34,6 +34,9 @@ aux questions initiales ; les relances peuvent reformuler ou simplifier pour gui
    une tentative supplémentaire. Aucun appel IA ne se déclenche sur une simple consultation ou sur « reprendre ».
 7. Simuler une panne avant la première question : aucune tentative consommée. Après une réponse : le texte reste disponible
    et « Réessayer l’analyse » reprend cette réponse. Il n’existe pas de nouvelle tentative IA automatique.
+   Si une citation est refusée, le message parle de l’analyse, sans demander à l’étudiant de consulter un rapport IA.
+   La réponse ne reçoit aucune appréciation tant qu’une analyse valide n’a pas abouti. Le nombre de relances et de
+   tentatives reste inchangé après cet échec. Un clic sur « Réessayer l’analyse » peut consommer du crédit fournisseur.
 8. Modifier une source ou retirer son accès : la session doit se bloquer avant de transmettre un nouveau contenu.
    « Terminer cette tentative maintenant » reste disponible pour sortir d’une session devenue inaccessible.
 9. Vérifier les trois modes de conservation, l’expiration par la tâche planifiée et les exports/suppressions Privacy API.

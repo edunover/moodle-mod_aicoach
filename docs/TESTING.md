@@ -40,6 +40,9 @@ Ne jamais initialiser les tests sur une base de production. La documentation off
 - Sessions socratiques : une question à la fois, choix des trois types de relance, réussite avec/sans aide, plafond de relances configurable de 0 à 10.
 - Reprise, erreurs fournisseur, doubles soumissions, anciens formulaires, limites de tentatives et isolation des utilisateurs.
 - Refus du format IA invalide, de la citation inventée et de plusieurs interrogations dans une réponse.
+- Citation d’analyse rejetée : réponse conservée, aucune appréciation ni relance comptée, reprise manuelle sans doublon.
+- Dialogue français et preuve anglaise : espaces normalisés acceptés, traduction, reformulation et collage refusés.
+- Messages apprenant FR/EN selon l’étape (question/analyse), sans rapport d’administration ni diagnostic privé.
 - Conservation des dialogues/bilans, purge, export et suppression Privacy API limités aux utilisateurs concernés.
 
 Les tests du gestionnaire natif utilisent des mocks PHPUnit. Aucun secret ni compte fournisseur n'est requis. Les cas pédagogiques de `tests/fixtures/coaching_cases.json` sont des exemples synthétiques pour une future évaluation humaine : ils ne sont pas encore une suite de tests d'un modèle réel.

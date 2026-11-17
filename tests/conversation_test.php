@@ -29,6 +29,41 @@ use mod_aicoach\local\conversation;
  */
 final class conversation_test extends \advanced_testcase {
     /**
+     * Learners get stage-specific validation messages without administrative reports or private diagnostics.
+     */
+    public function test_validation_errors_are_explained_for_learners(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        foreach (['fr', 'en'] as $language) {
+            force_current_language($language);
+            foreach (['invalidaiquote', 'invalidaiquoteshort', 'invalidaisource', 'invalidairesponse'] as $code) {
+                $exception = new \moodle_exception($code, 'mod_aicoach');
+                $exception->debuginfo = 'PRIVATE_SOURCE_AND_PROVIDER_DATA';
+                $original = $exception->getMessage();
+                foreach ([false, true] as $pending) {
+                    $key = $pending ? 'chatinvalidanalysis' : 'chatinvalidquestion';
+                    $key .= $code === 'invalidairesponse' ? '' : 'quote';
+                    $message = conversation::error_message($exception, $pending);
+                    $this->assertSame(get_string($key, 'mod_aicoach'), $message);
+                    $this->assertStringNotContainsString('PRIVATE_SOURCE', $message);
+                    $this->assertStringNotContainsString('rapport', $message);
+                    $this->assertStringNotContainsString('report', $message);
+                }
+                $this->assertSame($original, $exception->getMessage());
+                $this->assertSame('PRIVATE_SOURCE_AND_PROVIDER_DATA', $exception->debuginfo);
+            }
+            $empty = new \moodle_exception('ainogroundedquestion', 'mod_aicoach');
+            $this->assertSame(get_string('chatnogroundedquestion', 'mod_aicoach'), conversation::error_message($empty, false));
+            foreach (['invalidlearneranswer', 'stalesession', 'sourceunavailable', 'aicreditexhausted'] as $code) {
+                $exception = new \moodle_exception($code, 'mod_aicoach');
+                $this->assertSame($exception->getMessage(), conversation::error_message($exception, true));
+            }
+            $exception = new \moodle_exception('nopermissions', 'error', '', 'view');
+            $this->assertSame($exception->getMessage(), conversation::error_message($exception, false));
+        }
+    }
+
+    /**
      * New attempts disappear at the total limit, while resume remains available; zero is unlimited.
      */
     public function test_attempt_buttons_respect_limit_and_preserve_resume(): void {

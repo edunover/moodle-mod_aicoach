@@ -25,6 +25,29 @@ namespace mod_aicoach\local;
  */
 final class conversation {
     /**
+     * Explain validation failures at the learner's current stage, without administrative instructions.
+     *
+     * @param \moodle_exception $exception Original exception, retained separately for authorised diagnostics.
+     * @param bool $analysispending Whether the saved answer is waiting for a successful analysis.
+     * @return string Plain text to escape when rendering.
+     */
+    public static function error_message(\moodle_exception $exception, bool $analysispending): string {
+        if ($exception->module !== 'mod_aicoach') {
+            return $exception->getMessage();
+        }
+        if (in_array($exception->errorcode, ['invalidaiquote', 'invalidaiquoteshort', 'invalidaisource'], true)) {
+            return get_string($analysispending ? 'chatinvalidanalysisquote' : 'chatinvalidquestionquote', 'mod_aicoach');
+        }
+        if ($exception->errorcode === 'invalidairesponse') {
+            return get_string($analysispending ? 'chatinvalidanalysis' : 'chatinvalidquestion', 'mod_aicoach');
+        }
+        if ($exception->errorcode === 'ainogroundedquestion') {
+            return get_string('chatnogroundedquestion', 'mod_aicoach');
+        }
+        return $exception->getMessage();
+    }
+
+    /**
      * Show resume and new-attempt controls, respecting the configured total including abandoned attempts.
      *
      * @param \stdClass $activity Activity settings.

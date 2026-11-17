@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.3.2-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.3.3-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et premier parcours apprenant socratique, à difficulté constante. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -59,6 +59,13 @@ La conversation ChatGPT ayant servi au développement n'est pas un fournisseur a
 6. Accepter la politique IA native si nécessaire, puis demander une question. Cet appel utilise le fournisseur Moodle et peut consommer du crédit.
 7. Choisir une progression constante. Avec un compte étudiant inscrit, ouvrir **Ouvrir le coach**, puis démarrer une tentative.
    Voir le [scénario d’essai socratique](docs/LEARNER_SESSION.md) pour la reprise, les relances et le bilan.
+
+La mise à jour **0.3.3-dev** adapte les erreurs de validation au parcours étudiant : une analyse refusée est distinguée
+d’une question non générée, sans renvoi vers un rapport d’administration. La réponse reste disponible pour une reprise
+manuelle. Les consignes IA précisent que la preuve doit être un extrait court, continu et recopié dans la langue originale
+de la source, sans traduction ni reformulation. Le contrôle des citations reste inchangé : aucune preuve inventée
+n’est acceptée. Cette consigne réduit une ambiguïté du prompt, sans garantir la conformité de chaque réponse du modèle.
+Aucun changement de schéma ; les tentatives en cours restent reprenables.
 
 La mise à jour **0.3.2-dev** adapte la hauteur du dialogue au bandeau inférieur Moodle et à la zone visible.
 L’adresse d’envoi est lue dans l’attribut du formulaire : le champ caché `action` ne la masque plus en JavaScript.

@@ -106,7 +106,9 @@ echo html_writer::start_div('', [
 ]);
 echo html_writer::div('', 'aicoach-chat-announcement', ['role' => 'status', 'data-chat-announcement' => '']);
 if ($error) {
-    echo html_writer::div(s($error->getMessage()), 'alert alert-danger', [
+    $analysispending = ($state['status'] ?? '') === 'active' && ($state['turn']['status'] ?? '') === 'retry';
+    $errormessage = \mod_aicoach\local\conversation::error_message($error, $analysispending);
+    echo html_writer::div(s($errormessage), 'alert alert-danger', [
         'role' => 'alert', 'tabindex' => '-1', 'data-chat-error' => '',
     ]);
     diagnostic_exception::report($error);
