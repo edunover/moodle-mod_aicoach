@@ -47,7 +47,10 @@ if (has_capability('moodle/course:manageactivities', context_course::instance($c
         'get'
     );
 }
-if (has_capability('mod/aicoach:attempt', $context) && !isguestuser()) {
+if (!empty($activity->restorepending)) {
+    echo $OUTPUT->notification(get_string('restorenotready', 'mod_aicoach'), 'info');
+}
+if (empty($activity->restorepending) && has_capability('mod/aicoach:attempt', $context) && !isguestuser()) {
     echo $OUTPUT->single_button(
         new moodle_url('/mod/aicoach/session.php', ['id' => $id]),
         get_string('learnercoach', 'mod_aicoach'),

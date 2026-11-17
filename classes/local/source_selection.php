@@ -100,7 +100,7 @@ final class source_selection {
                 $DB->insert_record('aicoach_sources', (object) ['aicoachid' => $activity->id, 'cmid' => $id]);
             }
             $DB->update_record('aicoach', (object) [
-                'id' => $activity->id, 'objectives' => $objectives, 'timemodified' => time(),
+                'id' => $activity->id, 'objectives' => $objectives, 'timemodified' => time(), 'restorepending' => null,
             ]);
             $transaction->allow_commit();
         } finally {

@@ -71,6 +71,7 @@ $string['attemptnumber'] = 'Tentative {$a}';
 $string['attempts'] = 'Tentatives';
 $string['attemptsummary'] = 'Bilan de la tentative';
 $string['backtoactivity'] = 'Retour à l’activité';
+$string['backupwithoutuserdata'] = 'Paramètres et sources uniquement (sans tentatives ni dialogues)';
 $string['chatabout'] = 'Comment fonctionne le coach ?';
 $string['chatanswerhelp'] = '4 000 caractères maximum.';
 $string['chatanswerlabel'] = 'Votre réponse (obligatoire)';
@@ -346,6 +347,9 @@ $string['reportnotice'] = 'Résultats formatifs des tentatives autorisées. Les 
     . 'les valeurs non enregistrées restent inconnues.';
 $string['reportoverview'] = 'Retour aux résultats';
 $string['reportunknown'] = 'Non enregistré';
+$string['restorenotready'] = 'Ce coach est en cours de préparation. Votre enseignant doit vérifier ses sources avant que vous puissiez l’utiliser.';
+$string['restoresourcesreview'] = 'Certaines sources n’ont pas pu être réassociées après la restauration. Vérifiez la sélection ci-dessous, choisissez des sources de remplacement si nécessaire, puis enregistrez-la pour rouvrir le coach. Les sources manquantes sont indiquées ci-dessous.';
+$string['restoreunknownsource'] = 'Source indisponible (nom inconnu)';
 $string['results'] = 'Résultats';
 $string['resumeattempt'] = 'Reprendre ma tentative';
 $string['retentiondays'] = 'Conservation des données de session (jours)';

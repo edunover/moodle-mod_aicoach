@@ -44,7 +44,11 @@ final class learner_access {
         $context = \context_module::instance($cmid);
         require_capability('mod/aicoach:view', $context);
         require_capability('mod/aicoach:attempt', $context);
-        return $DB->get_record('aicoach', ['id' => $cm->instance], '*', MUST_EXIST);
+        $activity = $DB->get_record('aicoach', ['id' => $cm->instance], '*', MUST_EXIST);
+        if (!empty($activity->restorepending)) {
+            throw new \moodle_exception('restorenotready', 'mod_aicoach');
+        }
+        return $activity;
     }
 
     /**

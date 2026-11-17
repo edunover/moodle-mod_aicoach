@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.3.9-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.4.0-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et premier parcours apprenant socratique, à difficulté constante. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -32,7 +32,21 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Tests PHPUnit unitaires et d'intégration Moodle ; doubles du gestionnaire IA, aucun appel payant.
 - CI GitHub Actions : 13 combinaisons couvrant Moodle 4.5 LTS, 5.0, 5.1, 5.2 et 5.3 LTS avec toutes leurs versions mineures PHP officiellement compatibles, sur PostgreSQL 17. [Matrice détaillée](docs/TESTING.md) et [résultats](docs/VALIDATION.md).
 
-## Achèvement automatique — 0.3.8-dev en préparation
+## Sauvegarde et restauration — 0.4.0-dev
+
+La sauvegarde native Moodle inclut les paramètres, les objectifs, la description et ses fichiers,
+ainsi que la sélection des sources. Pour transporter leur contenu, sélectionner aussi les Pages,
+Livres et Fichiers PDF dans la sauvegarde et la restauration du cours.
+
+Les sources restaurées sont réassociées avec leurs nouveaux identifiants. La duplication du coach
+seul dans le même cours conserve les sources existantes. Dans un autre cours, les sources absentes
+sont signalées à l’enseignant et le coach reste indisponible aux élèves jusqu’à l’enregistrement
+d’une nouvelle sélection. Aucune correspondance n’est devinée à partir des titres.
+
+Ce premier lot ne sauvegarde ni les tentatives, ni les dialogues, ni les états d’achèvement des élèves.
+La condition d’achèvement configurée est conservée. [Comportements et tests](docs/BACKUP_RESTORE.md).
+
+## Achèvement automatique — 0.3.8-dev
 
 Dans **Paramètres → Achèvement d’activité**, choisir le suivi automatique et la condition
 **Avoir terminé au moins une tentative**. L’apprenant doit parcourir toutes les questions de la tentative.
@@ -46,7 +60,7 @@ La mise à jour laisse inchangés les réglages des activités existantes. Pour 
 la case est proposée cochée si l’enseignant choisit le suivi automatique ; le suivi lui-même reste un choix Moodle.
 [Configuration, cas limites et essais manuels](docs/COMPLETION.md).
 
-## Quatre profils de langage — 0.3.7-dev en préparation
+## Quatre profils de langage — 0.3.7-dev
 
 Les profils remplacent les six repères précédents. Ils pilotent la prévisualisation, les questions, relances, indices
 et explications, indépendamment de la difficulté. Le profil Très accessible applique des consignes inspirées du FALC ;
@@ -84,7 +98,7 @@ Voir [les essais du rapport](docs/TEACHER_REPORT.md).
 
 ## Pas encore implémenté
 
-Progression croissante/adaptative dans le parcours apprenant, sauvegarde/restauration et règles d’achèvement. Les fichiers autres que les PDF locaux, les H5P, médias et pages externes ne sont pas extraits.
+Progression croissante/adaptative dans le parcours apprenant et sauvegarde des tentatives et dialogues. Les fichiers autres que les PDF locaux, les H5P, médias et pages externes ne sont pas extraits.
 
 ## Dépendances
 

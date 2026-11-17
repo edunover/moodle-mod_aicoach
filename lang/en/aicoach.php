@@ -65,6 +65,7 @@ $string['attemptnumber'] = 'Attempt {$a}';
 $string['attempts'] = 'Attempts';
 $string['attemptsummary'] = 'Attempt summary';
 $string['backtoactivity'] = 'Back to the activity';
+$string['backupwithoutuserdata'] = 'Configuration and sources only (no attempts or conversations)';
 $string['chatabout'] = 'How does the coach work?';
 $string['chatanswerhelp'] = 'Up to 4,000 characters.';
 $string['chatanswerlabel'] = 'Your answer (required)';
@@ -325,6 +326,9 @@ $string['reportnotice'] = 'Formative results for authorised attempts. Settings a
     . 'dialogue. Historical levels keep their original labels; unrecorded values remain unknown.';
 $string['reportoverview'] = 'Back to results';
 $string['reportunknown'] = 'Not recorded';
+$string['restorenotready'] = 'This coach is being prepared. Your teacher must check its sources before you can use it.';
+$string['restoresourcesreview'] = 'Some sources could not be linked after restoration. Check the selection below, select replacement sources if needed, then save it to reopen the coach. Missing sources are listed below.';
+$string['restoreunknownsource'] = 'Unavailable source (name unknown)';
 $string['results'] = 'Results';
 $string['resumeattempt'] = 'Resume my attempt';
 $string['retentiondays'] = 'Session data retention (days)';
