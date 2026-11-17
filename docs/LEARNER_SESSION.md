@@ -48,10 +48,23 @@ Une modification s’applique à la prochaine génération, y compris dans une t
 déjà affichés restent inchangés. Les objectifs, sources, critères d’appréciation et compteurs ne sont pas modifiés.
 Après une modification, recharger la préparation enseignant avant de demander une nouvelle prévisualisation.
 
+### Essai du réglage de langage
+
+1. Dans l’administration du plugin, choisir le défaut **2 — 10–15 ans**. Créer une activité : le niveau 2 doit être proposé.
+2. Dans cette activité, choisir le niveau 6 et enregistrer. Passer le défaut du site à 1 : l’activité conserve le niveau 6,
+   et une nouvelle activité propose le niveau 1.
+3. Pour les mêmes sources, objectifs et difficulté, comparer une prévisualisation au niveau 1 et une au niveau 6.
+   Relire le vocabulaire et les phrases ; vérifier que les citations restent identiques à la source.
+4. Commencer une tentative, puis changer le niveau de l’activité. Le prochain message doit suivre la nouvelle consigne,
+   sans modifier les anciens échanges, le compteur ni la possibilité de reprendre la tentative.
+
+Ces générations manuelles utilisent le fournisseur du site et peuvent consommer du crédit API.
+
 ## Mise à jour et essai
 
 1. Installer comme mise à jour et terminer Administration du site > Notifications. La migration ajoute les tentatives,
    les échanges et une durée de conservation (30 jours par défaut), sans supprimer les sources ni les paramètres.
+   Depuis la 0.3.3, seul le champ de niveau de langage est ajouté, avec 5 pour les activités existantes.
 2. Préparer les sources et objectifs avec un enseignant. Choisir une progression constante, trois questions et deux tentatives.
 3. Entrer avec un vrai compte étudiant inscrit au cours, ouvrir le coach, accepter la politique IA et commencer.
 4. Répondre partiellement : vérifier que le tuteur pose une seule question adaptée. Répondre « je ne sais pas », puis
