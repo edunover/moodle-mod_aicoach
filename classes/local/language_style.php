@@ -32,9 +32,9 @@ final class language_style {
      */
     public static function instruction(int $level): string {
         $guidance = match ($level) {
-            1 => 'Repère 6–12 ans : mots simples et fréquents, phrases très courtes, une idée par phrase. '
+            1 => 'Repère 6–10 ans : mots simples et fréquents, phrases très courtes, une idée par phrase. '
                 . 'Privilégie des formulations concrètes et explique simplement chaque terme technique nécessaire. ',
-            2 => 'Repère 12–15 ans : vocabulaire courant, phrases courtes et liens de cause à effet explicites. '
+            2 => 'Repère 10–15 ans : vocabulaire courant, phrases courtes et liens de cause à effet explicites. '
                 . 'Introduis les termes de la matière en les expliquant brièvement. ',
             3 => 'Repère 15–18 ans : vocabulaire disciplinaire progressif et phrases directes. '
                 . 'Clarifie les notions abstraites nécessaires sans alourdir la formulation. ',

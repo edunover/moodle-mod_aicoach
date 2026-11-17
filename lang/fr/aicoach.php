@@ -104,6 +104,10 @@ $string['chatthinking'] = 'Le coach analyse votre réponse…';
 $string['coachnotready'] = 'L’enseignant doit préparer les sources et les objectifs avant de démarrer le coach.';
 $string['constantonly'] = 'Ce premier parcours apprenant nécessite une progression constante. Les modes progressif et '
     . 'adaptatif restent à développer.';
+$string['defaultlanguagelevel'] = 'Niveau de langage par défaut';
+$string['defaultlanguagelevel_desc'] = 'Niveau proposé à la création d’une activité Coach IA. L’enseignant peut le modifier '
+    . 'dans les paramètres de l’activité. Ce réglage ne change pas les activités existantes. La valeur initiale est '
+    . '5 — Adulte : langage courant.';
 $string['difficulty'] = 'Difficulté initiale';
 $string['easy'] = 'Facile';
 $string['emptysource'] = 'Une source sélectionnée ne contient aucun texte exploitable. Vérifiez les '
@@ -161,8 +165,8 @@ $string['invalidprogression'] = 'Choisissez une progression valide.';
 $string['invalidprompt'] = 'Le texte transmis doit contenir entre 1 et 60000 octets.';
 $string['invalidretentiondays'] = 'Saisissez une durée de 1 à 3 650 jours.';
 $string['languagelevel'] = 'Niveau de langage du coach';
-$string['languagelevel_1'] = '1 — 6–12 ans';
-$string['languagelevel_2'] = '2 — 12–15 ans';
+$string['languagelevel_1'] = '1 — 6–10 ans';
+$string['languagelevel_2'] = '2 — 10–15 ans';
 $string['languagelevel_3'] = '3 — 15–18 ans';
 $string['languagelevel_4'] = '4 — 18–23 ans';
 $string['languagelevel_5'] = '5 — Adulte : langage courant';
@@ -170,7 +174,8 @@ $string['languagelevel_6'] = '6 — Adulte : langage académique';
 $string['languagelevel_help'] = 'Adapte le vocabulaire, la longueur des phrases et les explications dans les questions, '
     . 'relances, indices et retours. La difficulté pédagogique se règle séparément. Les âges sont des repères : choisissez '
     . 'selon les besoins du public. Les deux niveaux adultes décrivent le registre de langage, pas le diplôme. '
-    . 'Le niveau 5 est utilisé par défaut. Toute modification s’applique aux prochains messages, y compris dans une '
+    . 'Le niveau proposé est choisi par l’administrateur du site. Toute modification s’applique aux prochains messages, '
+    . 'y compris dans une '
     . 'tentative en cours ; les échanges déjà affichés restent tels quels. La prévisualisation enseignant suit aussi ce réglage.';
 $string['learnercoach'] = 'Ouvrir le coach';
 $string['maxattempts'] = 'Nombre maximal de tentatives';

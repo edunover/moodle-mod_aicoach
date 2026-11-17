@@ -32,7 +32,7 @@ require_once($CFG->dirroot . '/mod/aicoach/mod_form.php');
  */
 final class mod_form_test extends \advanced_testcase {
     /**
-     * Six wording choices are separate from difficulty, default to five, and retain an existing selection.
+     * Six choices follow the site default for new activities and retain an existing activity's selection.
      */
     public function test_language_level_selector(): void {
         global $PAGE;
@@ -44,7 +44,13 @@ final class mod_form_test extends \advanced_testcase {
         $PAGE->set_course($course);
         $PAGE->set_context(\context_course::instance($course->id));
         $PAGE->set_url('/course/modedit.php');
-        foreach ([false, true] as $editing) {
+        $cases = [[null, false, '5'], [2, false, '2'], [2, true, '6']];
+        foreach ($cases as [$default, $editing, $expected]) {
+            if ($default === null) {
+                unset_config('defaultlanguagelevel', 'mod_aicoach');
+            } else {
+                set_config('defaultlanguagelevel', $default, 'mod_aicoach');
+            }
             $current = $editing ? clone $activity : (object) ['course' => $course->id];
             $current->instance = $editing ? $activity->id : 0;
             $form = new \mod_aicoach_mod_form($current, 0, $editing ? $cm : null, $course);
@@ -59,7 +65,7 @@ final class mod_form_test extends \advanced_testcase {
             }
             $selected = $xpath->query('//select[@name="languagelevel"]/option[@selected]');
             $this->assertSame(1, $selected->length);
-            $this->assertSame($editing ? '6' : '5', $selected->item(0)->getAttribute('value'));
+            $this->assertSame($expected, $selected->item(0)->getAttribute('value'));
             $this->assertSame(3, $xpath->query('//select[@name="difficulty"]/option')->length);
         }
     }

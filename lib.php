@@ -67,6 +67,9 @@ function aicoach_validate_configuration(stdClass $data): void {
  */
 function aicoach_add_instance(stdClass $data, $mform = null): int {
     global $DB;
+    if (!property_exists($data, 'languagelevel')) {
+        $data->languagelevel = \mod_aicoach\local\configuration::default_language_level();
+    }
     aicoach_validate_configuration($data);
     $data->objectives = $data->objectives ?? '';
     $data->timecreated = time();

@@ -32,6 +32,19 @@ final class configuration {
     public const HISTORYMODES = ['none', 'summary', 'full'];
 
     /**
+     * Read the administrator's default for new activities, with a safe fallback for absent or invalid settings.
+     *
+     * @return int Valid language level from 1 to 6.
+     */
+    public static function default_language_level(): int {
+        $level = get_config('mod_aicoach', 'defaultlanguagelevel');
+        if (filter_var($level, FILTER_VALIDATE_INT) === false || $level < 1 || $level > 6) {
+            return self::DEFAULT_LANGUAGE_LEVEL;
+        }
+        return (int) $level;
+    }
+
+    /**
      * Validate persisted configuration without silently changing invalid input.
      *
      * @param array $data Activity settings.

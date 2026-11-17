@@ -64,7 +64,7 @@ class mod_aicoach_mod_form extends moodleform_mod {
             $languagelevels[$level] = get_string('languagelevel_' . $level, 'mod_aicoach');
         }
         $mform->addElement('select', 'languagelevel', get_string('languagelevel', 'mod_aicoach'), $languagelevels);
-        $mform->setDefault('languagelevel', \mod_aicoach\local\configuration::DEFAULT_LANGUAGE_LEVEL);
+        $mform->setDefault('languagelevel', \mod_aicoach\local\configuration::default_language_level());
         $mform->addHelpButton('languagelevel', 'languagelevel', 'mod_aicoach');
         $options = [];
         foreach (\mod_aicoach\local\configuration::PROGRESSIONS as $key) {
