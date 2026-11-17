@@ -45,8 +45,10 @@ final class reports {
         }
         $where = 'a.aicoachid = :activityid';
         $params = ['activityid' => $cm->instance];
-        if ((int) groups_get_activity_groupmode($cm, $course) === SEPARATEGROUPS
-                && !has_capability('moodle/site:accessallgroups', $context)) {
+        if (
+            (int) groups_get_activity_groupmode($cm, $course) === SEPARATEGROUPS
+            && !has_capability('moodle/site:accessallgroups', $context)
+        ) {
             $groups = groups_get_all_groups($course->id, $USER->id, $cm->groupingid, 'g.id');
             if (!$groups) {
                 $where .= ' AND 1 = 0';
@@ -101,8 +103,11 @@ final class reports {
      */
     private static function row(\stdClass $attempt): array {
         $levels = json_decode($attempt->languagelevels ?? 'null', true) ?? [null];
-        $labels = array_map(static fn($level) => $level >= 1 && $level <= 6
-            ? get_string('languagelevel_' . $level, 'mod_aicoach') : get_string('reportunknown', 'mod_aicoach'), $levels);
+        $labels = array_map(
+            static fn($level) => $level >= 1 && $level <= 6
+                ? get_string('languagelevel_' . $level, 'mod_aicoach') : get_string('reportunknown', 'mod_aicoach'),
+            $levels
+        );
         $difficulty = [1 => 'easy', 2 => 'medium', 3 => 'hard'];
         return [
             'id' => $attempt->id, 'userid' => $attempt->userid, 'participant' => fullname($attempt),
@@ -127,8 +132,11 @@ final class reports {
     public static function detail(int $cmid, int $attemptid): array {
         global $DB;
         [$where, $params] = self::scope($cmid);
-        $attempt = $DB->get_record_sql(self::query($where . ' AND a.id = :attemptid'),
-            $params + ['attemptid' => $attemptid], MUST_EXIST);
+        $attempt = $DB->get_record_sql(
+            self::query($where . ' AND a.id = :attemptid'),
+            $params + ['attemptid' => $attemptid],
+            MUST_EXIST
+        );
         return ['attempt' => self::row($attempt), 'questions' => self::contents($attempt)];
     }
 

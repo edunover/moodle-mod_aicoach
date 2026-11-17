@@ -124,7 +124,7 @@ function xmldb_aicoach_upgrade(int $oldversion): bool {
     }
     if ($oldversion < 2026111703) {
         $table = new xmldb_table('aicoach');
-        $field = new xmldb_field('coachname', XMLDB_TYPE_CHAR, '100', null, XMLDB_NOTNULL, null, '');
+        $field = new xmldb_field('coachname', XMLDB_TYPE_CHAR, '100', null, XMLDB_NOTNULL);
         if (!$dbman->field_exists($table, $field)) {
             $dbman->add_field($table, $field);
         }
