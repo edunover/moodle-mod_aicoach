@@ -260,5 +260,4 @@ final class conversation_test extends \advanced_testcase {
         $DB->set_field('aicoach', 'coachname', '  ', ['id' => $cm->instance]);
         $this->assertSame(get_string('chatcoach', 'mod_aicoach'), \mod_aicoach\local\coach_identity::name($cm->instance));
     }
-
 }

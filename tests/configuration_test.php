@@ -109,5 +109,4 @@ final class configuration_test extends \basic_testcase {
             $this->assertSame(['coachname' => 'invalidcoachname'], configuration::errors($base + ['coachname' => $name]));
         }
     }
-
 }

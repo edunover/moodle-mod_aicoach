@@ -197,8 +197,11 @@ final class reports_test extends \advanced_testcase {
      */
     public function test_retention_and_private_fields(): void {
         [, $activity, $teacher, $users] = $this->fixture();
-        foreach ([['none', 'active', false], ['summary', 'active', false], ['summary', 'completed', false],
-                ['full', 'completed', false], ['full', 'completed', true]] as $index => [$mode, $status, $expired]) {
+        $cases = [
+            ['none', 'active', false], ['summary', 'active', false], ['summary', 'completed', false],
+            ['full', 'completed', false], ['full', 'completed', true],
+        ];
+        foreach ($cases as $index => [$mode, $status, $expired]) {
             $id = $this->attempt($activity, $users[0]->id, [
                 'attemptno' => $index + 1, 'historymode' => $mode, 'status' => $status,
                 'timemodified' => $expired ? time() - 31 * DAYSECS : time(),

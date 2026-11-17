@@ -104,5 +104,4 @@ final class upgrade_test extends \advanced_testcase {
         $this->assertSame('', $DB->get_field('aicoach', 'coachname', ['id' => $activity->id]));
         $this->assertEquals(6, $DB->get_field('aicoach', 'languagelevel', ['id' => $activity->id]));
     }
-
 }
