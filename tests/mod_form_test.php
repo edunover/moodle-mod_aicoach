@@ -16,6 +16,8 @@
 
 namespace mod_aicoach;
 
+defined('MOODLE_INTERNAL') || die();
+
 global $CFG;
 require_once($CFG->dirroot . '/mod/aicoach/mod_form.php');
 
@@ -39,6 +41,7 @@ final class mod_form_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $activity = $this->getDataGenerator()->create_module('aicoach', ['course' => $course->id, 'languagelevel' => 6]);
         $cm = get_coursemodule_from_instance('aicoach', $activity->id);
+        $PAGE->set_course($course);
         $PAGE->set_context(\context_course::instance($course->id));
         $PAGE->set_url('/course/modedit.php');
         foreach ([false, true] as $editing) {

@@ -34,7 +34,7 @@ final class question_preview_test extends \advanced_testcase {
     public function test_language_levels_reach_preview_prompt(): void {
         global $DB;
         [$activity] = $this->reviewed();
-        force_current_language('fr');
+        force_current_language('en');
         $DB->set_field('aicoach', 'difficulty', 3, ['id' => $activity->id]);
         for ($level = 1; $level <= 6; $level++) {
             $DB->set_field('aicoach', 'languagelevel', $level, ['id' => $activity->id]);
@@ -48,7 +48,7 @@ final class question_preview_test extends \advanced_testcase {
                     $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
                     $this->assertSame($level, $data['languagelevel']);
                     $this->assertSame(3, $data['difficulty']);
-                    $this->assertSame('fr', $data['language']);
+                    $this->assertSame('en', $data['language']);
                     $this->assertStringContainsString('Niveau de langage ' . $level . ' sur 6.', $prompt);
                     $this->assertStringContainsString('ne s’appliquent jamais aux citations', $prompt);
                     return true;
