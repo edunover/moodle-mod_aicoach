@@ -1,5 +1,45 @@
 # Vérifications des 16 et 17 novembre 2026
 
+## Préparation 0.4.0-dev : sauvegarde, import et logo recolorable
+
+Validation du 17 novembre 2026, build `2026111707`.
+Commit fonctionnel testé : `f7482f3a676e7abecd5a4439b2affbfd1f9d5b6c`.
+[Exécution GitHub Actions 44145707524](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44145707524) :
+**14 jobs réussis**, aucun appel IA payant.
+
+| Moodle exécuté | PHP exécutés | PHPUnit par combinaison |
+|---|---|---|
+| 4.5.16+ | 8.1.34, 8.2.35, 8.3.36 | 191 tests, 3 001 assertions |
+| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 191 tests, 3 133 assertions |
+| 5.1.9+ | 8.2.35, 8.3.36, 8.4.27 | 191 tests, 3 133 assertions |
+| 5.2.5+ | 8.3.36, 8.4.27 | 191 tests, 3 133 assertions |
+| 5.3.1+ | 8.3.36, 8.4.27 | 191 tests, 3 133 assertions |
+
+PostgreSQL 17.12 pour toute la matrice. Syntaxes PHP/JS, standard Moodle, PHPDoc et structure du plugin validés.
+Les 17 tests Chromium passent, dont la transparence des yeux, du sourire et du fond de la bulle sous recoloration.
+Contrôles locaux complémentaires : 13 smoke checks, XML/SVG valides et 247 clés identiques en FR/NL/EN.
+
+Onze tests PHPUnit ajoutés couvrent les vrais allers-retours MBZ et l’import natif : références réassociées après
+restauration des autres modules, Page/Livre/PDF lisibles, fichiers de description, liens réécrits,
+source omise dans chaque assistant, duplication dans le même cours, blocage élève puis validation enseignant,
+absence de rapprochement par titre ou ancien numéro étranger, exclusion des données élèves et migration.
+[Tableau des entrées/sorties et essais manuels](BACKUP_RESTORE.md).
+
+Les tests ont identifié que l’option native `userscompletion` fonctionne indépendamment de `userinfo`.
+Le coach désactive donc localement les états d’achèvement et journaux de l’activité lors de la sauvegarde/restauration ;
+la règle configurée et l’achèvement des autres activités sont conservés. Le test vérifie aussi l’absence des fichiers
+`completion.xml`, `logs.xml` et `logstores.xml` du coach dans l’archive.
+
+Le logo 0.3.9 contenait des aplats blancs que le thème recolorait comme le violet. La 0.4.0 utilise de vrais évidements
+transparents dans `icon.svg` et `monologo.svg`. Le rendu exact dans le thème du site reste à confirmer manuellement.
+Les essais manuels de transfert entre deux sites distincts restent à effectuer ; les tests automatisés exécutent
+les restaurations entre cours d’un même site de test et contrôlent séparément le refus de réutilisation d’IDs étrangers.
+
+La sauvegarde des tentatives, dialogues et bilans individuels n’est pas implémentée dans ce lot.
+Les paramètres administratifs du fournisseur IA et du style restent ceux du site de destination.
+Cette version est une livraison de développement à tester ; aucune fusion dans `main` ni release GitHub n’est effectuée.
+
+
 ## Préparation 0.3.9-dev : logo simplifié
 
 Le logo simplifié du commit [`15f301d9b51d44c27a420e8ad9f61015c8d486d5`](https://github.com/edunover/moodle-mod_aicoach/commit/15f301d9b51d44c27a420e8ad9f61015c8d486d5)
