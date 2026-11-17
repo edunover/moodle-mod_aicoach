@@ -87,7 +87,7 @@ if ($data = $form->get_data()) {
 $selected = source_selection::selected($id);
 $form->set_data((object) ['objectives' => $activity->objectives, 'sources' => array_fill_keys($selected, 1)]);
 $snapshot = null;
-if ($selected) {
+if ($selected && empty($activity->restorepending)) {
     try {
         $snapshot = question_preview::snapshot($id);
     } catch (moodle_exception $exception) {
@@ -119,6 +119,17 @@ if ($error !== null) {
 }
 if (array_diff($selected, array_keys($catalog))) {
     echo $OUTPUT->notification(get_string('missingsources', 'mod_aicoach'), 'warning');
+}
+if (!empty($activity->restorepending)) {
+    echo $OUTPUT->notification(get_string('restoresourcesreview', 'mod_aicoach'), 'warning');
+    $pending = \mod_aicoach\local\source_restore::missing($activity);
+    $items = [];
+    foreach ($pending as $source) {
+        $items[] = s($source['name'] ?: get_string('restoreunknownsource', 'mod_aicoach'));
+    }
+    if ($items) {
+        echo html_writer::alist($items);
+    }
 }
 $form->display();
 if ($snapshot) {

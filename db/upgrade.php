@@ -164,5 +164,13 @@ function xmldb_aicoach_upgrade(int $oldversion): bool {
         // Leave existing activities' completion choices unchanged; teachers enable the new rule explicitly.
         upgrade_mod_savepoint(true, 2026111705, 'aicoach');
     }
+    if ($oldversion < 2026111707) {
+        $table = new xmldb_table('aicoach');
+        $field = new xmldb_field('restorepending', XMLDB_TYPE_TEXT);
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_mod_savepoint(true, 2026111707, 'aicoach');
+    }
     return true;
 }

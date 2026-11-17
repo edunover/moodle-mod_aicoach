@@ -26,6 +26,11 @@ Ne jamais initialiser les tests sur une base de production. La documentation off
 
 ## Suite automatisée
 
+- Sauvegarde/restauration de vrais MBZ et import natif entre cours : paramètres, Page/Livre/PDF,
+  fichiers de description, réécriture des liens, sources omises, duplication dans le même cours,
+  validation enseignant et exclusion des données des apprenants. [Entrées et sorties attendues](BACKUP_RESTORE.md).
+- Dans Chromium : détails transparents du logo sous recoloration monochrome Moodle.
+
 - Cinq styles dans le formulaire d’administration Moodle réel, préréglages distincts et ciblés sur le chat, CSS personnalisé conservé.
 - Dans Chromium : CSS en lecture seule avec les palettes, changement de contenu à la sélection, conservation en mode
   Personnalisé et réouverture sans écrasement du CSS enregistré.

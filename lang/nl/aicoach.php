@@ -67,6 +67,7 @@ $string['attemptnumber'] = 'Poging {$a}';
 $string['attempts'] = 'Pogingen';
 $string['attemptsummary'] = 'Overzicht van de poging';
 $string['backtoactivity'] = 'Terug naar de activiteit';
+$string['backupwithoutuserdata'] = 'Alleen instellingen en bronnen (zonder pogingen of gesprekken)';
 $string['chatabout'] = 'Hoe werkt de coach?';
 $string['chatanswerhelp'] = 'Maximaal 4.000 tekens.';
 $string['chatanswerlabel'] = 'Uw antwoord (verplicht)';
@@ -342,6 +343,9 @@ $string['reportnotice'] = 'Formatieve resultaten van toegankelijke pogingen. De 
     . 'niet-geregistreerde waarden blijven onbekend.';
 $string['reportoverview'] = 'Terug naar de resultaten';
 $string['reportunknown'] = 'Niet geregistreerd';
+$string['restorenotready'] = 'Deze coach wordt voorbereid. Uw docent moet de bronnen controleren voordat u de coach kunt gebruiken.';
+$string['restoresourcesreview'] = 'Sommige bronnen konden na het terugzetten niet opnieuw worden gekoppeld. Controleer de selectie hieronder, kies zo nodig vervangende bronnen en sla de selectie op om de coach opnieuw beschikbaar te maken. De ontbrekende bronnen staan hieronder.';
+$string['restoreunknownsource'] = 'Niet-beschikbare bron (naam onbekend)';
 $string['results'] = 'Resultaten';
 $string['resumeattempt'] = 'Mijn poging hervatten';
 $string['retentiondays'] = 'Bewaartermijn voor sessiegegevens (dagen)';

@@ -1,4 +1,4 @@
-# Architecture — 0.3.1-dev
+# Architecture — 0.4.0-dev
 
 ## Décisions retenues
 
@@ -28,7 +28,9 @@
 | `classes/privacy/provider`, `task/purge_history` | Export, suppression et durée de conservation | Implémenté |
 | `session.php`, `local/conversation`, templates | Fil continu et saisie unique, formulaires POST et sesskey | Implémenté ; essais visuels à réaliser |
 | `session.js` | Envoi sans navigation, remplacement du seul fil, clavier et focus | Amélioration progressive sans stockage navigateur |
-| Rapports enseignant, sauvegarde/restauration et achèvement | Intégration Moodle complémentaire | À développer |
+| `local/teacher_report`, `report.php`, `export.php` | Rapports enseignant et CSV avec contrôle des droits | Implémenté |
+| `completion/custom_completion` | Achèvement natif par tentative complète | Implémenté |
+| `backup/moodle2`, `local/source_restore` | Paramètres, sources et réassociation après restauration/import | Implémenté ; données des apprenants exclues |
 
 ## Contrat pédagogique initial
 

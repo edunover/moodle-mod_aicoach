@@ -32,6 +32,9 @@ final class question_preview {
      */
     public static function snapshot(int $cmid): array {
         $activity = source_selection::activity($cmid);
+        if (!empty($activity->restorepending)) {
+            throw new \moodle_exception('restoresourcesreview', 'mod_aicoach');
+        }
         $data = [
             'cmid' => $cmid, 'objectives' => (string) $activity->objectives,
             'difficulty' => (int) $activity->difficulty, 'language' => current_language(),
