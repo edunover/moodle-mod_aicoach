@@ -12,19 +12,23 @@ const words = {
     chatsend: 'Envoyer', sendanswer: 'Envoyer ma réponse', chatanswerhelp: '4 000 caractères maximum.',
     chatshortcuts: 'Entrée pour envoyer · Maj+Entrée pour changer de ligne.',
     finishattempt: 'Terminer cette tentative maintenant', chatonestep: 'Une seule question à la fois.',
-    chatthinking: 'Le coach analyse votre réponse…'
+    chatthinking: 'Le coach analyse votre réponse…', nextquestion: 'Passer à la question suivante'
 };
 function page(url, state, error = '') {
     const count = Number(url.searchParams.get('messages') || 12);
     const messages = Array.from({length: count}, (_, i) => ({key: `old-${i}`, bubble: true,
         speaker: i % 2 ? 'learner' : 'coach', author: i % 2 ? 'Vous' : 'Coach IA',
         text: i % 2 ? 'Une réponse antérieure.' : 'Comment reliez-vous ces éléments à la question initiale ?'}));
+    const nextScenario = ['next', 'nextfail'].includes(url.searchParams.get('mode'));
+    const question = state.position === 1 ? 'Quelle cause proposez-vous ?' : 'Quelle conséquence observez-vous ?';
     messages.push(...state.messages, {key: `current-${state.revision}`, bubble: true, speaker: 'coach',
         author: 'Coach IA', text: state.revision ? 'Votre raisonnement progresse. Quel lien explique cette conséquence ?' :
             'Quelle cause proposez-vous ?'});
+    if (nextScenario) messages[messages.length - 1].text = question;
     const content = Mustache.render(template, {
         cmid: 3, attempt: 7, revision: state.revision, sesskey: 'synthetic-session', actionurl: url.pathname + url.search,
-        progress: 'Question 2 sur 10', active: true, awaiting: true, hasmessages: true, messages,
+        progress: `Question ${nextScenario ? state.position : 2} sur 10`, active: true,
+        awaiting: !state.closed, next: !!state.closed, hasmessages: true, messages,
         str: () => (text) => words[text.split(',')[0].trim()] || text.split(',')[0].trim(), pix: () => () => '◉'
     }, {'mod_aicoach/chat_fields': fields});
     const footer = Number(url.searchParams.get('footer') ?? 64);
@@ -42,7 +46,8 @@ function page(url, state, error = '') {
     data-servererror="Le serveur n’a pas pu traiter la demande."
     data-sessionerror="La session Moodle a expiré ou l’accès a changé."
     data-responseerror="Le serveur a répondu, mais le dialogue n’a pas pu être actualisé."
-    data-refreshlabel="Actualiser le dialogue sans nouvel appel IA" data-thinking="Analyse en cours…" data-saving="Enregistrement…">
+    data-refreshlabel="Actualiser le dialogue sans nouvel appel IA" data-thinking="Analyse en cours…" data-saving="Enregistrement…"
+    data-preparing="Préparation de la question suivante…">
     <div role="status" data-chat-announcement class="aicoach-chat-announcement"></div>
     ${error ? `<p role="alert" tabindex="-1" data-chat-error>${error}</p>` : ''}
     <details class="aicoach-chat-about"><summary>Comment fonctionne le coach ?</summary><p>Une question à la fois.</p></details>
@@ -67,7 +72,7 @@ http.createServer(async (req, res) => {
         res.writeHead(404); return res.end('Unexpected form destination');
     }
     if (req.method === 'GET' && !states.has(key)) {
-        states.set(key, {revision: 0, posts: 0, analyses: 0, messages: []});
+        states.set(key, {revision: 0, posts: 0, analyses: 0, generations: 0, position: 1, closed: false, messages: []});
     }
     const state = states.get(key);
     let error = '';
@@ -86,11 +91,21 @@ http.createServer(async (req, res) => {
         if (mode === 'invalid') {return res.end('<html>PRIVATE_RESPONSE: redirect debug page</html>');}
         if (Number(data.get('revision')) !== state.revision) {
             error = 'Cette action a déjà été traitée. Le dialogue a été actualisé.';
+        } else if (['next', 'nextfail'].includes(mode) && data.get('action') === 'next' && state.closed) {
+            state.generations++;
+            state.revision++;
+            if (mode === 'nextfail' && state.generations === 1) {
+                error = 'Le passage à la question suivante n’a pas abouti. Le compteur reste inchangé.';
+            } else {
+                state.position++;
+                state.closed = false;
+            }
         } else {
             state.analyses++;
             state.messages.push({key: `answer-${state.revision}`, bubble: true, speaker: 'learner',
                 author: 'Vous', text: data.get('answer')});
             state.revision += 2;
+            if (['next', 'nextfail'].includes(mode)) state.closed = true;
         }
         if (mode === 'slow') await new Promise(resolve => setTimeout(resolve, 600));
         // Reproduce Moodle's ordinary redirect response, which has no conversation region.

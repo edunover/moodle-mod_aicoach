@@ -68,10 +68,21 @@ $string['chatanswerhelp'] = 'Up to 4,000 characters.';
 $string['chatanswerlabel'] = 'Your answer (required)';
 $string['chatcoach'] = 'AI Coach';
 $string['chatconversation'] = 'Conversation with the coach';
+$string['chatinvalidanalysis'] = 'The coach returned an unusable analysis. It has not been accepted. '
+    . 'If the problem happens again, tell your teacher.';
+$string['chatinvalidanalysisquote'] = 'The coach could not verify the passage used to analyse your answer against '
+    . 'the sources. This analysis has not been accepted. If the problem happens again, tell your teacher.';
+$string['chatinvalidquestion'] = 'The coach could not prepare a usable question. Try again; '
+    . 'if the problem happens again, tell your teacher.';
+$string['chatinvalidquestionquote'] = 'The coach could not verify the passage used to prepare the question against '
+    . 'the sources. The question has not been accepted. Try again; if the problem happens again, tell your teacher.';
 $string['chatlearner'] = 'You';
 $string['chatnetworkerror'] = 'The connection was interrupted. Your text remains in the field. You can try '
     . 'again; if the answer was already saved, the conversation will refresh without '
     . 'another analysis.';
+$string['chatnextfailed'] = 'The next question could not be opened. The question counter is unchanged. {$a}';
+$string['chatnogroundedquestion'] = 'The available sources did not allow the coach to prepare a grounded question. '
+    . 'Tell your teacher.';
 $string['chatonestep'] = 'One question at a time, at your pace.';
 $string['chatplaceholder'] = 'Write your answer…';
 $string['chatpreparing'] = 'The coach is preparing the next question…';

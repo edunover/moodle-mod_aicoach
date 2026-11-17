@@ -305,6 +305,78 @@ final class sessions_test extends \advanced_testcase {
     }
 
     /**
+     * An invalid evidence quote preserves the learner answer without assessing it or consuming another attempt.
+     */
+    public function test_invalid_analysis_quote_preserves_answer_for_explicit_retry(): void {
+        [$activity, $page] = $this->fixture();
+        $invalid = json_decode($this->coaching('hint', 'Quel lien faites-vous avec le temps ?'), true);
+        $invalid['quote'] = 'Le cron lance automatiquement les tâches prévues.';
+        $ai = $this->generator(
+            $this->question($page),
+            json_encode($invalid),
+            $this->coaching('rephrase', 'Comment une tâche planifiée est-elle déclenchée ?')
+        );
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        try {
+            sessions::act($activity->cmid, $id, 0, 'answer', 'Une tâche.', $ai);
+            $this->fail('Paraphrased evidence accepted.');
+        } catch (\moodle_exception $exception) {
+            $this->assertSame('invalidaiquote', $exception->errorcode);
+        }
+        $view = sessions::view($activity->cmid, $id);
+        $this->assertSame('active', $view['status']);
+        $this->assertSame('retry', $view['turn']['status']);
+        $this->assertEquals(0, $view['answered']);
+        $this->assertEquals(0, $view['turn']['relances']);
+        $this->assertCount(1, $view['turn']['dialogue']);
+        $this->assertSame('Une tâche.', $view['turn']['dialogue'][0]['answer']);
+        $this->assertArrayNotHasKey('reflection', $view['turn']['dialogue'][0]);
+        $this->assertCount(1, sessions::listing($activity->cmid));
+        $this->assertSame($view, sessions::view($activity->cmid, $id));
+        sessions::act($activity->cmid, $id, $view['revision'], 'retry', '', $ai);
+        $resumed = sessions::view($activity->cmid, $id);
+        $this->assertSame('awaiting', $resumed['turn']['status']);
+        $this->assertEquals(1, $resumed['turn']['relances']);
+        $this->assertCount(1, $resumed['turn']['dialogue']);
+        $this->assertSame('Une tâche.', $resumed['turn']['dialogue'][0]['answer']);
+        $this->assertSame('Comment une tâche planifiée est-elle déclenchée ?', $resumed['turn']['prompt']);
+        $this->assertCount(1, sessions::listing($activity->cmid));
+        $this->assertStringNotContainsString($invalid['quote'], json_encode($resumed, JSON_UNESCAPED_UNICODE));
+        $this->assertStringNotContainsString(self::SOURCE, json_encode($resumed, JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
+     * French coaching can cite English evidence, with whitespace tolerance but no translation or rewriting.
+     */
+    public function test_coaching_evidence_stays_in_source_language(): void {
+        $this->resetAfterTest();
+        $source = [
+            'text' => "Socrates questioned beliefs.\n\nHe encouraged reasoning. Athens was changing.",
+            'title' => 'Socrates', 'url' => '/mod/page/view.php?id=1',
+        ];
+        $data = json_decode($this->coaching('deepen', 'Quel lien faites-vous avec le raisonnement ?'), true);
+        $data['quote'] = 'Socrates questioned beliefs. He encouraged reasoning.';
+        $result = session_ai::parse_coaching(json_encode($data), $source);
+        $this->assertSame("Socrates questioned beliefs.\n\nHe encouraged reasoning.", $result['quote']);
+        $this->assertSame($data['question'], $result['question']);
+        $invalidquotes = [
+            'Socrate remettait les croyances en question.',
+            'Socrates challenged beliefs.',
+            'Socrates questioned beliefs. Athens was changing.',
+            'Socrates questioned beliefs; He encouraged reasoning.',
+        ];
+        foreach ($invalidquotes as $quote) {
+            $data['quote'] = $quote;
+            try {
+                session_ai::parse_coaching(json_encode($data), $source);
+                $this->fail('Rewritten or non-contiguous evidence accepted.');
+            } catch (\moodle_exception $exception) {
+                $this->assertSame('invalidaiquote', $exception->errorcode);
+            }
+        }
+    }
+
+    /**
      * Completing a root question does not automatically request another question.
      */
     public function test_explicit_next_question(): void {
@@ -328,6 +400,47 @@ final class sessions_test extends \advanced_testcase {
         $this->assertStringNotContainsString('CORRIGE_PRIVE', json_encode($view));
         sessions::act($activity->cmid, $id, $view['revision'], 'answer', 'Pour les exécuter au moment prévu.', $ai);
         $this->assertCount(2, sessions::view($activity->cmid, $id)['summary']);
+    }
+
+    /**
+     * Failed or repeated next questions keep the completed root; an explicit retry advances exactly once.
+     */
+    public function test_next_question_failure_and_retry_preserve_progress(): void {
+        [$activity, $page] = $this->fixture(['maxquestions' => 10]);
+        $ai = $this->generator(
+            $this->question($page),
+            $this->coaching(),
+            '{}',
+            $this->question($page),
+            $this->question($page, 'Pourquoi faut-il planifier les tâches ?')
+        );
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        sessions::act($activity->cmid, $id, 0, 'answer', 'Le cron exécute les tâches.', $ai);
+        foreach (['ainogroundedquestion', 'repeatedquestion'] as $code) {
+            $before = sessions::view($activity->cmid, $id);
+            try {
+                sessions::act($activity->cmid, $id, $before['revision'], 'next', '', $ai);
+                $this->fail('Invalid next question accepted.');
+            } catch (\moodle_exception $exception) {
+                $this->assertSame($code, $exception->errorcode);
+            }
+            $after = sessions::view($activity->cmid, $id);
+            $this->assertEquals(1, $after['turn']['position']);
+            $this->assertEquals(1, $after['answered']);
+            $this->assertSame('closed', $after['turn']['status']);
+            $this->assertCount(1, $after['turns']);
+            $this->assertGreaterThan($before['revision'], $after['revision']);
+        }
+        sessions::act($activity->cmid, $id, $after['revision'], 'next', '', $ai);
+        $resumed = sessions::view($activity->cmid, $id);
+        $this->assertEquals(2, $resumed['turn']['position']);
+        $this->assertEquals(10, $resumed['questioncount']);
+        $this->assertEquals(1, $resumed['answered']);
+        $this->assertSame('awaiting', $resumed['turn']['status']);
+        $this->assertCount(2, $resumed['turns']);
+        $this->assertSame('Pourquoi faut-il planifier les tâches ?', $resumed['turn']['prompt']);
+        $this->assertSame('Le cron exécute les tâches.', $resumed['turns'][0]['dialogue'][0]['answer']);
+        $this->assertSame($resumed, sessions::view($activity->cmid, $id));
     }
 
     /**
