@@ -63,6 +63,7 @@ final class backup_restore_test extends \advanced_testcase {
         $CFG->backup_file_logger_level = \backup::LOG_NONE;
         set_config('enablecompletion', 1);
         set_config('backup_general_users', 1, 'backup');
+        set_config('backup_general_logs', 1, 'backup');
         $g = $this->getDataGenerator();
         $course = $g->create_course(['enablecompletion' => 1]);
         $coach = $g->create_module('aicoach', [
@@ -143,9 +144,11 @@ final class backup_restore_test extends \advanced_testcase {
                 $CFG->dataroot . '/temp/backup/' . $folder
             );
         }
-        $this->assertFileDoesNotExist(
-            $CFG->dataroot . '/temp/backup/' . $folder . '/activities/aicoach_' . $coach->cmid . '/completion.xml'
-        );
+        foreach (['completion.xml', 'logs.xml', 'logstores.xml'] as $filename) {
+            $this->assertFileDoesNotExist(
+                $CFG->dataroot . '/temp/backup/' . $folder . '/activities/aicoach_' . $coach->cmid . '/' . $filename
+            );
+        }
         $bc->destroy();
         $target = $targetid === null ? \backup::TARGET_NEW_COURSE : \backup::TARGET_CURRENT_ADDING;
         $targetid = $targetid ?? \restore_dbops::create_new_course(

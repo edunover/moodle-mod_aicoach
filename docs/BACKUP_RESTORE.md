@@ -15,7 +15,7 @@ Le contenu des Pages, Livres et Fichiers PDF est transporté par leurs propres s
 Il faut donc les sélectionner avec le coach pour changer de cours ou de site.
 Les extraits préparés et les réponses IA de prévisualisation ne sont pas copiés : les sources sont relues après restauration.
 
-Les tentatives, dialogues, bilans individuels et états d’achèvement des élèves sont exclus.
+Les tentatives, dialogues, bilans individuels, journaux de l’activité et états d’achèvement des élèves sont exclus.
 L’option native « données utilisateurs » du coach est verrouillée sur Non, même si elle est activée pour le cours.
 Les données des autres activités suivent leurs propres réglages. Le critère d’achèvement du coach est conservé,
 mais aucun élève ne reçoit un achèvement hérité sans la tentative qui le justifierait.
