@@ -43,6 +43,9 @@ $PAGE->set_context($context);
 $PAGE->set_title(format_string($activity->name));
 $PAGE->set_heading(format_string($course->fullname));
 $PAGE->set_pagelayout('incourse');
+$PAGE->requires->css(new moodle_url('/mod/aicoach/chatstyles.php', [
+    'v' => substr(hash('sha256', \mod_aicoach\local\chat_appearance::css()), 0, 16),
+]));
 $PAGE->requires->js(new moodle_url('/mod/aicoach/session.js'));
 $draft = '';
 $error = null;
@@ -110,7 +113,8 @@ if ($error) {
     $nextfailed = $action === 'next' && ($state['turn']['status'] ?? '') === 'closed';
     $stage = $analysispending ? 'analysis' : ($nextfailed ? 'next' : 'question');
     $errormessage = \mod_aicoach\local\conversation::error_message($error, $stage);
-    echo html_writer::div(s($errormessage), 'alert alert-danger', [
+    $severity = $error->errorcode === 'generationunavailable' ? 'info' : 'danger';
+    echo html_writer::div(s($errormessage), 'alert alert-' . $severity, [
         'role' => 'alert', 'tabindex' => '-1', 'data-chat-error' => '',
     ]);
     diagnostic_exception::report($error);

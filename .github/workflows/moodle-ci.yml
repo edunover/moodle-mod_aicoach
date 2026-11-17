@@ -104,6 +104,7 @@ jobs:
         run: |
           node --check plugin/prepare.js
           node --check plugin/session.js
+          node --check plugin/adminstyles.js
       - name: Moodle coding standard
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: moodle-plugin-ci phpcs --max-warnings 0

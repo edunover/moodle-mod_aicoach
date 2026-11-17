@@ -1,4 +1,4 @@
-# Premier parcours apprenant socratique — 0.3.4-dev
+# Premier parcours apprenant socratique — 0.3.5-dev
 
 ## Comportement
 
@@ -7,13 +7,13 @@ sur l’ensemble du dialogue, puis choisit d’approfondir, reformuler, donner u
 une séquence imposée. Une bonne réponse à une petite sous-question ne suffit pas à valider toute la notion.
 
 Un indice bref peut accompagner une question, sans dévoiler la solution. Le contrat n’accepte qu’une interrogation
-par relance et aucune interrogation supplémentaire dans le commentaire. La réponse attendue et la citation de preuve
-sont privées : le code de présentation ne les transmet pas à la page apprenant. Le contenu sémantique de la réponse IA
+par relance et aucune interrogation supplémentaire dans le commentaire. La citation de preuve reste privée. L’explication préparée reste masquée pendant la recherche ; elle est affichée
+seulement après la dernière relance infructueuse. Le contenu sémantique de la réponse IA
 reste à contrôler pédagogiquement ; le contrat JSON ne garantit pas qu’un modèle n’écrira jamais un indice trop révélateur.
 
 La limite est réglable de 0 à 10 relances après chaque question initiale, avec 3 par défaut.
 Le réglage se trouve dans les paramètres de l’activité. Avec 0, la première réponse est analysée puis la question est clôturée. Une compréhension non démontrée est marquée à retravailler,
-avec un lien vers la source. Aucun corrigé complet n’est affiché automatiquement. Le bilan distingue compréhension sans
+avec une explication de la réponse et un lien vers la source pour approfondir. Le bilan distingue compréhension sans
 relance, avec aide, à retravailler et non évaluée. Il porte seulement sur les questions abordées, sans note certificative.
 
 Cette première étape nécessite une progression **constante**. Les modes croissant et adaptatif restent prévus ; le serveur
@@ -73,22 +73,22 @@ Ces générations manuelles utilisent le fournisseur du site et peuvent consomme
    doit distinguer cette réussite sans relance. Avec le réglage par défaut, quatre réponses insuffisantes à une question conduisent à une révision.
 6. Recharger la page et reprendre dans un autre onglet. Un ancien formulaire ne doit pas relancer une analyse ni créer
    une tentative supplémentaire. Aucun appel IA ne se déclenche sur une simple consultation ou sur « reprendre ».
-7. Simuler une panne avant la première question : aucune tentative consommée. Après une réponse : le texte reste disponible
-   et « Réessayer l’analyse » reprend cette réponse. Il n’existe pas de nouvelle tentative IA automatique.
-   Si une citation est refusée, le message parle de l’analyse, sans demander à l’étudiant de consulter un rapport IA.
-   La réponse ne reçoit aucune appréciation tant qu’une analyse valide n’a pas abouti. Le nombre de relances et de
-   tentatives reste inchangé après cet échec. Un clic sur « Réessayer l’analyse » peut consommer du crédit fournisseur.
-   Après la clôture d’une question, « Passer à la question suivante » doit actualiser le compteur et afficher la nouvelle
-   question. Si cette génération échoue, le message précise que le compteur reste inchangé ; le bouton permet de réessayer.
+7. Simuler une citation ou un format refusé : le serveur tente automatiquement une génération de remplacement,
+   trois appels maximum au total. Une sortie refusée ne s’affiche pas ; la même réponse n’est jamais enregistrée deux fois.
+   Une analyse toujours invalide laisse le résultat « non évalué » et passe à la question suivante. Si les trois générations
+   d’une nouvelle question échouent, la tentative devient « interrompue » et ne consomme pas le quota autorisé.
+   Vérifier la notification reçue par les enseignants et administrateurs après passage du cron, jamais par l’étudiant.
+   Une panne du fournisseur ou un problème de crédit reste distinct : pas d’appels automatiques supplémentaires.
 8. Modifier une source ou retirer son accès : la session doit se bloquer avant de transmettre un nouveau contenu.
    « Terminer cette tentative maintenant » reste disponible pour sortir d’une session devenue inaccessible.
 9. Vérifier les trois modes de conservation, l’expiration par la tâche planifiée et les exports/suppressions Privacy API.
 
 ## Limites et données
 
-Chaque action payante est explicite. Les doubles soumissions sont protégées par un verrou Moodle par utilisateur/activité,
-un identifiant de démarrage et une révision par tentative. Une panne au milieu de l’analyse conserve la réponse pour une
-relance manuelle. Le bilan est construit par le serveur à partir des résultats observés ; aucune notion non interrogée
+Chaque action de l’apprenant peut déclencher jusqu’à trois générations si les précédentes sont refusées par la
+validation. Ces appels automatiques peuvent consommer du crédit ; aucune boucle sans limite n’est lancée. Les doubles soumissions sont protégées par un verrou Moodle par utilisateur/activité,
+un identifiant de démarrage et une révision par tentative. Une panne du fournisseur au milieu de l’analyse conserve la réponse pour une relance manuelle.
+Les refus de validation suivent la reprise automatique décrite ci-dessus. Le bilan est construit par le serveur à partir des résultats observés ; aucune notion non interrogée
 n’est déclarée acquise. Une interruption volontaire consomme la tentative déjà commencée.
 
 Les échanges en cours sont stockés temporairement pour permettre la reprise, même en mode « aucune conservation ».
@@ -109,8 +109,8 @@ Le champ de réponse obligatoire est indiqué près de la saisie, sans légende 
 
 Les formulaires POST sont enrichis par `session.js` : le serveur applique les mêmes droits, sesskey, révisions et verrous,
 puis le navigateur remplace uniquement le fil et ses contrôles avec le fragment HTML retourné. Aucun script de la page reçue
-n’est exécuté, aucun nouvel endpoint n’est ajouté. Les envois sont bloqués pendant le traitement ; aucun appel payant n’est
-réessayé automatiquement. Entrée envoie, Maj+Entrée ajoute une ligne. Sans JavaScript, les formulaires restent utilisables
+n’est exécuté, aucun nouvel endpoint n’est ajouté. Les envois sont bloqués pendant le traitement. Le navigateur ne renvoie pas automatiquement une requête après une
+panne réseau ; le remplacement interne des contenus IA refusés est décrit plus haut. Entrée envoie, Maj+Entrée ajoute une ligne. Sans JavaScript, les formulaires restent utilisables
 avec rechargement classique. Aucun dialogue ni brouillon n’est ajouté au stockage du navigateur.
 
 Après la fin, le mode complet permet de revoir le fil ; les autres modes effacent les échanges de travail et affichent
@@ -137,3 +137,38 @@ connexion interrompue après envoi, ancien onglet, JavaScript désactivé ; puis
 
 Les tests Chromium utilisent les vrais gabarits/CSS/JS dans un serveur de test isolé. Ils ne remplacent pas la vérification
 sur le thème Moodle installé, le clavier virtuel d’un téléphone réel et le fournisseur réel.
+
+## Explication après les relances
+
+À l’épuisement des relances, une compréhension encore partielle ou incorrecte conduit à une explication de la réponse
+et du raisonnement. Elle a été préparée avec la question : aucun appel supplémentaire n’est nécessaire pour l’afficher.
+La référence reste accessible pour approfondir. Le bilan garde le résultat « à retravailler » ; la lecture de l’explication
+n’est pas assimilée à une réussite. Une question non évaluée en raison d’un incident ne reçoit pas cette explication.
+Les anciennes questions peuvent contenir seulement des éléments de réponse ; les nouvelles consignes demandent une
+explication complète adaptée au niveau de langage. La qualité pédagogique doit toujours être relue avec le modèle réel.
+
+## Langues et notifications
+
+L’interface est traduite en français, néerlandais et anglais. Installer et sélectionner la langue Moodle correspondante.
+La langue du dialogue est fixée au démarrage de la tentative et transmise au modèle. Les citations restent dans leur
+langue originale. Les notifications utilisent la langue du destinataire, selon les langues installées sur le site.
+La consigne de dialogue évite « ce passage » ou « le texte ci-dessus » quand le document source n’est pas présenté.
+
+Les alertes de génération sont envoyées par une tâche ad hoc : le cron Moodle doit fonctionner. Les destinataires sont
+les enseignants actifs inscrits avec `mod/aicoach:receivealerts` et les administrateurs du site, après contrôle de leurs
+droits au moment de l’envoi. Une notification récapitule les refus d’une même génération ; pas une notification par appel.
+Les préférences natives s’appliquent. Le courriel est disponible mais désactivé par défaut. Les appels natifs et leurs
+prompts restent dans les journaux du sous-système IA selon sa politique. Aucune nouvelle journalisation des réponses
+ou de l’identité de l’apprenant n’est introduite par les alertes.
+
+## Style institutionnel du chat
+
+Administration du site > Plugins > Modules d’activité > Coach IA propose Vert, Bleu, Bordeaux, Violet et Personnalisé.
+La zone CSS affiche la palette choisie en lecture seule. Chaque changement de palette remplit cette zone.
+Passer à Personnalisé la rend modifiable et conserve les valeurs du dernier choix. Une configuration personnalisée
+sauvegardée reste intacte à la réouverture. Enregistrer puis recharger le dialogue pour voir la modification.
+Les préréglages ne ciblent que `#aicoach-chat-root`. Pour du CSS personnalisé, conserver ce préfixe et contrôler
+les contrastes. Le CSS est servi dans une feuille séparée avec un type CSS explicite, sans insertion dans le HTML.
+
+Essai : choisir Bleu, vérifier le CSS en lecture seule ; choisir Personnalisé et vérifier que le texte est identique,
+puis modifier une couleur, enregistrer et rouvrir. Choisir ensuite Violet doit remplacer le texte par la palette violette.

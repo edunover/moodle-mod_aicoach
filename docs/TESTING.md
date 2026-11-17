@@ -26,6 +26,19 @@ Ne jamais initialiser les tests sur une base de production. La documentation off
 
 ## Suite automatisée
 
+- Cinq styles dans le formulaire d’administration Moodle réel, préréglages distincts et ciblés sur le chat, CSS personnalisé conservé.
+- Dans Chromium : CSS en lecture seule avec les palettes, changement de contenu à la sélection, conservation en mode
+  Personnalisé et réouverture sans écrasement du CSS enregistré.
+
+- Remplacement automatique des sorties invalides, limite de trois appels, contrôle renouvelé des accès et sources,
+  absence de tentative consommée lors d’une interruption, poursuite après une analyse non évaluée.
+- Notifications natives aux enseignants autorisés et administrateurs, exclusion des apprenants, comptes suspendus,
+  enseignants d’autres cours et droits révoqués ; aucun message pour une activité supprimée.
+- Traductions FR/NL/EN complètes avec les mêmes variables ; langue du dialogue transmise à la génération et à l’analyse.
+- Explication affichée seulement après des relances infructueuses, sans assimilation à une compréhension démontrée.
+
+- Messages de validation du dialogue : consigne d’administration seulement avec le droit de configuration du site,
+  message pédagogique pour les étudiants et enseignants, étape courante conservée et aucun détail privé dans l’alerte.
 - Paramètres valides, manquants, hors limites et fractionnaires.
 - Six niveaux de langage : validation, stockage, sélecteur réel avec défaut administrateur (initialement 5), transmission aux trois prompts sans
   changement de difficulté, invalidation de l’ancienne prévisualisation, migration et modification en pleine tentative.

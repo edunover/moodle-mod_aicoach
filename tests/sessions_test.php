@@ -23,6 +23,7 @@ use mod_aicoach\local\learner_access;
 #[\PHPUnit\Framework\Attributes\CoversFunction('xmldb_aicoach_upgrade')]
 #[\PHPUnit\Framework\Attributes\CoversClass(sessions::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(session_ai::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\generation_recovery::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\language_style::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(learner_access::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\task\purge_history::class)]
@@ -34,6 +35,7 @@ use mod_aicoach\local\learner_access;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     ::xmldb_aicoach_upgrade
  * @covers     \mod_aicoach\local\sessions
+ * @covers     \mod_aicoach\local\generation_recovery
  * @covers     \mod_aicoach\local\session_ai
  * @covers     \mod_aicoach\local\language_style
  * @covers     \mod_aicoach\local\learner_access
@@ -65,6 +67,8 @@ final class sessions_test extends \advanced_testcase {
                     }
                     $this->assertStringContainsString('Niveau de langage ' . $level . ' sur 6.', $prompt);
                     $this->assertStringContainsString('ni les critères de compréhension', $prompt);
+                    $this->assertStringContainsString('Ne présume pas que l’apprenant voit les sources internes', $prompt);
+                    $this->assertStringContainsString('the capacity we are looking for', $prompt);
                     return true;
                 })
             )->willReturnOnConsecutiveCalls($this->question($page), $this->coaching('hint', 'Quel lien faites-vous ?'));
@@ -110,6 +114,115 @@ final class sessions_test extends \advanced_testcase {
         $this->assertSame('Que fait une tâche ?', $after['turn']['prompt']);
         $this->assertSame($before['turn']['question'], $after['turn']['question']);
         $this->assertCount(1, sessions::listing($activity->cmid));
+    }
+
+    /**
+     * Three refused next questions stop without counting a failed generation or consuming an allowed attempt.
+     */
+    public function test_exhausted_questions_preserve_entitlement(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture(['maxquestions' => 10, 'historymode' => 'full']);
+        $ai = $this->generator(
+            $this->question($page),
+            $this->coaching(),
+            '{}',
+            '{}',
+            '{}',
+            $this->question($page, 'Pourquoi faut-il planifier le cron ?')
+        );
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        sessions::act($activity->cmid, $id, 0, 'answer', 'Une tâche planifiée.', $ai);
+        $before = sessions::view($activity->cmid, $id);
+        sessions::act($activity->cmid, $id, $before['revision'], 'next', '', $ai);
+        $after = sessions::view($activity->cmid, $id);
+        $this->assertSame('interrupted', $after['status']);
+        $this->assertEquals(1, $after['answered']);
+        $this->assertCount(1, $after['turns']);
+        $this->assertSame('independent', $after['summary'][0]['outcome']);
+        $tasks = $DB->get_records('task_adhoc', ['classname' => '\\mod_aicoach\\task\\notify_generation_incident']);
+        $this->assertCount(1, $tasks);
+        $data = json_decode(reset($tasks)->customdata, true);
+        $this->assertSame(3, $data['rejections']);
+        $this->assertSame('exhausted', $data['outcome']);
+        $this->assertArrayNotHasKey('userid', $data);
+        $this->assertStringNotContainsString('Une tâche planifiée.', json_encode($data));
+        $newid = sessions::start($activity->cmid, str_repeat('b', 64), $ai);
+        $this->assertNotSame($id, $newid);
+        $this->assertEquals(2, sessions::view($activity->cmid, $newid)['attemptno']);
+    }
+
+    /**
+     * Exhausted analysis leaves no fabricated assessment and automatically asks the next question.
+     */
+    public function test_exhausted_analysis_skips_without_penalty(): void {
+        foreach ([0, 1] as $followups) {
+            [$activity, $page] = $this->fixture(['maxquestions' => 3]);
+            $responses = [$this->question($page)];
+            if ($followups) {
+                $responses[] = $this->coaching('hint', 'Quel lien faites-vous avec le temps ?');
+            }
+            $responses = array_merge(
+                $responses,
+                ['not JSON', 'not JSON', 'not JSON', $this->question($page, 'Pourquoi faut-il planifier le cron ?')]
+            );
+            $ai = $this->generator(...$responses);
+            $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+            if ($followups) {
+                sessions::act($activity->cmid, $id, 0, 'answer', 'Une tâche.', $ai);
+            }
+            $before = sessions::view($activity->cmid, $id);
+            sessions::act($activity->cmid, $id, $before['revision'], 'answer', 'Une tâche planifiée.', $ai);
+            $after = sessions::view($activity->cmid, $id);
+            $this->assertEquals(2, $after['turn']['position']);
+            $this->assertSame('awaiting', $after['turn']['status']);
+            $this->assertSame('notassessed', $after['turns'][0]['outcome']);
+            $this->assertSame('', $after['turns'][0]['reflection']);
+            $this->assertSame('', $after['turns'][0]['explanation']);
+            $this->assertCount($followups + 1, $after['turns'][0]['dialogue']);
+            $this->assertArrayNotHasKey('reflection', $after['turns'][0]['dialogue'][$followups]);
+            $this->assertSame('Une tâche planifiée.', $after['turns'][0]['dialogue'][$followups]['answer']);
+        }
+    }
+
+    /**
+     * A source change stops replacement calls before another prompt can be sent.
+     */
+    public function test_replacement_rechecks_sources(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture();
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->once())->method('generate')->willReturnCallback(function () use ($DB, $page): string {
+            $DB->set_field('page', 'content', 'Changed source.', ['id' => $page->id]);
+            return '{}';
+        });
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('sessionchanged', 'mod_aicoach'));
+        sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+    }
+
+    /**
+     * French, Dutch and English are sent to both generation paths without changing source quotations.
+     */
+    public function test_dialogue_languages(): void {
+        [$activity, $page] = $this->fixture();
+        foreach (['fr', 'nl', 'en'] as $language) {
+            $snapshot = learner_access::snapshot($activity->cmid, $language);
+            $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+            $ai->expects($this->exactly(2))->method('generate')->with(
+                $this->anything(),
+                $this->anything(),
+                $this->callback(function (string $prompt) use ($language): bool {
+                    $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+                    $this->assertSame($language, $data['language']);
+                    $this->assertStringContainsString('Ne présume pas que l’apprenant voit les sources internes', $prompt);
+                    return true;
+                })
+            )->willReturnOnConsecutiveCalls($this->question($page), $this->coaching());
+            $question = session_ai::question($snapshot, 1, [], $ai);
+            $dialogue = [['question' => 'Une question ?', 'answer' => 'Une réponse.']];
+            $feedback = session_ai::coach($snapshot, $question, $dialogue, $ai);
+            $this->assertSame(self::SOURCE, $feedback['quote']);
+        }
     }
 
     /**
@@ -223,7 +336,7 @@ final class sessions_test extends \advanced_testcase {
     }
 
     /**
-     * Four unsuccessful answers stop the funnel without inventing mastery or revealing a correction.
+     * Four unsuccessful answers unlock the prepared explanation, but never imply demonstrated mastery.
      */
     public function test_three_followups_limit(): void {
         [$activity, $page] = $this->fixture();
@@ -237,12 +350,14 @@ final class sessions_test extends \advanced_testcase {
         $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
         for ($i = 0; $i < 4; $i++) {
             $view = sessions::view($activity->cmid, $id);
+            $this->assertStringNotContainsString('CORRIGE_PRIVE', json_encode($view));
             sessions::act($activity->cmid, $id, $view['revision'], 'answer', 'Je ne sais pas encore.', $ai);
         }
         $view = sessions::view($activity->cmid, $id);
         $this->assertSame('completed', $view['status']);
         $this->assertSame('review', $view['summary'][0]['outcome']);
-        $this->assertStringNotContainsString('CORRIGE_PRIVE', json_encode($view));
+        $this->assertSame('CORRIGE_PRIVE_NE_PAS_AFFICHER', $view['summary'][0]['explanation']);
+        $this->assertStringNotContainsString(self::SOURCE, json_encode($view, JSON_UNESCAPED_UNICODE));
     }
 
     /**
@@ -279,13 +394,13 @@ final class sessions_test extends \advanced_testcase {
      */
     public function test_restart_failure_preserves_current_attempt(): void {
         [$activity, $page] = $this->fixture(['maxattempts' => 0]);
-        $ai = $this->generator($this->question($page), '{}');
+        $ai = $this->generator($this->question($page), '{}', '{}', '{}');
         $first = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
         try {
             sessions::start($activity->cmid, str_repeat('b', 64), $ai, $first, 0);
             $this->fail('Failed replacement accepted.');
         } catch (\moodle_exception $exception) {
-            $this->assertSame('ainogroundedquestion', $exception->errorcode);
+            $this->assertSame('generationunavailable', $exception->errorcode);
         }
         $this->assertSame('active', sessions::view($activity->cmid, $first)['status']);
         $this->assertEquals(0, sessions::view($activity->cmid, $first)['revision']);
@@ -345,12 +460,12 @@ final class sessions_test extends \advanced_testcase {
      */
     public function test_initial_failure_preserves_entitlement(): void {
         [$activity] = $this->fixture();
-        $ai = $this->generator('{}');
+        $ai = $this->generator('{}', '{}', '{}');
         try {
             sessions::start($activity->cmid, str_repeat('a', 64), $ai);
             $this->fail('Invalid first question accepted.');
         } catch (\moodle_exception $exception) {
-            $this->assertSame('ainogroundedquestion', $exception->errorcode);
+            $this->assertSame('generationunavailable', $exception->errorcode);
         }
         $this->assertSame([], sessions::listing($activity->cmid));
     }
@@ -360,13 +475,21 @@ final class sessions_test extends \advanced_testcase {
      */
     public function test_failed_analysis_is_resumable(): void {
         [$activity, $page] = $this->fixture();
-        $ai = $this->generator($this->question($page), 'not JSON', $this->coaching());
+        $calls = 0;
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->exactly(3))->method('generate')->willReturnCallback(function () use (&$calls, $page): string {
+            return match (++$calls) {
+                1 => $this->question($page),
+                2 => throw new \moodle_exception('aicreditexhausted', 'mod_aicoach'),
+                default => $this->coaching(),
+            };
+        });
         $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
         try {
             sessions::act($activity->cmid, $id, 0, 'answer', 'Ma réponse conservée.', $ai);
             $this->fail('Invalid analysis accepted.');
         } catch (\moodle_exception $exception) {
-            $this->assertSame('invalidairesponse', $exception->errorcode);
+            $this->assertSame('aicreditexhausted', $exception->errorcode);
         }
         $view = sessions::view($activity->cmid, $id);
         $this->assertSame('retry', $view['turn']['status']);
@@ -376,9 +499,9 @@ final class sessions_test extends \advanced_testcase {
     }
 
     /**
-     * An invalid evidence quote preserves the learner answer without assessing it or consuming another attempt.
+     * A rejected analysis is retried automatically on the same stored answer without an extra learner submission.
      */
-    public function test_invalid_analysis_quote_preserves_answer_for_explicit_retry(): void {
+    public function test_invalid_analysis_quote_is_replaced_without_learner_retry(): void {
         [$activity, $page] = $this->fixture();
         $invalid = json_decode($this->coaching('hint', 'Quel lien faites-vous avec le temps ?'), true);
         $invalid['quote'] = 'Le cron lance automatiquement les tâches prévues.';
@@ -388,23 +511,7 @@ final class sessions_test extends \advanced_testcase {
             $this->coaching('rephrase', 'Comment une tâche planifiée est-elle déclenchée ?')
         );
         $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
-        try {
-            sessions::act($activity->cmid, $id, 0, 'answer', 'Une tâche.', $ai);
-            $this->fail('Paraphrased evidence accepted.');
-        } catch (\moodle_exception $exception) {
-            $this->assertSame('invalidaiquote', $exception->errorcode);
-        }
-        $view = sessions::view($activity->cmid, $id);
-        $this->assertSame('active', $view['status']);
-        $this->assertSame('retry', $view['turn']['status']);
-        $this->assertEquals(0, $view['answered']);
-        $this->assertEquals(0, $view['turn']['relances']);
-        $this->assertCount(1, $view['turn']['dialogue']);
-        $this->assertSame('Une tâche.', $view['turn']['dialogue'][0]['answer']);
-        $this->assertArrayNotHasKey('reflection', $view['turn']['dialogue'][0]);
-        $this->assertCount(1, sessions::listing($activity->cmid));
-        $this->assertSame($view, sessions::view($activity->cmid, $id));
-        sessions::act($activity->cmid, $id, $view['revision'], 'retry', '', $ai);
+        sessions::act($activity->cmid, $id, 0, 'answer', 'Une tâche.', $ai);
         $resumed = sessions::view($activity->cmid, $id);
         $this->assertSame('awaiting', $resumed['turn']['status']);
         $this->assertEquals(1, $resumed['turn']['relances']);
@@ -474,9 +581,9 @@ final class sessions_test extends \advanced_testcase {
     }
 
     /**
-     * Failed or repeated next questions keep the completed root; an explicit retry advances exactly once.
+     * Failed or repeated next questions are replaced internally; one learner action advances exactly once.
      */
-    public function test_next_question_failure_and_retry_preserve_progress(): void {
+    public function test_next_question_replacements_advance_once_without_learner_retry(): void {
         [$activity, $page] = $this->fixture(['maxquestions' => 10]);
         $ai = $this->generator(
             $this->question($page),
@@ -487,22 +594,8 @@ final class sessions_test extends \advanced_testcase {
         );
         $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
         sessions::act($activity->cmid, $id, 0, 'answer', 'Le cron exécute les tâches.', $ai);
-        foreach (['ainogroundedquestion', 'repeatedquestion'] as $code) {
-            $before = sessions::view($activity->cmid, $id);
-            try {
-                sessions::act($activity->cmid, $id, $before['revision'], 'next', '', $ai);
-                $this->fail('Invalid next question accepted.');
-            } catch (\moodle_exception $exception) {
-                $this->assertSame($code, $exception->errorcode);
-            }
-            $after = sessions::view($activity->cmid, $id);
-            $this->assertEquals(1, $after['turn']['position']);
-            $this->assertEquals(1, $after['answered']);
-            $this->assertSame('closed', $after['turn']['status']);
-            $this->assertCount(1, $after['turns']);
-            $this->assertGreaterThan($before['revision'], $after['revision']);
-        }
-        sessions::act($activity->cmid, $id, $after['revision'], 'next', '', $ai);
+        $before = sessions::view($activity->cmid, $id);
+        sessions::act($activity->cmid, $id, $before['revision'], 'next', '', $ai);
         $resumed = sessions::view($activity->cmid, $id);
         $this->assertEquals(2, $resumed['turn']['position']);
         $this->assertEquals(10, $resumed['questioncount']);

@@ -1,4 +1,4 @@
-# Données et confidentialité — 0.3.1-dev
+# Données et confidentialité — 0.3.5-dev
 
 La configuration de l’activité et la sélection des sources restent dans `aicoach` et `aicoach_sources`.
 Le corpus complet n’est pas copié en base par le module. La préparation enseignant reste sans historique de prévisualisations.
@@ -6,18 +6,24 @@ Le corpus complet n’est pas copié en base par le module. La préparation ense
 ## Sessions apprenantes
 
 `aicoach_attempts` contient le propriétaire, le numéro et l’état de tentative, les paramètres figés, les contrôles de reprise,
-les dates et le bilan éventuel. `aicoach_turns` contient les questions, les réponses attendues privées, les réponses de l’apprenant,
+les dates et le bilan éventuel. `aicoach_turns` contient les questions, les explications préparées, les réponses de l’apprenant,
 les retours du coach, la preuve interne et les indications d’aide. Ces données de travail permettent la reprise après interruption.
 
 - Aucune conservation : suppression du dialogue et du bilan en base à la fin ; affichage temporaire du bilan pendant 15 minutes
   dans la session Moodle courante, limité aux cinq derniers bilans.
-- Bilan : conservation des questions initiales, résultats, commentaires synthétiques et références, sans dialogue complet.
+- Bilan : conservation des questions initiales, résultats, commentaires synthétiques, explications montrées et références,
+  sans dialogue complet.
 - Complète : conservation du dialogue et du bilan.
 
 Le travail en cours est temporairement stocké dans les trois modes. La durée choisie s’applique après la dernière action,
 y compris aux tentatives inactives ; la tâche quotidienne purge les contenus échus. Elle conserve les compteurs, propriétaires,
 dates et états minimaux afin d’appliquer le nombre de tentatives autorisé. La suppression Privacy API supprime aussi ces compteurs.
 Les exports et suppressions sont limités au propriétaire et aux contextes approuvés. Supprimer l’activité efface ses deux tables de session.
+
+L’explication préparée reste cachée pendant la recherche socratique. Elle est montrée après épuisement des relances sans
+réponse correcte, puis suit le mode de conservation choisi. Une réponse non analysée ne reçoit pas cette explication ni
+une appréciation antérieure. Une séance interrompue par des générations invalides conserve ses résultats disponibles,
+mais ne consomme pas le quota de tentatives.
 
 ## Sous-système IA natif
 
@@ -29,6 +35,14 @@ Les sources et les réponses peuvent contenir des données personnelles ; l’in
 core_ai détient ses propres journaux de prompts/réponses et de consentement. Il gère leur export et suppression.
 Le réglage de conservation du module ne désactive ni ces journaux ni la conservation éventuelle chez le fournisseur.
 Le module ne supprime jamais directement les tables IA partagées.
+
+## Notifications aux enseignants et administrateurs
+
+Un incident de validation crée une tâche différée avec l’activité, la date, l’étape, le nombre de générations refusées,
+un motif fixe et l’issue de la reprise. Elle ne contient ni identifiant d’apprenant, ni réponse, ni citation ou prompt.
+Le cron vérifie les droits actuels avant de notifier les enseignants inscrits autorisés et les administrateurs du site.
+Les notifications relèvent de `core_message`, qui conserve le destinataire et le message et gère leur export et suppression.
+Les préférences Moodle s’appliquent : notification sur le site par défaut, courriel facultatif.
 
 ## Sources, diagnostics et affichage
 

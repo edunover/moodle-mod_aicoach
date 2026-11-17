@@ -94,12 +94,10 @@ http.createServer(async (req, res) => {
         } else if (['next', 'nextfail'].includes(mode) && data.get('action') === 'next' && state.closed) {
             state.generations++;
             state.revision++;
-            if (mode === 'nextfail' && state.generations === 1) {
-                error = 'Le passage à la question suivante n’a pas abouti. Le compteur reste inchangé.';
-            } else {
-                state.position++;
-                state.closed = false;
-            }
+            // Simulated server recovery: the rejected generation never reaches the response HTML.
+            if (mode === 'nextfail') state.generations++;
+            state.position++;
+            state.closed = false;
         } else {
             state.analyses++;
             state.messages.push({key: `answer-${state.revision}`, bubble: true, speaker: 'learner',

@@ -1,5 +1,58 @@
 # Vérifications des 16 et 17 novembre 2026
 
+## Version 0.3.5-dev : reprise automatique, explications, langues et CSS du chat
+
+[Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44117250029), sur le commit
+`97498e589d880878a8c1c92e72d5aaf5805f2284` de la [pull request n° 14](https://github.com/edunover/moodle-mod_aicoach/pull/14).
+
+| Moodle réellement installé | PHP réellement testé | Résultat PHPUnit par combinaison |
+| --- | --- | --- |
+| 4.5.16+ | 8.1.34, 8.2.35, 8.3.36 | 156 tests, 2 184 assertions : OK |
+| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 156 tests, 2 262 assertions : OK |
+| 5.1.9+ | 8.2.35, 8.3.36, 8.4.27 | 156 tests, 2 262 assertions : OK |
+| 5.2.5+ | 8.3.36, 8.4.27 | 156 tests, 2 262 assertions : OK |
+| 5.3.1+ | 8.3.36, 8.4.27 | 156 tests, 2 262 assertions : OK |
+
+Les 13 combinaisons ont réussi installation, syntaxe PHP/JS, code Moodle, PHPDoc, structure et PHPUnit :
+2 028 exécutions de tests, avec 156 méthodes réparties dans 21 fichiers. Les 15 tests Chromium passent également.
+Les 14 jobs sont au vert. Les appels IA sont simulés ; aucun crédit fournisseur n’a été consommé.
+
+Les nouveaux contrôles et scénarios adaptés couvrent :
+
+- citation invalide, JSON inexploitable ou question répétée suivis d’un remplacement valide : poursuite dans la même
+  action, sans nouvelle réponse de l’apprenant, sans doublon ni incrément supplémentaire du compteur ;
+- trois refus successifs de question : fin avec bilan disponible, aucune question refusée enregistrée, quota restauré
+  et bouton de nouvelle tentative disponible ;
+- trois refus d’analyse, avant ou après une relance : réponse conservée une seule fois, résultat non évalué,
+  ancien commentaire retiré, absence d’explication attribuée à tort et question suivante demandée automatiquement ;
+- changement de source entre deux appels : arrêt avant d’envoyer un nouveau prompt ; les erreurs de crédit restent
+  sur le parcours de reprise explicite et ne déclenchent pas ces remplacements ;
+- notification native aux administrateurs et enseignants inscrits autorisés, exclusion des étudiants, enseignants
+  d’un autre cours, comptes suspendus et droits retirés ; activité supprimée ignorée ;
+- données de tâche limitées au diagnostic fixe, sans identifiant d’apprenant ni réponse ; métadonnées Privacy API
+  déclarant le sous-système de messagerie ;
+- explication cachée pendant la recherche puis affichée après les relances infructueuses, échappée et non dupliquée
+  dans le fil ou le bilan ; distinction maintenue entre réponse comprise et notion à retravailler ;
+- langue FR/NL/EN transmise aux deux parcours IA, citations inchangées et consigne évitant les références à un passage
+  invisible ; concordance des 208 clés et des variables des trois dictionnaires ;
+- quatre CSS de palettes distincts, défaut vert, choix personnalisé conservé, paramètres invalides ramenés au défaut
+  et présence des cinq choix et du champ CSS dans le véritable formulaire d’administration Moodle ;
+- dans Chromium : sélection d’une palette → CSS en lecture seule ; passage à Personnalisé → même CSS éditable ;
+  changement de palette → CSS remplacé ; réouverture en mode personnalisé → contenu sauvegardé conservé.
+
+Vérifications locales : syntaxe de 67 fichiers PHP propres au plugin, scripts JavaScript, 13 contrôles autonomes,
+diff sans erreur d’espacement. Les contrastes du texte blanc sur les en-têtes et boutons des palettes vont de
+5,67:1 à 10,30:1. Cette mesure ne constitue pas un audit d’accessibilité et ne couvre pas le CSS personnalisé.
+
+La version `2026111702` n’ajoute pas de champ en base. La mise à niveau Moodle enregistre la capacité et le fournisseur
+de notifications ; le cron est nécessaire à leur remise. Après le commit testé, seuls les documents ont été complétés.
+
+**Limites :** les tests valident les consignes, les contrôles et les transitions du logiciel, pas la qualité pédagogique
+d’un modèle réel. Le navigateur utilise un serveur de test isolé avec les vrais gabarits et scripts du plugin ;
+les couleurs personnalisées et le thème du site restent à essayer sur l’instance de test. Les remplacements internes
+peuvent consommer jusqu’à trois appels fournisseur par génération. La cause exacte du rejet initial signalé n’a pas
+été identifiée faute de réponse brute correspondante ; la vérification des citations reste stricte.
+
 ## Version 0.3.4-dev : niveaux de langage et défaut administrateur
 
 [Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44103075574), sur le commit
