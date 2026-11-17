@@ -1,5 +1,50 @@
 # Vérifications des 16 et 17 novembre 2026
 
+## Préparation 0.3.9-dev : logo simplifié
+
+Le logo simplifié du commit [`15f301d9b51d44c27a420e8ad9f61015c8d486d5`](https://github.com/edunover/moodle-mod_aicoach/commit/15f301d9b51d44c27a420e8ad9f61015c8d486d5)
+remplace l’ancienne version détaillée. Le fichier est repris à l’identique, à l’ajout d’un saut de ligne final près.
+Le même `pix/icon.svg` est utilisé par l’icône d’activité et l’avatar du chat. Le build `2026111706` permet à Moodle
+de détecter la mise à jour ; aucune logique d’achèvement ni migration de données ne change.
+
+Contrôles ciblés : XML/SVG valide, grille 64 × 64, aucun script ou lien externe, syntaxe PHP de `version.php`,
+correspondance avec le fichier GitHub sélectionné et contenu du ZIP. Les tests fonctionnels de référence restent
+ceux de la 0.3.8 ci-dessous : ils n’ont pas été relancés pour ce remplacement d’image et l’incrément de version.
+Le rendu visuel du nouveau logo reste à confirmer dans Moodle après la mise à jour.
+
+Le propriétaire a confirmé que la condition d’achèvement apparaît à la bonne place. Cette confirmation ne vaut
+pas encore validation de son déclenchement dans une tentative réelle.
+
+## Préparation 0.3.8-dev : achèvement de participation
+
+[Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44137592818), sur le commit
+`8002d2049755568e659ab6aa53399b8020675647` de la [pull request n° 19](https://github.com/edunover/moodle-mod_aicoach/pull/19).
+
+| Moodle réellement installé | PHP réellement testé | Résultat PHPUnit par combinaison |
+| --- | --- | --- |
+| 4.5.16+ | 8.1.34, 8.2.35, 8.3.36 | 180 tests, 2 825 assertions : OK |
+| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 180 tests, 2 957 assertions : OK |
+| 5.1.9+ | 8.2.35, 8.3.36, 8.4.27 | 180 tests, 2 957 assertions : OK |
+| 5.2.5+ | 8.3.36, 8.4.27 | 180 tests, 2 957 assertions : OK |
+| 5.3.1+ | 8.3.36, 8.4.27 | 180 tests, 2 957 assertions : OK |
+
+Les 14 jobs sont au vert : installation, syntaxe, code Moodle, PHPDoc, structure, 180 tests PHPUnit par combinaison
+(2 340 exécutions) et 16 scénarios Chromium. La suite compte 23 fichiers de tests. Les 243 clés FR/NL/EN concordent.
+Les appels IA sont simulés, sans consommation de crédit. Les 73 fichiers PHP du plugin passent aussi la syntaxe locale,
+et les 13 contrôles de règles pures passent hors Moodle.
+
+Les 13 méthodes ajoutées vérifient notamment l’enregistrement natif de l’achèvement après une tentative complète,
+indépendamment de la justesse des réponses et du mode de conservation. Elles couvrent les questions et relances en cours,
+les arrêts, interruptions, expirations, la portée utilisateur/activité, le recalcul d’un historique antérieur,
+la purge du dialogue, une tentative ultérieure, le suivi manuel/désactivé, le verrouillage, les noms de champs
+suffixés du formulaire et la migration sans activation des activités existantes.
+[Tableau des entrées et résultats attendus et essai manuel](COMPLETION.md).
+
+Seul ce compte rendu a été ajouté après le commit testé pour la préparation 0.3.8. Le ZIP contient les quatre profils de langage
+et l’achèvement, sur une branche issue de la PR n° 18. Il n’est pas une publication de version stable.
+Le parcours visuel dans une véritable instance Moodle, le rapport d’achèvement et les restrictions d’accès sont
+à vérifier manuellement avec un compte étudiant ; les scénarios Chromium portent sur le fil de discussion isolé.
+
 ## Préparation 0.3.7-dev : quatre profils de langage
 
 [Exécution de référence](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44133056308), sur le commit

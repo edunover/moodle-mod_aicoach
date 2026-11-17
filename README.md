@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.3.7-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.3.9-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et premier parcours apprenant socratique, à difficulté constante. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -20,7 +20,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Conservation aucune/bilan/complète après la tentative, données de travail temporaires, purge et Privacy API.
 - Fil de discussion continu inspiré des messageries : bulles du coach et de l’apprenant, envoi sans rechargement.
 - Position et panneaux conservés dans la préparation après soumission ; les erreurs restent prioritaires.
-- Logo SVG original : robot dans une bulle de dialogue, dans le sélecteur d’activités et le chat.
+- Logo SVG simplifié violet et blanc : robot dans une bulle de dialogue, dans le sélecteur d’activités et le chat (build 2026111706).
 - Structure d'activité Moodle, table de configuration, capacités et interfaces FR/NL/EN.
 - Paramètres : tentatives, nombre de questions, difficulté, progression, mode et durée de conservation. Les objectifs sont saisis dans la préparation des sources.
 - Sélection persistante des Pages, Livres et Fichiers PDF, avec sections imbriquées dans le panneau de préparation.
@@ -31,6 +31,20 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Politiques pures de progression et d'autorisation de tentative, testables indépendamment du fournisseur.
 - Tests PHPUnit unitaires et d'intégration Moodle ; doubles du gestionnaire IA, aucun appel payant.
 - CI GitHub Actions : 13 combinaisons couvrant Moodle 4.5 LTS, 5.0, 5.1, 5.2 et 5.3 LTS avec toutes leurs versions mineures PHP officiellement compatibles, sur PostgreSQL 17. [Matrice détaillée](docs/TESTING.md) et [résultats](docs/VALIDATION.md).
+
+## Achèvement automatique — 0.3.8-dev en préparation
+
+Dans **Paramètres → Achèvement d’activité**, choisir le suivi automatique et la condition
+**Avoir terminé au moins une tentative**. L’apprenant doit parcourir toutes les questions de la tentative.
+Il n’a pas besoin de trouver toutes les bonnes réponses : le critère porte sur sa participation.
+Les tentatives arrêtées volontairement, expirées ou interrompues techniquement ne valident pas cette condition.
+Une tentative complète antérieure compte aussi ; une nouvelle tentative ne remet pas l’achèvement à zéro.
+La purge de l’historique ne supprime pas les métadonnées nécessaires à ce suivi.
+
+Le résultat alimente l’achèvement natif de Moodle et ses restrictions d’accès, sans créer de note.
+La mise à jour laisse inchangés les réglages des activités existantes. Pour une nouvelle activité,
+la case est proposée cochée si l’enseignant choisit le suivi automatique ; le suivi lui-même reste un choix Moodle.
+[Configuration, cas limites et essais manuels](docs/COMPLETION.md).
 
 ## Quatre profils de langage — 0.3.7-dev en préparation
 

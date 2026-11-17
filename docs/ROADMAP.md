@@ -48,7 +48,7 @@ des relances avec un modèle réel et l’interface restent à vérifier sur une
 
 - Rapport enseignant, groupes imposés et capacités, export CSV : implémentés en 0.3.6-dev. Résultats et export confirmés fonctionnels par le propriétaire le 17 novembre 2026.
 - Sauvegarde/restauration et contrôle de l’inclusion des données utilisateur.
-- Achèvement et éventuelle intégration au carnet de notes, avec une portée formative explicite.
+- Achèvement après une tentative complète : préparé en 0.3.8-dev. Une éventuelle intégration au carnet de notes reste distincte.
 - Étendre les sources au-delà des Pages, Livres et Fichiers PDF après validation de leurs droits d’accès.
 
 ## 5 — Validation et bêta
@@ -65,5 +65,11 @@ Les PDF locaux des ressources Fichier sont déjà extraits. Les H5P, SCORM, vid�
 1. Préparer les quatre profils de langage, avec migration et conservation de l’historique (0.3.7).
 2. Activer les progressions croissante et adaptative dans les tentatives persistantes.
 3. Sauvegarder/restaurer et dupliquer une activité en remappant ses sources et ses données utilisateur facultatives.
-4. Ajouter des règles d’achèvement formatives ; décider séparément de l’utilité d’une note.
+4. Valider manuellement l’achèvement formatif préparé en 0.3.8 ; décider séparément de l’utilité d’une note.
 5. Étendre les sources et le suivi de consommation, puis compléter l’accessibilité et les essais pédagogiques avant bêta.
+
+## Jalon validé le 17 novembre 2026 : achèvement automatique
+
+La prochaine préparation ajoute une seule règle native : avoir terminé au moins une tentative, indépendamment
+de la justesse des réponses. Les tentatives arrêtées, expirées ou interrompues ne comptent pas. Les profils de
+langage préparés en 0.3.7 sont inclus ; les progressions et sauvegardes/restaurations restent les jalons suivants.
