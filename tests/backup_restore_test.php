@@ -29,6 +29,8 @@ require_once($CFG->dirroot . '/backup/util/includes/backup_includes.php');
 require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
 require_once($CFG->dirroot . '/backup/moodle2/backup_stepslib.php');
 require_once($CFG->dirroot . '/backup/moodle2/restore_stepslib.php');
+require_once($CFG->dirroot . '/backup/moodle2/backup_activity_task.class.php');
+require_once($CFG->dirroot . '/backup/moodle2/restore_activity_task.class.php');
 require_once($CFG->dirroot . '/course/lib.php');
 require_once(__DIR__ . '/fixtures/pdf_fixture.php');
 require_once(__DIR__ . '/../backup/moodle2/backup_aicoach_activity_task.class.php');
@@ -102,6 +104,7 @@ final class backup_restore_test extends \advanced_testcase {
      * @param bool $activityonly Back up the coach alone.
      * @param array $omitbackup Native included setting names to disable in backup.
      * @param array $omitrestore Native included setting names to disable in restore.
+     * @param bool $import Use the native course-import pipeline without creating an MBZ.
      * @return array Destination course ID and restored coach record with cmid.
      */
     private function roundtrip(
@@ -110,15 +113,17 @@ final class backup_restore_test extends \advanced_testcase {
         ?int $targetid = null,
         bool $activityonly = false,
         array $omitbackup = [],
-        array $omitrestore = []
+        array $omitrestore = [],
+        bool $import = false
     ): array {
         global $CFG, $DB, $USER;
+        $mode = $import ? \backup::MODE_IMPORT : \backup::MODE_GENERAL;
         $bc = new \backup_controller(
             $activityonly ? \backup::TYPE_1ACTIVITY : \backup::TYPE_1COURSE,
             $activityonly ? $coach->cmid : $course->id,
             \backup::FORMAT_MOODLE,
             \backup::INTERACTIVE_NO,
-            \backup::MODE_GENERAL,
+            $mode,
             $USER->id
         );
         $setting = $bc->get_plan()->get_setting('aicoach_' . $coach->cmid . '_userinfo');
@@ -128,12 +133,16 @@ final class backup_restore_test extends \advanced_testcase {
             $bc->get_plan()->get_setting($name)->set_value(false);
         }
         $bc->execute_plan();
-        $results = $bc->get_results();
-        $folder = 'aicoach-test-' . uniqid();
-        $results['backup_destination']->extract_to_pathname(
-            get_file_packer('application/vnd.moodle.backup'),
-            $CFG->dataroot . '/temp/backup/' . $folder
-        );
+        if ($import) {
+            $folder = $bc->get_backupid();
+        } else {
+            $results = $bc->get_results();
+            $folder = 'aicoach-test-' . uniqid();
+            $results['backup_destination']->extract_to_pathname(
+                get_file_packer('application/vnd.moodle.backup'),
+                $CFG->dataroot . '/temp/backup/' . $folder
+            );
+        }
         $bc->destroy();
         $target = $targetid === null ? \backup::TARGET_NEW_COURSE : \backup::TARGET_CURRENT_ADDING;
         $targetid = $targetid ?? \restore_dbops::create_new_course(
@@ -145,7 +154,7 @@ final class backup_restore_test extends \advanced_testcase {
             $folder,
             $targetid,
             \backup::INTERACTIVE_NO,
-            \backup::MODE_GENERAL,
+            $mode,
             $USER->id,
             $target
         );
@@ -348,6 +357,25 @@ final class backup_restore_test extends \advanced_testcase {
             $this->assertCount(1, source_restore::missing($activity));
             $this->assertStringNotContainsString('cmid', $activity->restorepending);
         }
+    }
+
+    /**
+     * The native course-import pipeline includes the coach and reconnects selected resources in an existing course.
+     */
+    public function test_native_course_import_with_and_without_sources(): void {
+        [$course, $coach] = $this->fixture();
+        $g = $this->getDataGenerator();
+        $target = $g->create_course();
+        $existing = $g->create_module('page', ['course' => $target->id, 'name' => 'La page']);
+        [, $copy] = $this->roundtrip($course, $coach, (int) $target->id, false, [], [], true);
+        $this->assertNull($copy->restorepending);
+        $selected = source_selection::selected($copy->cmid);
+        $this->assertCount(3, $selected);
+        $this->assertNotContains((int) $existing->cmid, $selected);
+        $this->assertCount(3, question_preview::snapshot($copy->cmid)['passages']);
+        [, $alone] = $this->roundtrip($course, $coach, (int) $target->id, true, [], [], true);
+        $this->assertSame([], source_selection::selected($alone->cmid));
+        $this->assertCount(3, source_restore::missing($alone));
     }
 
     /**

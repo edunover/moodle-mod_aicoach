@@ -1,6 +1,6 @@
 # Sauvegarde et restauration — 0.4.0-dev
 
-Le plugin utilise la sauvegarde native Moodle (.mbz), la restauration et la duplication d’activité.
+Le plugin utilise la sauvegarde native Moodle (.mbz), la restauration, **Réutilisation de cours → Importer** et la duplication d’activité.
 Ce premier jalon transporte la configuration pédagogique. Il ne constitue pas une sauvegarde complète
 des données d’apprentissage du coach.
 
@@ -53,6 +53,7 @@ Aucun appel IA n’est effectué pendant la sauvegarde ou la restauration.
 | `test_unresolved_copy_cannot_reconnect_old_foreign_ids` | Coach restauré seul ailleurs, puis dupliqué dans ce nouveau cours. | Aucun ancien identifiant étranger réactivé ; mêmes sources à revoir. |
 | `test_learner_data_and_completion_states_are_not_restored` | Tentative terminée, bilan et achèvement natif ; sauvegarde du cours avec utilisateurs. | Paramètres restaurés, aucune tentative ni état d’achèvement pour le nouveau coach ; données originales intactes. |
 | `test_invalid_mappings_and_deleted_sources_remain_pending` | Correspondances vers autre cours, mauvais type, ID inexistant, coach, PDF sans fichier, Page en suppression. | Aucune source active ; une source à revoir par cas. |
+| `test_native_course_import_with_and_without_sources` | Import natif dans un cours existant avec une Page de même titre ; coach avec sources puis coach seul. | Coach présent dans le plan ; trois ressources importées et associées dans le premier cas ; trois sources à revoir dans le second. |
 | `test_malformed_review_metadata_stays_blocked` | JSON invalide ou listes remplacées par une chaîne/un nombre. | Blocage conservé, aucune activation implicite. |
 | `test_restore_upgrade_preserves_existing_configuration` | Schéma 0.3.9 avec sélection et règle d’achèvement. | Nouveau champ vide ; configuration et sélection inchangées. |
 
@@ -68,3 +69,5 @@ Aucun appel IA n’est effectué pendant la sauvegarde ou la restauration.
 6. Répéter avec une seule source omise. Les autres doivent rester sélectionnées.
 7. Effectuer un transfert entre deux sites : un numéro d’activité identique sur le site cible ne doit pas suffire à créer un lien.
 8. Tester la restauration sans utilisateurs puis avec les utilisateurs du cours : aucun historique ni achèvement d’élève du coach ne doit être restauré.
+
+9. Dans **Réutilisation de cours → Importer**, vérifier que le coach apparaît, le cocher avec ses ressources et importer dans un cours existant. Vérifier la sélection et les extraits.
