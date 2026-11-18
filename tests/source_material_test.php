@@ -78,6 +78,28 @@ final class source_material_test extends \advanced_testcase {
     }
 
     /**
+     * Large text remains whole; the configured byte limit counts all metadata exactly.
+     */
+    public function test_large_page_and_exact_corpus_boundary(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture();
+        $DB->set_field('page', 'content', str_repeat('a', 60000), ['id' => $page->id]);
+        $passages = \mod_aicoach\local\source_material::extract($activity->course, [$page->cmid]);
+        $this->assertSame(str_repeat('a', 60000), $passages['cm' . $page->cmid]['text']);
+        $overhead = strlen(json_encode($passages, JSON_UNESCAPED_UNICODE)) - 60000;
+        set_config('maxcorpusbytes', 40000, 'mod_aicoach');
+        $DB->set_field('page', 'content', str_repeat('a', 40000 - $overhead), ['id' => $page->id]);
+        $passages = \mod_aicoach\local\source_material::extract($activity->course, [$page->cmid]);
+        $this->assertSame(40000, strlen(json_encode($passages, JSON_UNESCAPED_UNICODE)));
+        $DB->set_field('page', 'content', str_repeat('a', 40001 - $overhead), ['id' => $page->id]);
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('corpusbytesexceeded', 'mod_aicoach', (object) [
+            'used' => 40001, 'limit' => 40000,
+        ]));
+        \mod_aicoach\local\source_material::extract($activity->course, [$page->cmid]);
+    }
+
+    /**
      * Hidden source content is denied when read by an enrolled learner.
      */
     public function test_hidden_module_for_learner(): void {
@@ -133,10 +155,15 @@ final class source_material_test extends \advanced_testcase {
     public function test_oversized_source(): void {
         global $DB;
         [$activity, $page] = $this->fixture();
-        $DB->set_field('page', 'content', str_repeat('x', 41000), ['id' => $page->id]);
-        $this->expectException(\moodle_exception::class);
-        $this->expectExceptionMessage(get_string('sourcetoolarge', 'mod_aicoach'));
-        \mod_aicoach\local\source_material::extract($activity->course, [$page->cmid]);
+        $DB->set_field('page', 'content', str_repeat('x', 500001), ['id' => $page->id]);
+        try {
+            \mod_aicoach\local\source_material::extract($activity->course, [$page->cmid]);
+            $this->fail('Oversized corpus accepted.');
+        } catch (\moodle_exception $exception) {
+            $this->assertSame('corpusbytesexceeded', $exception->errorcode);
+            $this->assertSame(500000, $exception->a->limit);
+            $this->assertGreaterThan(500001, $exception->a->used);
+        }
     }
 
     /**

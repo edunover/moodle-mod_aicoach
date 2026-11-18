@@ -24,9 +24,6 @@ namespace mod_aicoach\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class source_material {
-    /** @var int Maximum bytes in the JSON source corpus. */
-    public const MAX_BYTES = 40000;
-
     /**
      * Recheck course membership, visibility, restrictions and module capability.
      *
@@ -68,6 +65,7 @@ final class source_material {
         }
         sort($ids, SORT_NUMERIC);
         $passages = [];
+        $bytes = 2;
         foreach (array_unique($ids) as $id) {
             $cm = self::readable_module($courseid, (int) $id);
             $context = \context_module::instance($cm->id);
@@ -77,15 +75,14 @@ final class source_material {
                 $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
                 $text = self::plain_text($page->content, $page->contentformat, $context);
                 if ($text !== '') {
-                    $passages['cm' . $id] = [
+                    self::append($passages, $bytes, 'cm' . $id, [
                         'title' => $name, 'text' => $text,
                         'url' => (new \moodle_url('/mod/page/view.php', ['id' => $id]))->out(false),
-                    ];
+                    ]);
                 }
             } else if ($cm->modname === 'resource') {
                 foreach (pdf_source::extract($cm) as $key => $passage) {
-                    $passages[$key] = $passage;
-                    self::check_size($passages);
+                    self::append($passages, $bytes, $key, $passage);
                 }
             } else {
                 $hiddenparent = false;
@@ -102,30 +99,32 @@ final class source_material {
                     if ($text === '') {
                         continue;
                     }
-                    $passages['cm' . $id . 'ch' . $chapter->id] = [
+                    self::append($passages, $bytes, 'cm' . $id . 'ch' . $chapter->id, [
                         'title' => $name . ' — ' . trim(html_to_text($chapter->title, 0)), 'text' => $text,
                         'url' => (new \moodle_url('/mod/book/view.php', ['id' => $id, 'chapterid' => $chapter->id]))->out(false),
-                    ];
-                    self::check_size($passages);
+                    ]);
                 }
             }
             if (count($passages) === $before) {
                 throw new \moodle_exception('emptysource', 'mod_aicoach');
             }
-            self::check_size($passages);
         }
+        source_context::chunks($passages);
         return $passages;
     }
 
     /**
-     * Reject large inputs without silently truncating the teacher's selection.
+     * Count the JSON corpus incrementally, without repeatedly serialising all previously extracted text.
      *
-     * @param array $passages Extracted passages.
+     * @param array $passages Mutable corpus.
+     * @param int $bytes Running JSON byte count, initially the two object delimiters.
+     * @param string $id Stable source identifier.
+     * @param array $passage Complete source data.
      */
-    private static function check_size(array $passages): void {
-        if (count($passages) > 100 || strlen(json_encode($passages, JSON_UNESCAPED_UNICODE)) > self::MAX_BYTES) {
-            throw new \moodle_exception('sourcetoolarge', 'mod_aicoach');
-        }
+    private static function append(array &$passages, int &$bytes, string $id, array $passage): void {
+        $bytes += strlen(json_encode([$id => $passage], JSON_UNESCAPED_UNICODE)) - 2 + (int) !empty($passages);
+        source_limits::check($bytes, count($passages) + 1);
+        $passages[$id] = $passage;
     }
 
     /**
@@ -138,7 +137,7 @@ final class source_material {
      */
     private static function plain_text(string $content, int $format, \context_module $context): string {
         if (strlen($content) > 1000000) {
-            throw new \moodle_exception('sourcetoolarge', 'mod_aicoach');
+            throw new \moodle_exception('sourcehtmltoolarge', 'mod_aicoach', '', 1000000);
         }
         $html = format_text($content, $format, ['context' => $context, 'filter' => false, 'para' => false]);
         if (trim($html) === '') {

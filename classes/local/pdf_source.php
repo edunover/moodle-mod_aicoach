@@ -104,9 +104,7 @@ final class pdf_source {
                 $number = $index + 1;
                 $text = self::readable_text($page->getText(), $number, $warnings, $diagnostics);
                 $bytes += strlen($text);
-                if ($bytes > source_material::MAX_BYTES) {
-                    throw new diagnostic_exception('sourcetoolarge', 'pdf_text_too_large', $diagnostics);
-                }
+                source_limits::check($bytes, count($texts));
                 if ($text !== '') {
                     $texts[$index + 1] = $text;
                 }

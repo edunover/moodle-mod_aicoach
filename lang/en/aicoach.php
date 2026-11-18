@@ -118,6 +118,12 @@ $string['coachname_help'] = 'Name displayed in the chat header and coach message
 $string['coachnotready'] = 'Your teacher must prepare sources and objectives before coaching can begin.';
 $string['completionattempt'] = 'Complete at least one attempt';
 $string['completionattempt_help'] = 'The attempt must reach the end of all planned questions. Correct answers are not required. Stopping early, expiry or a technical interruption does not meet this condition. An earlier completed attempt also counts. Completion is retained after dialogue history is purged.';
+$string['corpusbytesexceeded'] = 'The prepared content reaches {$a->used} bytes; the limit is {$a->limit} bytes. Select fewer '
+    . 'sources or ask the administrator to adjust the maximum prepared source size.';
+$string['corpuspassagesexceeded'] = 'Preparation reaches {$a->used} passages; the limit is {$a->limit}. Select fewer sources or '
+    . 'ask the administrator to adjust the maximum prepared passages.';
+$string['corpusstats'] = 'Prepared sources: {$a->bytes} / {$a->bytelimit} bytes; {$a->passages} / {$a->passagelimit} '
+    . 'passages after splitting.';
 $string['defaultlanguagelevel'] = 'Default language profile';
 $string['defaultlanguagelevel_desc'] = 'Profile proposed when creating an activity. Teachers can change it. Changing '
     . 'this default does not affect existing activities. The initial choice is '
@@ -139,10 +145,8 @@ $string['extractionnotice'] = 'Review the text below before generation. Hidden B
 $string['finishattempt'] = 'Finish this attempt now';
 $string['generatedquestion'] = 'Generated question';
 $string['generatequestion'] = 'Generate one question from the reviewed text';
-$string['generationnotice'] = 'Generation sends the saved objectives and the text shown above to the AI provider '
-    . 'configured in Moodle. Save any form changes first. Each click requests one generation '
-    . 'and may use provider credit. Moodle AI logs and provider retention still apply. The '
-    . 'activity does not save the generated question.';
+$string['generationnotice'] = 'Generation sends the saved objectives and the selected excerpts below to the AI provider '
+    . 'configured in Moodle. Other passages remain available for subsequent questions.';
 $string['generationunavailable'] = 'The session cannot start at the moment. No attempt has been deducted from your '
     . 'allowance.';
 $string['hard'] = 'Hard';
@@ -215,6 +219,9 @@ $string['maxattempts'] = 'Maximum attempts';
 $string['maxattempts_help'] = '0 means unlimited; otherwise, from 1 to 100. A started attempt counts even when '
     . 'stopped voluntarily. An error before the first question or an interruption after '
     . 'automatic generation attempts are exhausted does not consume an attempt.';
+$string['maxcorpusbytes'] = 'Maximum prepared source size';
+$string['maxcorpusbytes_desc'] = 'Full corpus limit in UTF-8 bytes, including text and metadata. Sources remain complete; only '
+    . 'excerpts are sent for each question. Reducing this limit may block an existing selection.';
 $string['maxfollowups'] = 'Maximum follow-ups per question';
 $string['maxfollowups_help'] = 'From 0 to 10 follow-ups after each initial question. The default is 3. A follow-up '
     . 'deepens, rephrases or offers a hint. With 0, the coach analyses the answer then '
@@ -225,6 +232,9 @@ $string['maxquestions'] = 'Questions per session';
 $string['maxquestions_help'] = 'Number of initial questions. Each may have follow-ups, up to the configured limit '
     . 'above. The tutor asks only one question at a time and waits for an answer before '
     . 'deciding what comes next.';
+$string['maxsourcepassages'] = 'Maximum prepared passages';
+$string['maxsourcepassages_desc'] = 'Limit after splitting Pages, Book chapters and PDF pages into excerpts. It applies to the '
+    . 'full selection, not the number of questions.';
 $string['medium'] = 'Medium';
 $string['messageprovider:generationincident'] = 'AI Coach generation incidents';
 $string['missingsources'] = 'Some saved sources are no longer available. Saving a new selection removes their '
@@ -267,7 +277,9 @@ $string['pluginadministration'] = 'AI Coach administration';
 $string['pluginname'] = 'AI Coach';
 $string['preparation'] = 'Prepare sources and preview a question';
 $string['preparationbusy'] = 'Another preparation change is being saved. Please try again.';
+$string['previewcontext'] = 'Excerpts selected for this preview';
 $string['previousexchanges'] = 'Previous exchanges for this question';
+$string['primarysource'] = 'Primary source for the question';
 $string['privacy:metadata:attempts'] = 'Attempts, counters, resumption settings and optional summaries.';
 $string['privacy:metadata:attempts:state'] = 'Owner, configuration, state, timestamp, resumption control or summary '
     . 'of an attempt. Counters remain after content purging.';
@@ -295,6 +307,9 @@ $string['progression_constant'] = 'Constant';
 $string['progression_help'] = 'Constant: all initial questions keep the selected difficulty. Easy to difficult: difficulty increases with the position in the series, reaching difficult for the last question; a one-question series stays easy. Adaptive: two consecutive questions answered correctly without follow-ups at the same level raise difficulty by one level; an unresolved question after follow-ups lowers it by one. Success with help keeps the level. An unassessed question keeps the level and resets the success streak. Difficulty changes only between initial questions, never during their follow-ups.';
 $string['progression_progressive'] = 'Easy to difficult';
 $string['purgehistory'] = 'Purge expired coaching dialogue and summaries';
+$string['questioncontextbytes'] = 'Source size sent per question';
+$string['questioncontextbytes_desc'] = 'Limit in UTF-8 bytes for excerpts and titles sent to generate a question. Instructions use '
+    . 'an additional budget. This is not the model token limit.';
 $string['questionposition'] = 'Question {$a->current} of {$a->total}';
 $string['questionpreview'] = 'Question preview';
 $string['repeatedquestion'] = 'The AI repeated a previous question. Retry to request a new question.';
@@ -354,10 +369,19 @@ $string['socraticnotice'] = 'The coach helps you build your answer: one question
     . 'reasoning. It chooses to deepen, rephrase, offer a hint or move on based on your answer. '
     . 'Maximum follow-ups per initial question: {$a}.'
     . ' You can ask for clarification or an example of the context without using a follow-up.';
+$string['sourcebytesoption'] = '{$a} bytes';
+$string['sourcecontextnotice'] = 'Sources remain complete. For each question, the coach selects a primary excerpt and context, '
+    . 'up to {$a} bytes. It prioritises less-used documents and excerpts while considering the '
+    . 'objectives. A short attempt does not necessarily cover every concept.';
+$string['sourcecontexttoolarge'] = 'An excerpt does not fit the permitted question context. Ask the administrator to check the '
+    . 'source settings.';
+$string['sourceexcerpt'] = 'Excerpt {$a}';
+$string['sourcehtmltoolarge'] = 'This Page or Book chapter exceeds the reading limit of {$a} bytes of HTML content. Split it '
+    . 'into several pages or chapters.';
 $string['sourceinventory'] = 'Course source inventory';
 $string['sourcequotation'] = 'Verified source quotation';
-$string['sourcetoolarge'] = 'The selection exceeds the preview limit of 40000 bytes or 100 passages. Select fewer '
-    . 'sources or reduce their text. No content was truncated.';
+$string['sourcetoolarge'] = 'The content exceeds a source preparation limit. Select fewer sources or check the plugin '
+    . 'settings.';
 $string['sourceunavailable'] = 'A selected source is unsupported, inaccessible or no longer belongs to this course. '
     . 'Review the selection.';
 $string['stalesession'] = 'This action has already been processed or the session changed. Reload the page to resume '

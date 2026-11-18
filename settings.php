@@ -34,6 +34,26 @@ if ($ADMIN->fulltree) {
         \mod_aicoach\local\configuration::DEFAULT_LANGUAGE_LEVEL,
         $languagelevels
     ));
+    $limits = [
+        'maxcorpusbytes' => \mod_aicoach\local\source_limits::CORPUS_BYTES,
+        'maxsourcepassages' => \mod_aicoach\local\source_limits::PASSAGES,
+        'questioncontextbytes' => \mod_aicoach\local\source_limits::CONTEXT_BYTES,
+    ];
+    foreach ($limits as $name => $values) {
+        $options = [];
+        foreach ($values as $value) {
+            $options[$value] = $name === 'maxsourcepassages' ? (string) $value
+                : get_string('sourcebytesoption', 'mod_aicoach', $value);
+        }
+        $defaults = ['maxcorpusbytes' => 500000, 'maxsourcepassages' => 1000, 'questioncontextbytes' => 16000];
+        $settings->add(new admin_setting_configselect(
+            'mod_aicoach/' . $name,
+            get_string($name, 'mod_aicoach'),
+            get_string($name . '_desc', 'mod_aicoach'),
+            $defaults[$name],
+            $options
+        ));
+    }
     $chatstyles = [];
     $presets = \mod_aicoach\local\chat_appearance::presets();
     foreach (array_merge(array_keys($presets), ['custom']) as $style) {

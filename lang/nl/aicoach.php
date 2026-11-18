@@ -123,6 +123,12 @@ $string['coachname_help'] = 'Naam in de chatkop en de berichten van de coach, lo
 $string['coachnotready'] = 'Uw leraar moet bronnen en leerdoelen voorbereiden voordat het coachen kan beginnen.';
 $string['completionattempt'] = 'Minstens één poging voltooien';
 $string['completionattempt_help'] = 'De poging moet alle geplande vragen doorlopen. Juiste antwoorden zijn niet vereist. Voortijdig stoppen, het verlopen van een poging of een technische onderbreking voldoet niet aan deze voorwaarde. Een eerder voltooide poging telt ook mee. De voltooiing blijft behouden nadat de dialoog is verwijderd.';
+$string['corpusbytesexceeded'] = 'De voorbereide inhoud bereikt {$a->used} bytes; de limiet is {$a->limit} bytes. Selecteer '
+    . 'minder bronnen of vraag de beheerder de maximale bronomvang aan te passen.';
+$string['corpuspassagesexceeded'] = 'De voorbereiding bereikt {$a->used} passages; de limiet is {$a->limit}. Selecteer minder '
+    . 'bronnen of vraag de beheerder het maximale aantal passages aan te passen.';
+$string['corpusstats'] = 'Voorbereide bronnen: {$a->bytes} / {$a->bytelimit} bytes; {$a->passages} / '
+    . '{$a->passagelimit} passages na opdeling.';
 $string['defaultlanguagelevel'] = 'Standaardtaalprofiel';
 $string['defaultlanguagelevel_desc'] = 'Voorgesteld profiel bij het aanmaken van een activiteit. De leraar kan dit '
     . 'wijzigen. Een nieuwe standaard wijzigt bestaande activiteiten niet. De eerste '
@@ -145,11 +151,9 @@ $string['extractionnotice'] = 'Controleer de onderstaande tekst voordat u een vr
 $string['finishattempt'] = 'Deze poging nu beëindigen';
 $string['generatedquestion'] = 'Gegenereerde vraag';
 $string['generatequestion'] = 'Een vraag genereren op basis van de gecontroleerde tekst';
-$string['generationnotice'] = 'Bij de generatie worden de opgeslagen leerdoelen en de bovenstaande tekst naar de in '
-    . 'Moodle ingestelde AI-provider gestuurd. Sla wijzigingen in het formulier eerst op. '
-    . 'Elke klik vraagt één generatie aan en kan providertegoed verbruiken. De AI-logboeken '
-    . 'van Moodle en de bewaartermijnen van de provider blijven van toepassing. De activiteit '
-    . 'slaat de gegenereerde vraag niet op.';
+$string['generationnotice'] = 'Bij de generatie worden de opgeslagen leerdoelen en de hieronder geselecteerde fragmenten '
+    . 'verstuurd naar de AI-provider die in Moodle is ingesteld. Andere passages blijven '
+    . 'beschikbaar voor volgende vragen.';
 $string['generationunavailable'] = 'De sessie kan momenteel niet starten. Er is geen poging van uw toegestane aantal '
     . 'afgetrokken.';
 $string['hard'] = 'Moeilijk';
@@ -224,6 +228,10 @@ $string['maxattempts'] = 'Maximaal aantal pogingen';
 $string['maxattempts_help'] = '0 betekent onbeperkt; anders 1 tot 100. Een begonnen poging telt mee, ook bij '
     . 'vrijwillig stoppen. Een fout vóór de eerste vraag of een onderbreking na het '
     . 'opgebruiken van de automatische generaties verbruikt geen poging.';
+$string['maxcorpusbytes'] = 'Maximale omvang van voorbereide bronnen';
+$string['maxcorpusbytes_desc'] = 'Limiet voor het volledige corpus, inclusief tekst en metadata, in UTF-8-bytes. De bronnen '
+    . 'blijven volledig; per vraag worden alleen fragmenten verstuurd. Een lagere limiet kan een '
+    . 'bestaande selectie blokkeren.';
 $string['maxfollowups'] = 'Maximaal aantal vervolgvragen per vraag';
 $string['maxfollowups_help'] = 'Van 0 tot 10 vervolgvragen na elke beginvraag. De standaardwaarde is 3. Een '
     . 'vervolgvraag verdiept, herformuleert of biedt een hint. Bij 0 analyseert de coach het '
@@ -235,6 +243,9 @@ $string['maxquestions'] = 'Vragen per sessie';
 $string['maxquestions_help'] = 'Aantal beginvragen. Elke vraag kan vervolgvragen krijgen, tot de ingestelde limiet '
     . 'hierboven. De coach stelt telkens één vraag en wacht op een antwoord voordat de '
     . 'volgende stap wordt bepaald.';
+$string['maxsourcepassages'] = 'Maximaal aantal voorbereide passages';
+$string['maxsourcepassages_desc'] = 'Limiet na het opdelen van Pagina’s, Boekhoofdstukken en PDF-pagina’s in fragmenten. Deze '
+    . 'geldt voor de volledige selectie, niet voor het aantal vragen.';
 $string['medium'] = 'Gemiddeld';
 $string['messageprovider:generationincident'] = 'Generatie-incidenten van AI Coach';
 $string['missingsources'] = 'Sommige opgeslagen bronnen zijn niet meer beschikbaar. Als u een nieuwe selectie '
@@ -279,7 +290,9 @@ $string['pluginadministration'] = 'AI Coach beheren';
 $string['pluginname'] = 'AI Coach';
 $string['preparation'] = 'Bronnen voorbereiden en een vraagvoorbeeld bekijken';
 $string['preparationbusy'] = 'Er wordt al een andere wijziging in de voorbereiding opgeslagen. Probeer het opnieuw.';
+$string['previewcontext'] = 'Geselecteerde fragmenten voor dit voorbeeld';
 $string['previousexchanges'] = 'Eerdere uitwisselingen voor deze vraag';
+$string['primarysource'] = 'Hoofdbron van de vraag';
 $string['privacy:metadata:attempts'] = 'Pogingen, tellers, instellingen voor hervatten en optionele overzichten.';
 $string['privacy:metadata:attempts:state'] = 'Eigenaar, configuratie, status, tijdstip, hervattingscontrole of '
     . 'overzicht van een poging. Tellers blijven bewaard nadat inhoud is '
@@ -310,6 +323,10 @@ $string['progression_constant'] = 'Constant';
 $string['progression_help'] = 'Constant: alle hoofdvragen behouden de gekozen moeilijkheidsgraad. Van makkelijk naar moeilijk: de moeilijkheid neemt toe volgens de positie in de reeks, tot moeilijk bij de laatste vraag; een reeks van één vraag blijft makkelijk. Adaptief: twee opeenvolgende hoofdvragen die zonder vervolgvragen correct zijn beantwoord op hetzelfde niveau verhogen de moeilijkheid met één niveau; een onopgeloste vraag na de vervolgvragen verlaagt ze met één niveau. Een correct antwoord met hulp behoudt het niveau. Een niet-beoordeelde vraag behoudt het niveau en zet de reeks successen op nul. De moeilijkheid verandert alleen tussen hoofdvragen, nooit tijdens vervolgvragen.';
 $string['progression_progressive'] = 'Van makkelijk naar moeilijk';
 $string['purgehistory'] = 'Verlopen coachgesprekken en overzichten wissen';
+$string['questioncontextbytes'] = 'Bronomvang per vraag';
+$string['questioncontextbytes_desc'] = 'Limiet in UTF-8-bytes voor fragmenten en titels die worden verstuurd om een vraag te '
+    . 'genereren. Instructies gebruiken een aanvullend budget. Dit is niet de tokenlimiet van het '
+    . 'model.';
 $string['questionposition'] = 'Vraag {$a->current} van {$a->total}';
 $string['questionpreview'] = 'Vraagvoorbeeld';
 $string['repeatedquestion'] = 'De AI heeft een eerdere vraag herhaald. Probeer het opnieuw om een nieuwe vraag aan te '
@@ -374,10 +391,19 @@ $string['socraticnotice'] = 'De coach helpt u uw antwoord op te bouwen: telkens 
     . 'herformulering, een hint of de volgende stap. Maximaal aantal vervolgvragen per '
     . 'beginvraag: {$a}.'
     . ' U kunt om verduidelijking of een voorbeeld van de context vragen zonder een vervolgvraag te verbruiken.';
+$string['sourcebytesoption'] = '{$a} bytes';
+$string['sourcecontextnotice'] = 'De bronnen blijven volledig. Per vraag kiest de coach een hoofdfragment en context, tot {$a} '
+    . 'bytes. Minder gebruikte documenten en fragmenten krijgen voorrang, rekening houdend met de '
+    . 'leerdoelen. Een korte poging behandelt niet noodzakelijk elk begrip.';
+$string['sourcecontexttoolarge'] = 'Een fragment past niet binnen de toegestane vraagcontext. Vraag de beheerder de '
+    . 'broninstellingen te controleren.';
+$string['sourceexcerpt'] = 'Fragment {$a}';
+$string['sourcehtmltoolarge'] = 'Deze Pagina of dit Boekhoofdstuk overschrijdt de leeslimiet van {$a} bytes HTML-inhoud. '
+    . 'Verdeel de inhoud over meerdere pagina’s of hoofdstukken.';
 $string['sourceinventory'] = 'Overzicht van cursusbronnen';
 $string['sourcequotation'] = 'Geverifieerd citaat uit de bron';
-$string['sourcetoolarge'] = 'De selectie overschrijdt de voorbeeldlimiet van 40.000 bytes of 100 passages. Selecteer '
-    . 'minder bronnen of verkort de tekst. Er is geen inhoud afgekapt.';
+$string['sourcetoolarge'] = 'De inhoud overschrijdt een limiet voor bronvoorbereiding. Selecteer minder bronnen of '
+    . 'controleer de plugininstellingen.';
 $string['sourceunavailable'] = 'Een geselecteerde bron wordt niet ondersteund, is ontoegankelijk of behoort niet meer '
     . 'tot deze cursus. Controleer de selectie.';
 $string['stalesession'] = 'Deze actie is al verwerkt of de sessie is gewijzigd. Laad de pagina opnieuw om de huidige '

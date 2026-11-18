@@ -1065,6 +1065,110 @@ final class sessions_test extends \advanced_testcase {
     }
 
     /**
+     * New questions rotate between documents, while coaching uses the exact bounded question excerpt.
+     */
+    public function test_large_corpus_session_and_document_rotation(): void {
+        global $DB;
+        [$activity, $page, $student] = $this->fixture(['maxquestions' => 2]);
+        $DB->set_field('page', 'content', str_repeat(self::SOURCE . ' ', 1800), ['id' => $page->id]);
+        $this->setAdminUser();
+        $other = $this->getDataGenerator()->create_module('page', [
+            'course' => $activity->course, 'content' => 'Une notification informe les participants.',
+            'contentformat' => FORMAT_HTML,
+        ]);
+        \mod_aicoach\local\source_selection::save($activity->cmid, [$page->cmid, $other->cmid], 'Comprendre le cron');
+        $this->setUser($student);
+        $targets = [];
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->exactly(3))->method('generate')->willReturnCallback(function ($ctx, $uid, $prompt) use (&$targets) {
+            $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+            $this->assertLessThanOrEqual(60000, strlen($prompt));
+            if (isset($data['source'])) {
+                $this->assertLessThanOrEqual(4000, strlen($data['source']));
+                $this->assertStringContainsString(self::SOURCE, $data['source']);
+                return $this->coaching();
+            }
+            $payload = json_encode($data['sources'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $this->assertLessThanOrEqual(16000, strlen($payload));
+            $targets[] = $data['targetsourceid'];
+            return json_encode([
+                'question' => 'Question initiale ' . count($targets) . ' ?', 'answer' => 'Une explication privée.',
+                'sourceid' => $data['targetsourceid'],
+                'quote' => \core_text::substr($data['sources'][$data['targetsourceid']]['text'], 0, 120),
+            ]);
+        });
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        $this->progression_action($activity, $id, 'answer', $ai);
+        $view = $this->progression_action($activity, $id, 'next', $ai);
+        $this->assertEquals(2, $view['turn']['position']);
+        $this->assertStringStartsWith('cm' . $page->cmid . 'c1s', $targets[0]);
+        $this->assertSame('cm' . $other->cmid, $targets[1]);
+        $turns = $DB->get_records('aicoach_turns', ['attemptid' => $id], 'position');
+        $stored = array_map(static fn($turn) => json_decode($turn->questiondata, true)['sourceid'], array_values($turns));
+        $this->assertSame($targets, $stored);
+    }
+
+    /**
+     * A valid quote cannot refer to an unsent source or override the server's primary source.
+     */
+    public function test_question_rejects_unsent_and_wrong_primary_sources(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture();
+        $DB->set_field('page', 'content', str_repeat(self::SOURCE . ' ', 1800), ['id' => $page->id]);
+        $snapshot = \mod_aicoach\local\learner_access::snapshot($activity->cmid);
+        foreach (['unsent', 'wrongtarget'] as $mode) {
+            $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+            $ai->expects($this->once())->method('generate')->willReturnCallback(function ($ctx, $uid, $prompt) use ($mode, $page) {
+                $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+                $ids = array_values(array_diff(array_keys($data['sources']), [$data['targetsourceid']]));
+                $this->assertNotEmpty($ids);
+                return json_encode([
+                    'question' => 'Quel rôle joue le cron ?', 'answer' => 'Il exécute les tâches planifiées.',
+                    'sourceid' => $mode === 'unsent' ? 'cm' . $page->cmid : $ids[0], 'quote' => self::SOURCE,
+                ]);
+            });
+            try {
+                \mod_aicoach\local\session_ai::question($snapshot, 1, [], $ai);
+                $this->fail('Unselected primary source accepted.');
+            } catch (\moodle_exception $exception) {
+                $this->assertSame('invalidaisource', $exception->errorcode);
+            }
+        }
+    }
+
+    /**
+     * Legacy unsplit references resume with the same fingerprint after a site context-budget change.
+     */
+    public function test_legacy_source_reference_survives_context_change(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture();
+        $text = trim(str_repeat(self::SOURCE . ' ', 200));
+        $DB->set_field('page', 'content', $text, ['id' => $page->id]);
+        $snapshot = \mod_aicoach\local\learner_access::snapshot($activity->cmid);
+        $selection = \mod_aicoach\local\source_context::select($snapshot['passages'], $snapshot['objectives']);
+        $response = json_decode($this->question($page), true);
+        $response['sourceid'] = $selection['targetid'];
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->generator(json_encode($response)));
+        $turn = $DB->get_record('aicoach_turns', ['attemptid' => $id], '*', MUST_EXIST);
+        $legacy = json_decode($turn->questiondata, true);
+        $legacy['sourceid'] = 'cm' . $page->cmid;
+        $turn->questiondata = json_encode($legacy);
+        $DB->update_record('aicoach_turns', $turn);
+        set_config('questioncontextbytes', 32000, 'mod_aicoach');
+        $current = \mod_aicoach\local\learner_access::snapshot($activity->cmid);
+        $this->assertSame($snapshot['fingerprint'], $current['fingerprint']);
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->once())->method('generate')->willReturnCallback(function ($context, $userid, $prompt) use ($text) {
+            $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+            $this->assertSame($text, $data['source']);
+            return $this->coaching();
+        });
+        $view = $this->progression_action($activity, $id, 'answer', $ai);
+        $this->assertSame('completed', $view['status']);
+        $this->assertSame('independent', $view['summary'][0]['outcome']);
+    }
+
+    /**
      * Construct a grounded initial question with an explicitly private answer.
      *
      * @param \stdClass $page Selected source.

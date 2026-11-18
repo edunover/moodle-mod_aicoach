@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.4.3-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.4.4-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et parcours socratique avec progression constante, croissante ou adaptative. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -217,7 +217,9 @@ GNU GPL version 3 ou ultérieure. La confidentialité du dépôt GitHub est ind�
 
 Les ressources **Fichier** dont le fichier principal est un PDF déposé dans Moodle sont sélectionnables.
 Le lecteur est inclus dans le ZIP : aucune installation Composer ni commande système supplémentaire.
-Limites : 5 Mio et 100 pages par PDF, 20 ressources et 40 000 octets/100 passages pour le corpus complet.
+Limites : 5 Mio et 100 pages par PDF, 20 ressources et, par défaut, 500 000 octets/1 000 passages pour le corpus complet.
+Les plafonds du corpus sont réglables par l’administrateur. Chaque question reçoit des extraits sélectionnés,
+limités par défaut à 16 000 octets. Voir [la sélection des sources et ses tests](docs/SOURCES_VOLUMINEUSES.md).
 Le texte est extrait par page puis présenté à l’enseignant avant toute génération. Le fichier PDF lui-même n’est pas envoyé à l’IA.
 Les images, schémas, pages scannées et pièces jointes ne sont pas interprétés. Un PDF entièrement scanné doit recevoir une couche OCR
 avant son dépôt. Les PDF chiffrés, illisibles ou trop complexes ont des messages dédiés. Les alias de dépôts externes ne sont pas suivis.

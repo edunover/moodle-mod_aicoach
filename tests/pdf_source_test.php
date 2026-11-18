@@ -140,8 +140,18 @@ final class pdf_source_test extends \advanced_testcase {
      */
     public function test_text_limit(): void {
         $this->expectException(\moodle_exception::class);
-        $this->expectExceptionMessage(get_string('sourcetoolarge', 'mod_aicoach'));
-        pdf_source::page_texts(pdf_fixture::make([str_repeat('a', 40001)]));
+        $this->expectExceptionMessage(get_string('corpusbytesexceeded', 'mod_aicoach', (object) [
+            'used' => 500001, 'limit' => 500000,
+        ]));
+        pdf_source::page_texts(pdf_fixture::make([str_repeat('a', 500001)]));
+    }
+
+    /**
+     * A textual PDF above the old 40 KB ceiling is preserved in full.
+     */
+    public function test_large_textual_pdf_is_not_truncated(): void {
+        $text = str_repeat('Un contenu pédagogique complet. ', 3000);
+        $this->assertSame([1 => trim($text)], pdf_source::page_texts(pdf_fixture::make([$text])));
     }
 
     /**
