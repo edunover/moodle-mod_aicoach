@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.4.1-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.4.2-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et parcours socratique avec progression constante, croissante ou adaptative. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -20,7 +20,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Conservation aucune/bilan/complète après la tentative, données de travail temporaires, purge et Privacy API.
 - Fil de discussion continu inspiré des messageries : bulles du coach et de l’apprenant, envoi sans rechargement.
 - Position et panneaux conservés dans la préparation après soumission ; les erreurs restent prioritaires.
-- Logo SVG simplifié violet et blanc : robot dans une bulle de dialogue, dans le sélecteur d’activités et le chat ; évidements transparents pour rester lisible après recoloration par Moodle.
+- Logo SVG au trait fin : robot simplifié dans une bulle de dialogue, dans le sélecteur d’activités et le chat ; visage et fond transparents pour rester lisibles après recoloration par Moodle.
 - Structure d'activité Moodle, table de configuration, capacités et interfaces FR/NL/EN.
 - Paramètres : tentatives, nombre de questions, difficulté, trois progressions actives (constante, du facile au difficile, adaptative), mode et durée de conservation. Les objectifs sont saisis dans la préparation des sources.
 - Sélection persistante des Pages, Livres et Fichiers PDF, avec sections imbriquées dans le panneau de préparation.
