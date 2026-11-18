@@ -1,6 +1,38 @@
 # Vérifications des 16 au 18 novembre 2026
 
 
+## Préparation 0.4.3-dev : précisions, critères explicites et repères pédagogiques
+
+Validation du 18 novembre 2026, build `2026111802`.
+Commit fonctionnel testé : `7b4165a72f93130aca11ea4ecd58c3dffb1fbaeb`.
+[Exécution GitHub Actions 44333449646](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44333449646).
+Les **214 tests PHPUnit passent sur les 13 combinaisons Moodle/PHP**, avec 3 922 assertions sur Moodle 4.5
+et 4 345 sur les autres branches. La matrice couvre Moodle 4.5.16+ (PHP 8.1.34/8.2.35/8.3.36),
+5.0.12 et 5.1.9+ (8.2.35/8.3.36/8.4.27), 5.2.5+ et 5.3.1+ (8.3.36/8.4.27), PostgreSQL 17.12.
+La syntaxe, les standards Moodle, PHPDoc et la structure du plugin passent sur toute la matrice.
+Les **19 scénarios de navigateur passent**, sous Google Chrome 157.0.8103.50 (moteur Chromium),
+sur le commit `fe48919db40899b0d22bcb9a3b43cbcb20a73736` :
+[exécution 44335837789](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44335837789).
+Ils incluent la lisibilité des repères en 390×844, le bouton au-dessus du pied de page fixe,
+l’actualisation après envoi, et l’absence des repères dans le dialogue ordinaire.
+
+Le premier contrôle navigateur a expiré pendant le téléchargement de paquets Ubuntu, avant tout scénario.
+Le lancement CI utilise désormais Chrome s’il est déjà installé ; le téléchargement de Chromium reste le repli.
+Les fichiers applicatifs et tests PHPUnit sont identiques entre les deux commits ci-dessus.
+
+Contrôles locaux : syntaxe de 125 fichiers PHP, syntaxe JS des scénarios et de leur serveur,
+13 contrôles sans Moodle, parité de 258 clés FR/NL/EN, schéma XML, icônes identiques et `git diff --check`.
+Les 12 nouvelles méthodes PHPUnit et les scénarios de navigateur sont décrits avec leurs entrées et résultats
+attendus dans [CLARIFICATIONS_ET_REPERES.md](CLARIFICATIONS_ET_REPERES.md).
+Les tests existants de création/modification, de migration et de sauvegarde/restauration sont complétés.
+
+Les fournisseurs sont simulés. Les assertions vérifient les consignes envoyées, le contrat des réponses,
+les compteurs, les droits, les profils historiques et les niveaux réellement appliqués ; elles ne démontrent
+pas à elles seules la qualité pédagogique d’un modèle réel. L’essai manuel doit vérifier les demandes de contexte
+et le cas « quel outil ? → page » dans une nouvelle tentative. Les anciens bilans ne sont pas réévalués.
+Seuls le choix du navigateur CI et ce compte rendu suivent le commit fonctionnel testé.
+
+
 
 ## Préparation 0.4.2-dev : icône au trait fin
 
