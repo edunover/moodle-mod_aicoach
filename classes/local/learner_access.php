@@ -59,7 +59,6 @@ final class learner_access {
      * @return array Source snapshot and configuration fingerprint.
      */
     public static function snapshot(int $cmid, ?string $language = null): array {
-        global $DB;
         $activity = self::activity($cmid);
         if (
             configuration::errors((array) $activity) || trim($activity->objectives ?? '') === ''
@@ -67,7 +66,7 @@ final class learner_access {
         ) {
             throw new \moodle_exception('coachnotready', 'mod_aicoach');
         }
-        $ids = $DB->get_fieldset_select('aicoach_sources', 'cmid', 'aicoachid = ?', [$activity->id]);
+        $ids = source_selection::keys_for_activity($activity->id);
         if (!$ids) {
             throw new \moodle_exception('coachnotready', 'mod_aicoach');
         }

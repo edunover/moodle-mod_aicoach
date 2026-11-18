@@ -375,11 +375,13 @@ $string['retrycoaching'] = 'Mijn antwoord opnieuw laten analyseren';
 $string['savedobjectives'] = 'Opgeslagen leerdoelen:';
 $string['savesources'] = 'Opslaan en de informatiebron bekijken';
 $string['scaffoldnotice'] = 'Bereid bronnen en doelen voor en open daarna het socratische gesprek. De voortgang kan constant, van makkelijk naar moeilijk of adaptief zijn.';
-$string['selectionhelp'] = 'Selecteer maximaal 20 pagina’s, boeken of bestandsbronnen waarvan het hoofdbestand een '
-    . 'lokaal opgeslagen PDF is. Andere inhoud wordt ter informatie getoond. Elk PDF-bestand is '
+$string['foldernopdfs'] = 'Deze map bevat geen lokale pdf-bestanden die u kunt selecteren.';
+$string['folderpdfunavailable'] = 'Een geselecteerd pdf-bestand in een map is niet beschikbaar. Controleer de bronselectie.';
+$string['selectionhelp'] = 'Selecteer maximaal 20 bronnen. Klap een map open om afzonderlijke pdf-bestanden te kiezen. '
+    . 'Elk geselecteerd pdf-bestand telt als één bron. Elk pdf-bestand is '
     . 'beperkt tot 5 MiB en 100 pagina’s. Gescande PDF’s vereisen vooraf optische '
     . 'tekenherkenning (OCR).';
-$string['selectsources'] = 'Selecteer minstens één pagina, boek of PDF-bestandsbron.';
+$string['selectsources'] = 'Selecteer minstens één pagina, boek of lokaal pdf-bestand.';
 $string['sendanswer'] = 'Mijn antwoord verzenden';
 $string['sessionbusy'] = 'Er loopt al een bewerking voor uw coach. Wacht en laad daarna de pagina opnieuw.';
 $string['sessionchanged'] = 'Bronnen, toegang of instellingen zijn gewijzigd. Beëindig deze poging en begin daarna '

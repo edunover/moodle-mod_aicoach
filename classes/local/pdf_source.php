@@ -48,14 +48,57 @@ final class pdf_source {
     }
 
     /**
+     * List the local PDFs in the Folder content area, keyed by their portable relative paths.
+     *
+     * @param \cm_info $cm Folder module.
+     * @return \stored_file[] PDFs indexed by a digest that survives a course restore.
+     */
+    public static function folder_files(\cm_info $cm): array {
+        $context = \context_module::instance($cm->id);
+        $files = get_file_storage()->get_area_files($context->id, 'mod_folder', 'content', 0, 'filepath, filename', false);
+        $result = [];
+        foreach ($files as $file) {
+            if (!$file->is_external_file() && $file->get_mimetype() === 'application/pdf') {
+                $result[hash('sha256', $file->get_filepath() . $file->get_filename())] = $file;
+            }
+        }
+        return $result;
+    }
+
+    /**
      * Extract page text after rechecking the current user's access.
      *
-     * @param \cm_info $cm Selected File resource.
+     * @param \cm_info $cm Selected File resource or Folder.
+     * @param \stored_file|null $folderfile Selected file from the Folder content area.
      * @return array Page passages keyed by course module and physical page number.
      */
-    public static function extract(\cm_info $cm): array {
+    public static function extract(\cm_info $cm, ?\stored_file $folderfile = null): array {
         $cm = source_material::readable_module($cm->course, $cm->id);
-        $file = self::main_file($cm);
+        $prefix = 'cm' . $cm->id;
+        $name = trim(html_to_text($cm->name, 0));
+        if ($cm->modname === 'folder') {
+            $file = $folderfile;
+            if (
+                !$file || $file->get_contextid() != $cm->context->id || $file->get_component() !== 'mod_folder'
+                || $file->get_filearea() !== 'content' || $file->get_itemid() != 0 || $file->is_external_file()
+                || $file->get_mimetype() !== 'application/pdf'
+            ) {
+                throw new \moodle_exception('folderpdfunavailable', 'mod_aicoach');
+            }
+            $prefix .= 'f' . $file->get_id();
+            $name .= ' — ' . ltrim($file->get_filepath(), '/') . $file->get_filename();
+            $url = \moodle_url::make_pluginfile_url(
+                $cm->context->id,
+                'mod_folder',
+                'content',
+                0,
+                $file->get_filepath(),
+                $file->get_filename()
+            );
+        } else {
+            $file = self::main_file($cm);
+            $url = new \moodle_url('/mod/resource/view.php', ['id' => $cm->id]);
+        }
         if (!$file) {
             throw new diagnostic_exception('pdfunavailable', 'pdf_main_file_unavailable', ['cmid' => $cm->id]);
         }
@@ -66,12 +109,14 @@ final class pdf_source {
         }
         $texts = self::page_texts($file->get_content(), $warnings);
         $passages = [];
-        $name = trim(html_to_text($cm->name, 0));
         foreach ($texts as $number => $text) {
-            $passages['cm' . $cm->id . 'p' . $number] = [
+            if ($folderfile) {
+                $url->set_anchor('page=' . $number);
+            }
+            $passages[$prefix . 'p' . $number] = [
                 'title' => $name . ' — ' . get_string('pdfpage', 'mod_aicoach', $number),
                 'text' => $text,
-                'url' => (new \moodle_url('/mod/resource/view.php', ['id' => $cm->id]))->out(false),
+                'url' => $url->out(false),
                 'revision' => $file->get_contenthash(),
                 'pdftextrepaired' => isset($warnings[$number]),
             ];

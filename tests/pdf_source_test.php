@@ -63,6 +63,104 @@ final class pdf_source_test extends \advanced_testcase {
     }
 
     /**
+     * Select two same-named PDFs by relative path and verify the actual form, citations and learner corpus.
+     */
+    public function test_folder_pdf_selection(): void {
+        global $PAGE, $DB;
+        [$coach] = $this->fixture();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+        $folder = $generator->create_module('folder', ['course' => $coach->course, 'name' => 'Dossier pédagogique']);
+        $cx = \context_module::instance($folder->cmid);
+        $fs = get_file_storage();
+        $record = ['component' => 'mod_folder', 'filearea' => 'content', 'itemid' => 0, 'contextid' => $cx->id];
+        $keys = [];
+        foreach (['Syllabus', 'Cas', 'Corrigé'] as $label) {
+            $file = $fs->create_file_from_string($record + [
+                'filepath' => '/' . $label . '/', 'filename' => 'cours.pdf', 'mimetype' => 'application/pdf',
+            ], pdf_fixture::make([null, 'Document ' . $label]));
+            $keys[$label] = source_selection::key($folder->cmid, hash('sha256', '/' . $label . '/cours.pdf'));
+        }
+        $fs->create_file_from_string($record + ['filepath' => '/', 'filename' => 'notes.txt'], 'Notes');
+        $catalog = source_catalog::list_for_teacher($coach->course);
+        $this->assertCount(3, $catalog[$folder->cmid]['files']);
+        $PAGE->set_context(\context_module::instance($coach->cmid));
+        $PAGE->set_url('/mod/aicoach/prepare.php', ['id' => $coach->cmid]);
+        $checked = [$keys['Syllabus'] => 1, $keys['Cas'] => 1];
+        \mod_aicoach\form\sources::mock_submit(['id' => $coach->cmid, 'sources' => $checked, 'objectives' => 'Objectif']);
+        $form = new \mod_aicoach\form\sources(null, [
+            'cmid' => $coach->cmid, 'catalog' => $catalog, 'sectionnames' => [0 => 'General'],
+        ]);
+        $data = $form->get_data();
+        $this->assertNotNull($data);
+        source_selection::save($coach->cmid, array_keys(array_filter($data->sources)), $data->objectives);
+        $this->assertEqualsCanonicalizing(array_keys($checked), source_selection::selected($coach->cmid));
+        $this->assertStringContainsString('sources[' . $keys['Syllabus'] . ']', $form->render());
+        $preview = question_preview::snapshot($coach->cmid);
+        $this->assertCount(2, $preview['passages']);
+        $this->assertEqualsCanonicalizing(['Document Syllabus', 'Document Cas'], array_column($preview['passages'], 'text'));
+        foreach ($preview['passages'] as $passage) {
+            $label = substr($passage['text'], strlen('Document '));
+            $this->assertStringContainsString($label . '/cours.pdf', $passage['title']);
+            $this->assertStringEndsWith($label . '/cours.pdf#page=2', $passage['url']);
+        }
+        $student = $generator->create_user();
+        $generator->enrol_user($student->id, $coach->course, 'student');
+        $this->setUser($student);
+        $snapshot = \mod_aicoach\local\learner_access::snapshot($coach->cmid);
+        $this->assertSame($preview['passages'], $snapshot['passages']);
+
+        $this->setAdminUser();
+        $file->delete(); // The unselected answer key does not invalidate the learner's attempt.
+        $this->setUser($student);
+        $this->assertSame($snapshot['fingerprint'], \mod_aicoach\local\learner_access::snapshot($coach->cmid)['fingerprint']);
+        $this->setAdminUser();
+        $fs->get_file($cx->id, 'mod_folder', 'content', 0, '/Cas/', 'cours.pdf')->delete();
+        $fs->create_file_from_string($record + [
+            'filepath' => '/Cas/', 'filename' => 'cours.pdf', 'mimetype' => 'application/pdf',
+        ], pdf_fixture::make(['Nouveau cas']));
+        $this->setUser($student);
+        $this->assertNotSame($snapshot['fingerprint'], \mod_aicoach\local\learner_access::snapshot($coach->cmid)['fingerprint']);
+        $this->setAdminUser();
+        $roleid = $DB->get_field('role', 'id', ['shortname' => 'student'], MUST_EXIST);
+        assign_capability('mod/folder:view', CAP_PROHIBIT, $roleid, $cx->id);
+        accesslib_clear_all_caches_for_unit_testing();
+        $this->setUser($student);
+        $this->expectExceptionMessage(get_string('sourceunavailable', 'mod_aicoach'));
+        $this->expectException(\moodle_exception::class);
+        \mod_aicoach\local\learner_access::snapshot($coach->cmid);
+    }
+
+    /**
+     * Reject a whole Folder or a stale file choice without importing other files.
+     */
+    public function test_folder_requires_available_individual_pdf(): void {
+        [$coach] = $this->fixture();
+        $this->setAdminUser();
+        $folder = $this->getDataGenerator()->create_module('folder', ['course' => $coach->course]);
+        $cx = \context_module::instance($folder->cmid);
+        $file = get_file_storage()->create_file_from_string([
+            'component' => 'mod_folder', 'filearea' => 'content', 'itemid' => 0, 'contextid' => $cx->id,
+            'filepath' => '/', 'filename' => 'source.pdf', 'mimetype' => 'application/pdf',
+        ], pdf_fixture::make(['Source approuvée']));
+        $key = source_selection::key($folder->cmid, hash('sha256', '/source.pdf'));
+        source_selection::save($coach->cmid, [$key], 'Objectif');
+        foreach ([$folder->cmid, source_selection::key($folder->cmid, hash('sha256', '/inconnu.pdf'))] as $invalid) {
+            try {
+                source_selection::save($coach->cmid, [$invalid], 'Objectif');
+                $this->fail('Unexpected Folder selection');
+            } catch (\moodle_exception $exception) {
+                $this->assertSame('sourceunavailable', $exception->errorcode);
+            }
+        }
+        $this->assertSame([$key], source_selection::selected($coach->cmid));
+        $file->delete();
+        $this->expectExceptionMessage(get_string('folderpdfunavailable', 'mod_aicoach'));
+        $this->expectException(\moodle_exception::class);
+        question_preview::snapshot($coach->cmid);
+    }
+
+    /**
      * Preserve accents, page order and physical page numbers despite an image-only page.
      */
     public function test_pdf_selection_and_extraction(): void {

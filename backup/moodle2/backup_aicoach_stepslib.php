@@ -43,7 +43,7 @@ class backup_aicoach_activity_structure_step extends backup_activity_structure_s
             'languagelevel', 'coachname', 'completionattempt', 'restorepending', 'teachingmarkers',
         ]);
         $sources = new backup_nested_element('sources');
-        $source = new backup_nested_element('source', ['id'], ['cmid', 'name', 'modname']);
+        $source = new backup_nested_element('source', ['id'], ['cmid', 'name', 'modname', 'filekey']);
         $coach->add_child($sources);
         $sources->add_child($source);
         $coach->set_source_table('aicoach', ['id' => backup::VAR_ACTIVITYID]);

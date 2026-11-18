@@ -380,11 +380,13 @@ $string['retrycoaching'] = 'Réessayer l’analyse de ma réponse';
 $string['savedobjectives'] = 'Objectifs enregistrés :';
 $string['savesources'] = 'Enregistrer et prévisualiser la source d’information';
 $string['scaffoldnotice'] = 'Préparez les sources et les objectifs, puis ouvrez le dialogue socratique. La progression peut être constante, du facile au difficile ou adaptative.';
-$string['selectionhelp'] = 'Sélectionnez au maximum 20 Pages, Livres ou ressources Fichier dont le fichier principal '
-    . 'est un PDF local. Les autres contenus sont affichés à titre indicatif. Limites par PDF : '
+$string['foldernopdfs'] = 'Ce dossier ne contient aucun PDF local disponible pour la sélection.';
+$string['folderpdfunavailable'] = 'Un PDF sélectionné dans un dossier est indisponible. Vérifiez la sélection dans la préparation.';
+$string['selectionhelp'] = 'Sélectionnez jusqu’à 20 sources. Dépliez un Dossier pour choisir ses PDF. '
+    . 'Chaque PDF coché compte pour une source. Limites par PDF : '
     . '5 Mio et 100 pages. Les PDF scannés nécessitent une reconnaissance de texte (OCR) '
     . 'préalable.';
-$string['selectsources'] = 'Sélectionnez au moins une Page, un Livre ou un Fichier PDF.';
+$string['selectsources'] = 'Sélectionnez au moins une Page, un Livre ou un PDF local.';
 $string['sendanswer'] = 'Envoyer ma réponse';
 $string['sessionbusy'] = 'Une opération est déjà en cours pour votre coach. Patientez, puis rechargez la page.';
 $string['sessionchanged'] = 'Les sources, leurs accès ou les paramètres ont changé. Terminez cette tentative puis '

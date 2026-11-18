@@ -25,7 +25,7 @@ Les tests automatisés sont verts. Ils utilisent des réponses IA simulées ; le
 
 ## Prochain jalon proposé : nouvelles sources
 
-1. **Dossier** : choisir les PDF à exploiter et réutiliser leur lecteur.
+1. **Dossier** (#28) : sélection des PDF développée en 0.4.5-dev. [Scénario de validation sur Moodle 5.3](TEACHER_PREVIEW.md#pdf-dans-un-dossier--essai-sur-moodle-53).
 2. **Zone texte et média** : utiliser le texte directement affiché dans le cours.
 3. **Glossaire** : sélectionner les concepts et définitions utiles.
 

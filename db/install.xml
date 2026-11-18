@@ -34,6 +34,7 @@
         <FIELD NAME="id" TYPE="int" NOTNULL="true" SEQUENCE="true" LENGTH="10" />
         <FIELD NAME="aicoachid" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
         <FIELD NAME="cmid" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="filekey" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" DEFAULT="module" />
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id" />
@@ -41,7 +42,7 @@
         <KEY NAME="coursemodule" TYPE="foreign" FIELDS="cmid" REFTABLE="course_modules" REFFIELDS="id" />
       </KEYS>
       <INDEXES>
-        <INDEX NAME="aicoach-cmid" UNIQUE="true" FIELDS="aicoachid, cmid" />
+        <INDEX NAME="aicoach-cmid-filekey" UNIQUE="true" FIELDS="aicoachid, cmid, filekey" />
       </INDEXES>
     </TABLE>
     <TABLE NAME="aicoach_attempts" COMMENT="Per-user attempts and retained summaries">

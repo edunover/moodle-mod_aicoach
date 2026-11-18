@@ -127,3 +127,11 @@ Essais visuels à réaliser sur le site :
 6. Vérifier le thème Boost (zone de défilement interne), un thème à défilement de fenêtre et une fenêtre étroite.
 
 Vérification locale : syntaxe PHP et JavaScript. La vérification visuelle sur une instance Moodle reste à réaliser.
+
+## PDF dans un Dossier — essai sur Moodle 5.3
+
+1. Dans le cours d’essai, créez un Dossier avec trois PDF textuels : un syllabus, une étude de cas et un corrigé. Placez le cas et le corrigé dans deux sous-dossiers avec le même nom de fichier. Donnez au corrigé une phrase témoin distinctive.
+2. Ouvrez la préparation du coach, dépliez le Dossier et cochez uniquement le syllabus et le cas. Enregistrez et rechargez. Vérifiez les deux cases, le texte extrait, les chemins et les numéros de page. La phrase témoin doit être absente du corpus et du contexte envoyé au modèle.
+3. Générez une question. Vérifiez la citation dans la page du PDF indiqué. Avec un compte apprenant inscrit, commencez une tentative puis remplacez le PDF coché par une nouvelle version au même emplacement. La reprise doit signaler le changement. La suppression d’un PDF sélectionné doit demander une révision de la sélection.
+4. Retirez à cet apprenant l’accès au Dossier et vérifiez que le coach bloque la lecture. Rétablissez ensuite l’accès.
+5. Sauvegardez le cours avec le coach et le Dossier, puis restaurez-les dans un nouveau cours. Les deux mêmes chemins doivent être cochés et les liens doivent ouvrir les PDF du cours restauré.

@@ -117,7 +117,20 @@ if ($error !== null) {
     diagnostic_exception::report($error);
     echo html_writer::end_div();
 }
-if (array_diff($selected, array_keys($catalog))) {
+$available = [];
+foreach ($catalog as $source) {
+    if (!$source['supported']) {
+        continue;
+    }
+    if ($source['type'] === 'folder') {
+        foreach (array_keys($source['files']) as $key) {
+            $available[] = source_selection::key($source['cmid'], $key);
+        }
+    } else {
+        $available[] = $source['cmid'];
+    }
+}
+if (array_diff($selected, $available)) {
     echo $OUTPUT->notification(get_string('missingsources', 'mod_aicoach'), 'warning');
 }
 if (!empty($activity->restorepending)) {

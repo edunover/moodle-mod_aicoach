@@ -27,6 +27,38 @@ final class source_selection {
     /** @var int Maximum selected resources. */
     public const MAX_SOURCES = 20;
 
+    /** @var string Database key for a whole Page, Book or File resource. */
+    public const WHOLE_MODULE = 'module';
+
+    /**
+     * Build a portable form key, keeping historical module selections numeric.
+     *
+     * @param int $cmid Course module ID.
+     * @param string $filekey Relative-path digest or WHOLE_MODULE.
+     * @return int|string Selection key.
+     */
+    public static function key(int $cmid, string $filekey): int|string {
+        return $filekey === self::WHOLE_MODULE ? $cmid : 'f' . $cmid . '_' . $filekey;
+    }
+
+    /**
+     * Decode a module selection or a single file inside a Folder.
+     *
+     * @param mixed $key Form or stored selection key.
+     * @return array Course module ID and file key.
+     */
+    public static function decode($key): array {
+        if (is_int($key) || is_string($key)) {
+            if (preg_match('/^[1-9][0-9]*$/D', (string) $key)) {
+                return [(int) $key, self::WHOLE_MODULE];
+            }
+            if (preg_match('/^f([1-9][0-9]*)_([0-9a-f]{64})$/D', (string) $key, $match)) {
+                return [(int) $match[1], $match[2]];
+            }
+        }
+        throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
+    }
+
     /**
      * Load the current activity and enforce teacher access.
      *
@@ -50,17 +82,26 @@ final class source_selection {
      * Get selected resource IDs, including references that have become unavailable.
      *
      * @param int $cmid Coach course module ID.
-     * @return int[] Selected course module IDs.
+     * @return array Selected module and file keys.
      */
     public static function selected(int $cmid): array {
-        global $DB;
         $activity = self::activity($cmid);
-        return array_map('intval', $DB->get_fieldset_select(
-            'aicoach_sources',
-            'cmid',
-            'aicoachid = ?',
-            [$activity->id]
-        ));
+        return self::keys_for_activity($activity->id);
+    }
+
+    /**
+     * Read selection keys for an activity whose caller has already checked access.
+     *
+     * @param int $activityid Activity instance ID.
+     * @return array Selected module and file keys.
+     */
+    public static function keys_for_activity(int $activityid): array {
+        global $DB;
+        $keys = [];
+        foreach ($DB->get_records('aicoach_sources', ['aicoachid' => $activityid], 'id', 'id,cmid,filekey') as $row) {
+            $keys[] = self::key((int) $row->cmid, $row->filekey);
+        }
+        return $keys;
     }
 
     /**
@@ -82,12 +123,16 @@ final class source_selection {
         }
         $catalog = source_catalog::list_for_teacher($activity->course);
         $valid = [];
-        foreach ($ids as $id) {
-            if (filter_var($id, FILTER_VALIDATE_INT) === false || empty($catalog[$id]['supported'])) {
+        foreach ($ids as $key) {
+            [$id, $filekey] = self::decode($key);
+            if (empty($catalog[$id]['supported'])) {
                 throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
             }
-            source_material::readable_module($activity->course, (int) $id);
-            $valid[(int) $id] = (int) $id;
+            $cm = source_material::readable_module($activity->course, $id);
+            if ($cm->modname === 'folder' ? !isset($catalog[$id]['files'][$filekey]) : $filekey !== self::WHOLE_MODULE) {
+                throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
+            }
+            $valid[$key] = (object) ['aicoachid' => $activity->id, 'cmid' => $id, 'filekey' => $filekey];
         }
         $lock = \core\lock\lock_config::get_lock_factory('mod_aicoach')->get_lock('sources_' . $cmid, 5);
         if (!$lock) {
@@ -96,8 +141,8 @@ final class source_selection {
         try {
             $transaction = $DB->start_delegated_transaction();
             $DB->delete_records('aicoach_sources', ['aicoachid' => $activity->id]);
-            foreach ($valid as $id) {
-                $DB->insert_record('aicoach_sources', (object) ['aicoachid' => $activity->id, 'cmid' => $id]);
+            foreach ($valid as $row) {
+                $DB->insert_record('aicoach_sources', $row);
             }
             $DB->update_record('aicoach', (object) [
                 'id' => $activity->id, 'objectives' => $objectives, 'timemodified' => time(), 'restorepending' => null,

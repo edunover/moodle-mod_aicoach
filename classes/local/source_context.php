@@ -163,7 +163,7 @@ final class source_context {
      * @return string Document group.
      */
     private static function document(string $id): string {
-        return preg_match('/^cm[0-9]+/', $id, $match) ? $match[0] : $id;
+        return preg_match('/^cm[0-9]+(?:f[0-9]+)?/', $id, $match) ? $match[0] : $id;
     }
 
     /**

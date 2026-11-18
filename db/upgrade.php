@@ -180,5 +180,21 @@ function xmldb_aicoach_upgrade(int $oldversion): bool {
         }
         upgrade_mod_savepoint(true, 2026111802, 'aicoach');
     }
+    if ($oldversion < 2026111804) {
+        $table = new xmldb_table('aicoach_sources');
+        $field = new xmldb_field('filekey', XMLDB_TYPE_CHAR, '64', null, XMLDB_NOTNULL, null, 'module', 'cmid');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $index = new xmldb_index('aicoach-cmid-filekey', XMLDB_INDEX_UNIQUE, ['aicoachid', 'cmid', 'filekey']);
+        if (!$dbman->index_exists($table, $index)) {
+            $dbman->add_index($table, $index);
+        }
+        $oldindex = new xmldb_index('aicoach-cmid', XMLDB_INDEX_UNIQUE, ['aicoachid', 'cmid']);
+        if ($dbman->index_exists($table, $oldindex)) {
+            $dbman->drop_index($table, $oldindex);
+        }
+        upgrade_mod_savepoint(true, 2026111804, 'aicoach');
+    }
     return true;
 }
