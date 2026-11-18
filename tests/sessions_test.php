@@ -771,7 +771,10 @@ final class sessions_test extends \advanced_testcase {
         $revision = $view['revision'];
         $this->assertSame('retry', $view['turn']['status']);
         $view = $this->progression_action(
-            $activity, $id, 'retry', $this->generator($this->clarification('Quel rôle joue le cron ?'))
+            $activity,
+            $id,
+            'retry',
+            $this->generator($this->clarification('Quel rôle joue le cron ?'))
         );
         $this->assertCount(1, $view['turn']['dialogue']);
         $this->assertEquals(0, $view['turn']['relances']);
@@ -796,11 +799,12 @@ final class sessions_test extends \advanced_testcase {
         $valid = json_decode($this->clarification($question['question']), true);
         $result = session_ai::coach($snapshot, $question, $dialogue, $this->generator(json_encode($valid)));
         $this->assertSame('clarify', $result['move']);
-        foreach ([
+        $cases = [
             ['assessment' => 'correct'], ['assessment' => 'partial'], ['assessment' => 'incorrect'],
             ['question' => ''], ['question' => 'Pourquoi ? Comment ?'], ['quote' => 'Un exemple inventé et absent.'],
             ['move' => 'hint', 'assessment' => 'partial'],
-        ] as $overrides) {
+        ];
+        foreach ($cases as $overrides) {
             try {
                 session_ai::coach($snapshot, $question, $dialogue, $this->generator(json_encode($overrides + $valid)));
                 $this->fail('Invalid or repeated non-clarification accepted.');
@@ -852,7 +856,10 @@ final class sessions_test extends \advanced_testcase {
         [$activity, $page] = $this->fixture();
         $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->generator($this->question($page)));
         $this->progression_action(
-            $activity, $id, 'answer', $this->generator($this->clarification('Quel rôle joue le cron ?'))
+            $activity,
+            $id,
+            'answer',
+            $this->generator($this->clarification('Quel rôle joue le cron ?'))
         );
         $view = $this->progression_action($activity, $id, 'finish', $this->generator());
         $this->assertSame('abandoned', $view['status']);
@@ -902,7 +909,10 @@ final class sessions_test extends \advanced_testcase {
             $this->setUser($student);
             $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->question_at_level($page, 1, $initial));
             $view = $this->progression_action(
-                $activity, $id, 'answer', $this->generator($this->coaching($move, $move === 'hint' ? 'Quel lien ?' : ''))
+                $activity,
+                $id,
+                'answer',
+                $this->generator($this->coaching($move, $move === 'hint' ? 'Quel lien ?' : ''))
             );
             $transition = $view['turn']['teaching']['transition'];
             $this->assertSame(['mode' => $mode, 'current' => $initial, 'state' => 'planned', 'next' => $next], $transition);
@@ -938,7 +948,10 @@ final class sessions_test extends \advanced_testcase {
         $this->setUser($student);
         $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->question_at_level($page, 1, 2));
         $view = $this->progression_action(
-            $activity, $id, 'answer', $this->generator($this->clarification('Question initiale 1 ?'))
+            $activity,
+            $id,
+            'answer',
+            $this->generator($this->clarification('Question initiale 1 ?'))
         );
         $this->assertSame('pending', $view['turn']['teaching']['transition']['state']);
         $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching()));
@@ -981,6 +994,45 @@ final class sessions_test extends \advanced_testcase {
             'move' => 'clarify', 'assessment' => 'notassessed', 'reflection' => 'Imaginez une tâche exécutée chaque nuit.',
             'question' => $question, 'quote' => self::SOURCE,
         ]);
+    }
+
+    /**
+     * Naming the requested tool can complete the question without an unsolicited justification or assistance penalty.
+     */
+    public function test_correct_short_answer_has_no_hidden_criteria(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture(['maxquestions' => 2, 'historymode' => 'full']);
+        $source = 'A Page presents short content on a single page, including on mobile devices.';
+        $DB->set_field('page', 'content', '<p>' . $source . '</p>', ['id' => $page->id]);
+        $question = json_decode($this->question($page, 'Quel outil choisiriez-vous pour un court texte sur téléphone ?'), true);
+        $question['answer'] = 'Page. It keeps a short text on one page and can be read on a phone.';
+        $question['quote'] = $source;
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->generator(json_encode($question)));
+        $answer = json_decode($this->coaching(), true);
+        $answer['reflection'] = 'La page convient à ce contenu court.';
+        $answer['quote'] = $source;
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->once())->method('generate')->with(
+            $this->anything(),
+            $this->anything(),
+            $this->callback(function (string $prompt): bool {
+                $this->assertStringContainsString('Évalue uniquement ce que la question initiale demande explicitement.', $prompt);
+                $this->assertStringContainsString('pas une liste de critères cachés', $prompt);
+                $this->assertStringContainsString('un mot juste isolé ne suffit pas', $prompt);
+                $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+                $this->assertSame('page', $data['dialogue'][0]['answer']);
+                return true;
+            })
+        )->willReturn(json_encode($answer));
+        sessions::act($activity->cmid, $id, 0, 'answer', 'page', $ai);
+        $view = sessions::view($activity->cmid, $id);
+        $this->assertSame('closed', $view['turn']['status']);
+        $this->assertSame('independent', $view['turn']['outcome']);
+        $this->assertEquals(1, $view['answered']);
+        $this->assertEquals(0, $view['turn']['relances']);
+        $messages = \mod_aicoach\local\conversation::messages($view['turns'], 2);
+        $this->assertSame(1, substr_count(implode(' ', array_column($messages, 'text')), '?'));
+        $this->assertSame(0, $DB->get_field('aicoach_turns', 'assisted', ['attemptid' => $id]) + 0);
     }
 
     /**

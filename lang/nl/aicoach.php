@@ -201,6 +201,7 @@ $string['invalidobjectives'] = 'Voer de leerdoelen in. Gebruik zo nodig een kort
 $string['invalidprogression'] = 'Kies een geldige voortgangsmodus.';
 $string['invalidprompt'] = 'De prompt moet tussen 1 en 60.000 bytes bevatten.';
 $string['invalidretentiondays'] = 'Voer een duur van 1 tot 3.650 dagen in.';
+$string['invalidteachingmarkers'] = 'Schakel de didactische indicatoren in of uit.';
 $string['languagelevel'] = 'Taalprofiel van de coach';
 $string['languagelevel_1'] = '1 — 6–10 jaar';
 $string['languagelevel_2'] = '2 — 10–15 jaar';
@@ -395,6 +396,18 @@ $string['summarynotice'] = 'Dit formatieve overzicht behandelt alleen de besprok
 $string['teacherreview'] = 'Voorbeeld voor de leraar: controleer de vraag en het verwachte antwoord. Een '
     . 'overeenkomend citaat bevestigt de bron, niet de didactische juistheid. Er heeft geen '
     . 'beoordeling van een lerende plaatsgevonden.';
+$string['teachingapplied'] = 'Volgende vraag: {$a->change} ({$a->current}/3 → {$a->next}/3) · Opbouw: {$a->mode}';
+$string['teachingchangedown'] = 'lager niveau';
+$string['teachingchangesame'] = 'zelfde niveau';
+$string['teachingchangeup'] = 'hoger niveau';
+$string['teachingend'] = 'Poging beëindigd: geen volgende vraag.';
+$string['teachingmarkers'] = 'Didactische indicatoren tonen';
+$string['teachingmarkers_help'] = 'Toont de moeilijkheid en het taalprofiel van elke vraag, gevolgd door het geplande of '
+    . 'toegepaste niveau van de volgende vraag. Alleen leraren en beheerders met het recht om '
+    . 'resultaten te bekijken zien deze indicatoren. De instelling geldt vanaf de volgende weergave en '
+    . 'verandert de dialoog of beoordeling niet.';
+$string['teachingplanned'] = 'Volgende vraag gepland: {$a->change} ({$a->current}/3 → {$a->next}/3) · Opbouw: {$a->mode}';
+$string['teachingquestion'] = 'Moeilijkheid: {$a->difficulty} · Taal: {$a->language}';
 $string['toomanysources'] = 'Selecteer maximaal 20 bronnen.';
 $string['type'] = 'Type';
 $string['unsupported'] = 'Deze inhoud wordt niet ondersteund';
@@ -402,17 +415,3 @@ $string['workingretention'] = 'Uitwisselingen die nodig zijn om te hervatten wor
     . '{$a} dagen zonder uitwisseling. Na afloop geldt de bewaarmodus van de activiteit. '
     . 'Aanvragen aan de provider en logboeken vallen onder het AI-beleid van Moodle.';
 $string['youranswer'] = 'Uw antwoord';
-
-$string['teachingmarkers'] = 'Didactische indicatoren tonen';
-$string['teachingmarkers_help'] = 'Toont de moeilijkheid en het taalprofiel van elke vraag, gevolgd door het geplande of '
-    . 'toegepaste niveau van de volgende vraag. Alleen leraren en beheerders met het recht om '
-    . 'resultaten te bekijken zien deze indicatoren. De instelling geldt vanaf de volgende weergave en '
-    . 'verandert de dialoog of beoordeling niet.';
-$string['invalidteachingmarkers'] = 'Schakel de didactische indicatoren in of uit.';
-$string['teachingquestion'] = 'Moeilijkheid: {$a->difficulty} · Taal: {$a->language}';
-$string['teachingplanned'] = 'Volgende vraag gepland: {$a->change} ({$a->current}/3 → {$a->next}/3) · Opbouw: {$a->mode}';
-$string['teachingapplied'] = 'Volgende vraag: {$a->change} ({$a->current}/3 → {$a->next}/3) · Opbouw: {$a->mode}';
-$string['teachingchangesame'] = 'zelfde niveau';
-$string['teachingchangeup'] = 'hoger niveau';
-$string['teachingchangedown'] = 'lager niveau';
-$string['teachingend'] = 'Poging beëindigd: geen volgende vraag.';

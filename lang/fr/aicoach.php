@@ -206,6 +206,7 @@ $string['invalidobjectives'] = 'Précisez les objectifs pédagogiques et raccour
 $string['invalidprogression'] = 'Choisissez une progression valide.';
 $string['invalidprompt'] = 'Le texte transmis doit contenir entre 1 et 60000 octets.';
 $string['invalidretentiondays'] = 'Saisissez une durée de 1 à 3 650 jours.';
+$string['invalidteachingmarkers'] = 'Activez ou désactivez les repères pédagogiques.';
 $string['languagelevel'] = 'Profil de langage du coach';
 $string['languagelevel_1'] = '1 — 6–10 ans';
 $string['languagelevel_2'] = '2 — 10–15 ans';
@@ -398,6 +399,19 @@ $string['summarynotice'] = 'Ce bilan formatif concerne uniquement les questions 
 $string['teacherreview'] = 'Prévisualisation enseignant : relisez la question et les éléments de réponse. La présence '
     . 'de la citation confirme la source, pas la justesse pédagogique. Aucune évaluation '
     . 'd’apprenant n’a eu lieu.';
+$string['teachingapplied'] = 'Question suivante : {$a->change} ({$a->current}/3 → {$a->next}/3) · Progression : {$a->mode}';
+$string['teachingchangedown'] = 'niveau inférieur';
+$string['teachingchangesame'] = 'maintien du niveau';
+$string['teachingchangeup'] = 'niveau supérieur';
+$string['teachingend'] = 'Fin de tentative : aucune question suivante.';
+$string['teachingmarkers'] = 'Afficher les repères pédagogiques';
+$string['teachingmarkers_help'] = 'Affiche la difficulté et le profil de langage utilisés pour chaque question, puis le niveau '
+    . 'prévu ou appliqué à la question suivante. Visible uniquement par les enseignants et '
+    . 'administrateurs disposant du droit de consulter les résultats. Ce réglage prend effet dès le '
+    . 'prochain affichage et ne modifie ni le dialogue ni son évaluation.';
+$string['teachingplanned'] = 'Prochaine question prévue : {$a->change} ({$a->current}/3 → {$a->next}/3) · Progression : '
+    . '{$a->mode}';
+$string['teachingquestion'] = 'Difficulté : {$a->difficulty} · Langage : {$a->language}';
 $string['toomanysources'] = 'Sélectionnez au maximum 20 sources.';
 $string['type'] = 'Type';
 $string['unsupported'] = 'Ce contenu n’est pas pris en charge';
@@ -405,18 +419,3 @@ $string['workingretention'] = 'Les échanges nécessaires à la reprise sont con
     . 'jours sans échange. Après la fin, la conservation suit le réglage de l’activité. Les '
     . 'appels au fournisseur et ses journaux suivent la politique IA Moodle.';
 $string['youranswer'] = 'Votre réponse';
-
-$string['teachingmarkers'] = 'Afficher les repères pédagogiques';
-$string['teachingmarkers_help'] = 'Affiche la difficulté et le profil de langage utilisés pour chaque question, puis le niveau '
-    . 'prévu ou appliqué à la question suivante. Visible uniquement par les enseignants et '
-    . 'administrateurs disposant du droit de consulter les résultats. Ce réglage prend effet dès le '
-    . 'prochain affichage et ne modifie ni le dialogue ni son évaluation.';
-$string['invalidteachingmarkers'] = 'Activez ou désactivez les repères pédagogiques.';
-$string['teachingquestion'] = 'Difficulté : {$a->difficulty} · Langage : {$a->language}';
-$string['teachingplanned'] = 'Prochaine question prévue : {$a->change} ({$a->current}/3 → {$a->next}/3) · Progression : '
-    . '{$a->mode}';
-$string['teachingapplied'] = 'Question suivante : {$a->change} ({$a->current}/3 → {$a->next}/3) · Progression : {$a->mode}';
-$string['teachingchangesame'] = 'maintien du niveau';
-$string['teachingchangeup'] = 'niveau supérieur';
-$string['teachingchangedown'] = 'niveau inférieur';
-$string['teachingend'] = 'Fin de tentative : aucune question suivante.';

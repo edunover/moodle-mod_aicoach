@@ -284,5 +284,4 @@ final class conversation_test extends \advanced_testcase {
             $this->assertStringContainsString(get_string('teachingend', 'mod_aicoach'), $html);
         }
     }
-
 }

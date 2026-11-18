@@ -192,6 +192,7 @@ $string['invalidobjectives'] = 'Enter the learning objectives, using a shorter t
 $string['invalidprogression'] = 'Choose a valid progression mode.';
 $string['invalidprompt'] = 'The prompt must contain between 1 and 60000 bytes.';
 $string['invalidretentiondays'] = 'Enter a duration from 1 to 3,650 days.';
+$string['invalidteachingmarkers'] = 'Enable or disable the teaching indicators.';
 $string['languagelevel'] = 'Coach language profile';
 $string['languagelevel_1'] = '1 — Ages 6–10';
 $string['languagelevel_2'] = '2 — Ages 10–15';
@@ -374,6 +375,18 @@ $string['summarynotice'] = 'This formative summary covers only the questions add
     . 'distinct from success without follow-ups. It is not a certification.';
 $string['teacherreview'] = 'Teacher preview: review the question and expected answer. A matching quotation confirms '
     . 'its source, not its educational accuracy. No learner assessment has taken place.';
+$string['teachingapplied'] = 'Next question: {$a->change} ({$a->current}/3 → {$a->next}/3) · Progression: {$a->mode}';
+$string['teachingchangedown'] = 'lower level';
+$string['teachingchangesame'] = 'same level';
+$string['teachingchangeup'] = 'higher level';
+$string['teachingend'] = 'Attempt ended: no next question.';
+$string['teachingmarkers'] = 'Show teaching indicators';
+$string['teachingmarkers_help'] = 'Shows the difficulty and language profile used for each question, followed by the planned or '
+    . 'applied level for the next question. Only teachers and administrators with permission to view '
+    . 'reports can see these indicators. The setting applies on the next display and does not change '
+    . 'the dialogue or its assessment.';
+$string['teachingplanned'] = 'Next question planned: {$a->change} ({$a->current}/3 → {$a->next}/3) · Progression: {$a->mode}';
+$string['teachingquestion'] = 'Difficulty: {$a->difficulty} · Language: {$a->language}';
 $string['toomanysources'] = 'Select no more than 20 sources.';
 $string['type'] = 'Type';
 $string['unsupported'] = 'This content is not supported';
@@ -381,17 +394,3 @@ $string['workingretention'] = 'Exchanges needed to resume are stored temporarily
     . 'exchange. After completion, the activity retention setting applies. Provider requests '
     . 'and logs follow Moodle’s AI policy.';
 $string['youranswer'] = 'Your answer';
-
-$string['teachingmarkers'] = 'Show teaching indicators';
-$string['teachingmarkers_help'] = 'Shows the difficulty and language profile used for each question, followed by the planned or '
-    . 'applied level for the next question. Only teachers and administrators with permission to view '
-    . 'reports can see these indicators. The setting applies on the next display and does not change '
-    . 'the dialogue or its assessment.';
-$string['invalidteachingmarkers'] = 'Enable or disable the teaching indicators.';
-$string['teachingquestion'] = 'Difficulty: {$a->difficulty} · Language: {$a->language}';
-$string['teachingplanned'] = 'Next question planned: {$a->change} ({$a->current}/3 → {$a->next}/3) · Progression: {$a->mode}';
-$string['teachingapplied'] = 'Next question: {$a->change} ({$a->current}/3 → {$a->next}/3) · Progression: {$a->mode}';
-$string['teachingchangesame'] = 'same level';
-$string['teachingchangeup'] = 'higher level';
-$string['teachingchangedown'] = 'lower level';
-$string['teachingend'] = 'Attempt ended: no next question.';

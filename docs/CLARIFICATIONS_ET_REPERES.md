@@ -19,6 +19,12 @@ le coach conserve sa démarche socratique : approfondissement, reformulation ou 
 La classification reste une décision du modèle. Les tests simulés vérifient son traitement par le plugin,
 pas la pertinence sémantique de chaque réponse d’un fournisseur réel.
 
+Le coach évalue uniquement la demande explicite de la question initiale. Si la question demande de nommer
+un outil Moodle, « page » peut constituer une réponse complète. Il valide alors immédiatement, sans ajouter
+une demande d’avantage ou de justification présente uniquement dans le corrigé privé. Une question demandant
+explicitement un raisonnement continue à nécessiter ce raisonnement. Les objectifs supplémentaires appartiennent
+à une nouvelle question initiale, avec son propre compteur. Le prompt ne doit pas créer de critères cachés.
+
 Le contrat `move=clarify, assessment=notassessed` ne consomme pas de relance et ne modifie pas l’évaluation précédente,
 le compteur de questions ou la progression. Il reste possible avec zéro relance autorisée ou après la dernière relance.
 Une réussite précédée uniquement de précisions de contexte reste sans aide pédagogique.
@@ -58,6 +64,7 @@ Les bilans conservés suivent le même réglage d’affichage et la même politi
 | Test | Entrées / scénario | Résultat attendu |
 | --- | --- | --- |
 | `sessions_test::test_context_examples_do_not_spend_followups` | FR/NL/EN ; zéro relance ; deux demandes de contexte, puis réponse correcte | Toujours question 1 ; zéro relance ; pas d’évaluation prématurée ; réussite sans aide |
+| `test_correct_short_answer_has_no_hidden_criteria` | Question de choix d’outil ; réponse « page » ; corrigé privé plus détaillé ; décision correcte simulée | Consigne contre les critères cachés dans le prompt ; question clôturée ; zéro relance ; réussite sans aide ; aucune deuxième question |
 | `test_clarification_preserves_assessment_and_adaptive_evidence` | Niveau 2 adaptatif ; indice ; clarification à la limite ; réussite, puis deux réussites sans aide | Aide conservée ; difficultés 2, 2, 2, 3 |
 | `test_clarification_retry_is_revision_safe` | Erreur fournisseur ; reprise ; ancien numéro de révision | Texte conservé une fois ; zéro relance consommée ; ancien formulaire rejeté sans appel IA |
 | `test_clarification_contract_and_question_repeat` | Clarify neutre avec citation ; évaluations correct/partial/incorrect ; deux questions ; citation absente ; répétition avec hint | Seul le contrat neutre valide peut reprendre la question ; autres cas rejetés |
