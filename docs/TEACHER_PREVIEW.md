@@ -62,7 +62,7 @@ La réponse Astra visible dans la capture du 16 novembre a été retranscrite da
 
 ## Limites de cette version
 
-Maximum 20 sources, 100 passages et 40 000 octets de corpus sérialisé. Les chapitres masqués et leurs sous-chapitres sont toujours exclus. Les chapitres vides sont ignorés ; un Livre sans texte exploitable est refusé. Les PDF locaux des ressources Fichier sont lus sur le serveur. Les autres fichiers, médias et pages externes ne sont pas téléchargés. Les filtres dynamiques ne sont pas exécutés ; vérifier notamment les contenus multilingues dans la prévisualisation.
+Maximum 20 sources. Depuis la 0.4.4-dev, les plafonds initiaux sont de 1 000 passages indexés et 500 000 octets de corpus sérialisé, réglables par l’administrateur. Le contexte transmis pour une question est plafonné séparément à 16 000 octets par défaut. Voir [Sources volumineuses](SOURCES_VOLUMINEUSES.md). Les chapitres masqués et leurs sous-chapitres sont toujours exclus. Les chapitres vides sont ignorés ; un Livre sans texte exploitable est refusé. Les PDF locaux des ressources Fichier sont lus sur le serveur. Les autres fichiers, médias et pages externes ne sont pas téléchargés. Les filtres dynamiques ne sont pas exécutés ; vérifier notamment les contenus multilingues dans la prévisualisation.
 
 La préparation utilise les droits de l’enseignant connecté. Elle ne constitue pas une autorisation de transmettre ces mêmes contenus à un apprenant. Le parcours apprenant utilise ses propres droits à chaque requête.
 
@@ -81,7 +81,7 @@ Le propriétaire a confirmé un essai manuel réussi de la 0.2.2 sur Moodle 5.3 
    Cocher le PDF, enregistrer et comparer le texte avec le document. Vérifier les numéros des pages et le lien vers la ressource.
    Les pages sans texte sont ignorées, sans décaler les numéros suivants. Vérifier l’ordre de lecture, notamment pour les colonnes.
 4. Essayer un PDF entièrement scanné : message demandant un OCR préalable. Essayer un PDF chiffré, endommagé, supérieur à 5 Mio
-   ou 100 pages : refus explicite. Un corpus dépassant 40 000 octets/100 passages est refusé, jamais tronqué.
+   ou 100 pages : refus explicite. Un corpus dépassant les plafonds configurés est refusé avec les mesures observées, jamais tronqué.
 5. Remplacer le PDF dans un autre onglet après la prévisualisation : l’ancien bouton de génération doit refuser l’appel IA.
 6. Vérifier qu’un fichier HTML avec un PDF secondaire n’est pas proposé comme PDF, qu’un PDF supprimé n’est plus lisible et que
    le retrait du droit `mod/resource:view` bloque l’extraction. Les fichiers référencés dans un dépôt externe ne sont pas extraits.

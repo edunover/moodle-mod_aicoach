@@ -1,6 +1,39 @@
 # Vérifications des 16 au 18 novembre 2026
 
 
+## Préparation 0.4.4-dev : corpus volumineux et sélection de contexte
+
+Validation du 18 novembre 2026, build `2026111803`.
+Commit fonctionnel testé : `37ad5bd58a2f2f13b45f6606e6e1552f8cbb262d`.
+[Exécution GitHub Actions 44341766546](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44341766546).
+Les 14 jobs passent : **226 tests PHPUnit dans chacune des 13 combinaisons Moodle/PHP**,
+soit 2 938 exécutions, et **19 scénarios navigateur** (40,5 s).
+La syntaxe, les standards Moodle, PHPDoc et la structure passent aussi sur toute la matrice.
+
+| Moodle installé | PHP testé | Assertions par exécution PHPUnit |
+| --- | --- | ---: |
+| 4.5.16+ | 8.1.34, 8.2.35, 8.3.36 | 4 241 |
+| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 4 664 |
+| 5.1.9+ | 8.2.35, 8.3.36, 8.4.27 | 4 664 |
+| 5.2.5+ | 8.3.36, 8.4.27 | 4 664 |
+| 5.3.1+ | 8.3.36, 8.4.27 | 4 664 |
+
+Base PostgreSQL 17.12. Les versions exactes sont celles observées dans les journaux de cette exécution.
+Les 12 nouvelles méthodes et les deux tests de limites adaptés sont décrits dans
+[SOURCES_VOLUMINEUSES.md](SOURCES_VOLUMINEUSES.md), avec leurs entrées et résultats attendus.
+
+Contrôles locaux : syntaxe de 128 fichiers PHP ; 13 contrôles de politiques ; sept vérifications ciblées
+sur la reconstruction UTF-8, les trois budgets, la rotation et les grands PDF ; parité de 274 clés FR/NL/EN
+et de leurs variables ; syntaxe JavaScript, schéma XML, icônes identiques et `git diff --check`.
+
+Les tests IA utilisent des réponses simulées et ne consomment pas de crédit API. Ils prouvent le bornage,
+les vérifications de citations, les transitions, les droits et la compatibilité des anciennes références.
+La pertinence pédagogique des extraits et questions, ainsi que les nouveaux panneaux dans le thème du site,
+restent à vérifier manuellement. Aucun index sémantique ni traduction des objectifs n’est ajouté.
+Le texte complet reste disponible, mais une courte tentative ne garantit pas la couverture de toutes les notions.
+Les mises à jour documentaires postérieures à ce commit ne changent pas les fichiers applicatifs testés.
+
+
 ## Préparation 0.4.3-dev : précisions, critères explicites et repères pédagogiques
 
 Validation du 18 novembre 2026, build `2026111802`.

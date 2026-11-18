@@ -1,80 +1,57 @@
-# Développement prévu
+# Feuille de route du Coach IA
 
-## 0 — Socle validé (0.1.0-dev)
+État au 18 novembre 2026. Le périmètre reste une activité de coaching socratique fondée sur les sources choisies dans le cours. La priorité suivante est l’élargissement des sources. Le plan de questionnement par notions a été écarté par le propriétaire ; il ne fait pas partie du travail prévu.
 
-Structure, configuration, inventaire enseignant, adaptateur IA natif, règles pures et tests. La CI valide 13 combinaisons Moodle/PHP de Moodle 4.5 LTS à 5.3 LTS, avec 25 tests par combinaison. Voir [le rapport de validation](VALIDATION.md) pour les résultats et leur portée.
+## Disponible dans les préparations livrées
 
-## 1 — Sources et question de prévisualisation (0.2.0-dev)
+- Sources Page, Livre et Fichier PDF, texte vérifié, citations et contrôles des droits du lecteur.
+- Conversation continue, une question à la fois, relances réglables, tentatives et reprise après interruption.
+- Styles de chat, CSS personnalisé et nom du coach choisi par l’enseignant.
+- Interface FR/NL/EN, quatre profils de langage et valeur par défaut administrateur.
+- Difficulté initiale et progressions constante, croissante et adaptative (0.4.1-dev).
+- Rapports enseignant, bilans et export CSV avec paramètres et difficulté par question.
+- Achèvement natif après une tentative complète, indépendamment du résultat.
+- Sauvegarde/restauration, duplication et import avec remappage des sources ; les dialogues individuels ne sont pas transférés.
+- Conservation réglable, purge, export et suppression via la Privacy API ; les journaux du sous-système IA natif suivent leurs propres règles.
 
-- Choix des Pages, Livres et Fichiers PDF du cours, enregistrés par activité : implémenté.
-- Extraction, prévisualisation, empreintes et contrôles des droits du lecteur courant : implémenté.
-- Objectifs saisis par l’enseignant, génération d’une question, réponse attendue et citation vérifiée : implémenté. La proposition automatique d’objectifs reste à développer.
-- Tests automatisés : 53 tests par combinaison, 13 combinaisons réussies. Sélection inter-cours refusée, suppression de sources, contenus masqués/restreints, limites de volume, formulaires, migration et génération simulée. Voir [le rapport](VALIDATION.md).
-- Essais manuels avec OpenAI réalisés par le propriétaire ; évaluation systématique de la qualité pédagogique encore à compléter.
+« Disponible » désigne les versions de développement livrées pour les essais. L’intégration des PR dans la branche principale et la publication suivent leur propre cycle.
 
-La préparation est réservée à l’enseignant. Avant ouverture du parcours apprenant, chaque extraction devra réévaluer ses propres droits : un apprenant ne peut recevoir aucun contenu qu’il n’est pas autorisé à lire.
+## Préparé, à confirmer avec un fournisseur réel
 
-## 2 — Premier parcours apprenant socratique (0.3.0-dev)
+- 0.4.3-dev : demandes de précision neutres, critères limités à la question explicitement posée, repères pédagogiques réservés au personnel autorisé. [Détail](CLARIFICATIONS_ET_REPERES.md), PR #23.
+- 0.4.4-dev : corpus élargi, plafonds administrateur et sélection locale de contexte pour chaque question. [Détail](SOURCES_VOLUMINEUSES.md), PR #24.
 
-Le parcours permet de démarrer et reprendre une tentative, répondre à une seule question, puis recevoir une intervention
-choisie après analyse de la réponse : approfondissement, reformulation, indice ou passage à la question suivante.
-Le tuteur dispose d’un nombre configurable de relances par question initiale (0 à 10, défaut 3 depuis 0.3.1). Le bilan distingue réussite sans relance,
-avec aide, à retravailler et non évaluée. Le corrigé privé n’est pas transmis à la page apprenant.
+Les tests automatisés sont verts. Ils utilisent des réponses IA simulées ; les essais manuels vérifient la qualité réelle du coaching.
 
-Les tentatives persistantes, verrous, contrôles de révision et reprise après panne protègent les réponses et les compteurs.
-Les droits propres à l’apprenant et les empreintes des sources sont revérifiés. La progression constante est disponible ;
-les modes croissant et adaptatif sont explicitement refusés dans ce premier parcours.
+## Prochain jalon proposé : nouvelles sources
 
-Les trois modes de conservation, leur durée, la purge planifiée et les exports/suppressions Privacy API accompagnent
-les données persistantes. Les échanges d’une tentative en cours sont conservés temporairement pour permettre la reprise,
-y compris en mode sans historique ; ils sont alors effacés à la fin. Les journaux natifs core_ai restent indépendants.
-Voir [le parcours et les essais manuels](LEARNER_SESSION.md) et [la confidentialité](PRIVACY.md).
+1. **Dossier** : choisir les PDF à exploiter et réutiliser leur lecteur.
+2. **Zone texte et média** : utiliser le texte directement affiché dans le cours.
+3. **Glossaire** : sélectionner les concepts et définitions utiles.
 
-La 0.3.1 ajoute le fil continu de messagerie, supprime le commentaire doublé et clarifie le champ de réponse obligatoire.
+Chaque nouveau lecteur doit couvrir l’extraction, les droits, les révisions, les citations, les messages FR/NL/EN et les références lors d’une sauvegarde/restauration. La matrice de compatibilité Moodle 4.5 à 5.3 et PHP compatibles reste obligatoire.
 
-La 0.3.0 inclut aussi la restauration de la position et des panneaux de préparation après soumission,
-et le pictogramme de robot « Assistant IA ». Les essais automatiques utilisent un fournisseur simulé ; la qualité
-des relances avec un modèle réel et l’interface restent à vérifier sur une instance Moodle.
+## Sources suivantes à prioriser
 
-## 3 — Progressions et suivi pédagogique
+- Documents Word DOCX et présentations PowerPoint PPTX.
+- Contenus pédagogiques des Leçons.
+- Ressources URL pointant vers une page ou un document exploitable.
+- H5P, avec une liste progressive de types de contenus pris en charge.
+- Pages Wiki, fiches de Base de données et contributions Forum explicitement sélectionnées.
+- Paquets SCORM et IMS Content, selon les structures lisibles.
+- Transcriptions ou sous-titres audio/vidéo déjà disponibles ; la transcription automatique n’est pas incluse dans ce premier périmètre.
 
-- Progressions croissante et adaptative reliées au parcours persistant en 0.4.1-dev : voir [les règles et tests](PROGRESSION.md).
-- Tester les décisions pédagogiques sur un corpus relu : compréhension partielle, erreurs, demandes de corrigé.
-- Affiner les indices et le bilan à partir des essais réels ; ne pas déclarer acquise une notion non interrogée.
-- Structurer la couverture des objectifs et le bilan par notion, au-delà du bilan actuel par question.
-- Ajouter les informations de consommation disponibles via le sous-système IA natif.
+Ces cartes définissent un travail à cadrer. Elles n’engagent pas encore une version de livraison.
 
-## 4 — Intégration Moodle à compléter
+## Autres travaux restant à traiter
 
-- Rapport enseignant, groupes imposés et capacités, export CSV : implémentés en 0.3.6-dev. Résultats et export confirmés fonctionnels par le propriétaire le 17 novembre 2026.
-- Sauvegarde/restauration et import des paramètres et sources : préparés en 0.4.0-dev, sans données individuelles.
-- Achèvement après une tentative complète : préparé en 0.3.8-dev. Une éventuelle intégration au carnet de notes reste distincte.
-- Étendre les sources au-delà des Pages, Livres et Fichiers PDF après validation de leurs droits d’accès.
+- Suivi de consommation à partir des données réellement disponibles dans le sous-système IA natif.
+- Tests dans une instance Moodle complète : parcours natifs, clavier, focus, lecteur d’écran, mobile et thèmes ; scénarios Behat lorsque pertinents.
+- Validation pédagogique relue avec fournisseur réel en FR/NL/EN : réponses exactes courtes, erreurs, précisions, demandes de corrigé et profils de langage.
+- Guides enseignant et administrateur à jour en FR/NL/EN.
 
-## 5 — Validation et bêta
+La proposition automatique d’objectifs et une éventuelle intégration au carnet de notes ne sont pas planifiées. Les productions d’apprenants et les corrigés cachés ne deviennent pas automatiquement des sources autorisées.
 
-- Behat : clavier, focus, messages d'erreur, affichage mobile.
-- Relecture humaine d'un corpus de questions, réponses plausibles, erreurs et tentatives d'injection.
-- Essais contrôlés avec fournisseur réel, explicitement séparés de la CI.
-- Documentation enseignant/administrateur, langues FR/NL/EN, tests de mise à jour et désinstallation.
+## Validation
 
-Les PDF locaux des ressources Fichier sont déjà extraits. Les H5P, SCORM, vidéos et ressources externes restent à développer. Aucun moteur d'analyse universel n'est annoncé.
-
-## Priorités après les essais de 0.3.6
-
-1. Préparer les quatre profils de langage, avec migration et conservation de l’historique (0.3.7).
-2. Activer les progressions croissante et adaptative dans les tentatives persistantes.
-3. Sauvegarder/restaurer et dupliquer une activité en remappant ses sources et ses données utilisateur facultatives.
-4. Valider manuellement l’achèvement formatif préparé en 0.3.8 ; décider séparément de l’utilité d’une note.
-5. Étendre les sources et le suivi de consommation, puis compléter l’accessibilité et les essais pédagogiques avant bêta.
-
-## Jalon validé le 17 novembre 2026 : achèvement automatique
-
-La prochaine préparation ajoute une seule règle native : avoir terminé au moins une tentative, indépendamment
-de la justesse des réponses. Les tentatives arrêtées, expirées ou interrompues ne comptent pas. Les profils de
-langage préparés en 0.3.7 sont inclus ; les progressions et sauvegardes/restaurations restent les jalons suivants.
-
-## Préparation 0.4.1 : progression des questions
-
-Les trois modes fonctionnent dans les tentatives ; le détail enseignant et le CSV montrent la difficulté de chaque question.
-Les prochaines validations portent sur la qualité pédagogique avec le modèle réel et la couverture des objectifs par notion.
+La préparation 0.4.4-dev passe 226 tests PHPUnit sur 13 combinaisons Moodle/PHP et 19 scénarios navigateur. Voir [les résultats](VALIDATION.md), [la matrice](TESTING.md) et [les essais de sources volumineuses](SOURCES_VOLUMINEUSES.md).
