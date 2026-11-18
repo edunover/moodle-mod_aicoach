@@ -154,6 +154,8 @@ $string['extractionnotice'] = 'Vérifiez le texte ci-dessous avant la générati
     . 'sont pas téléchargés et les filtres dynamiques ne sont pas exécutés. Cette '
     . 'prévisualisation utilise vos propres droits d’accès.';
 $string['finishattempt'] = 'Terminer cette tentative maintenant';
+$string['foldernopdfs'] = 'Ce dossier ne contient aucun PDF local disponible pour la sélection.';
+$string['folderpdfunavailable'] = 'Un PDF sélectionné dans un dossier est indisponible. Vérifiez la sélection dans la préparation.';
 $string['generatedquestion'] = 'Question générée';
 $string['generatequestion'] = 'Générer une question à partir du texte vérifié';
 $string['generationnotice'] = 'La génération transmet les objectifs enregistrés et les extraits sélectionnés ci-dessous au '
@@ -380,8 +382,6 @@ $string['retrycoaching'] = 'Réessayer l’analyse de ma réponse';
 $string['savedobjectives'] = 'Objectifs enregistrés :';
 $string['savesources'] = 'Enregistrer et prévisualiser la source d’information';
 $string['scaffoldnotice'] = 'Préparez les sources et les objectifs, puis ouvrez le dialogue socratique. La progression peut être constante, du facile au difficile ou adaptative.';
-$string['foldernopdfs'] = 'Ce dossier ne contient aucun PDF local disponible pour la sélection.';
-$string['folderpdfunavailable'] = 'Un PDF sélectionné dans un dossier est indisponible. Vérifiez la sélection dans la préparation.';
 $string['selectionhelp'] = 'Sélectionnez jusqu’à 20 sources. Dépliez un Dossier pour choisir ses PDF. '
     . 'Chaque PDF coché compte pour une source. Limites par PDF : '
     . '5 Mio et 100 pages. Les PDF scannés nécessitent une reconnaissance de texte (OCR) '

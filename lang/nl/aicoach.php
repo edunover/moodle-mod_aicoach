@@ -149,6 +149,8 @@ $string['extractionnotice'] = 'Controleer de onderstaande tekst voordat u een vr
     . 'worden niet gelezen. Externe bestanden worden niet gedownload en dynamische filters '
     . 'worden niet uitgevoerd. Dit voorbeeld gebruikt uw eigen toegangsrechten.';
 $string['finishattempt'] = 'Deze poging nu beëindigen';
+$string['foldernopdfs'] = 'Deze map bevat geen lokale pdf-bestanden die u kunt selecteren.';
+$string['folderpdfunavailable'] = 'Een geselecteerd pdf-bestand in een map is niet beschikbaar. Controleer de bronselectie.';
 $string['generatedquestion'] = 'Gegenereerde vraag';
 $string['generatequestion'] = 'Een vraag genereren op basis van de gecontroleerde tekst';
 $string['generationnotice'] = 'Bij de generatie worden de opgeslagen leerdoelen en de hieronder geselecteerde fragmenten '
@@ -375,8 +377,6 @@ $string['retrycoaching'] = 'Mijn antwoord opnieuw laten analyseren';
 $string['savedobjectives'] = 'Opgeslagen leerdoelen:';
 $string['savesources'] = 'Opslaan en de informatiebron bekijken';
 $string['scaffoldnotice'] = 'Bereid bronnen en doelen voor en open daarna het socratische gesprek. De voortgang kan constant, van makkelijk naar moeilijk of adaptief zijn.';
-$string['foldernopdfs'] = 'Deze map bevat geen lokale pdf-bestanden die u kunt selecteren.';
-$string['folderpdfunavailable'] = 'Een geselecteerd pdf-bestand in een map is niet beschikbaar. Controleer de bronselectie.';
 $string['selectionhelp'] = 'Selecteer maximaal 20 bronnen. Klap een map open om afzonderlijke pdf-bestanden te kiezen. '
     . 'Elk geselecteerd pdf-bestand telt als één bron. Elk pdf-bestand is '
     . 'beperkt tot 5 MiB en 100 pagina’s. Gescande PDF’s vereisen vooraf optische '

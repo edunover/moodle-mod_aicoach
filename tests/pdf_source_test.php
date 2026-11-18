@@ -67,7 +67,7 @@ final class pdf_source_test extends \advanced_testcase {
      */
     public function test_folder_pdf_selection(): void {
         global $PAGE, $DB;
-        [$coach] = $this->fixture();
+        [$coach, , , $teacher] = $this->fixture();
         $this->setAdminUser();
         $generator = $this->getDataGenerator();
         $folder = $generator->create_module('folder', ['course' => $coach->course, 'name' => 'Dossier pédagogique']);
@@ -82,6 +82,7 @@ final class pdf_source_test extends \advanced_testcase {
             $keys[$label] = source_selection::key($folder->cmid, hash('sha256', '/' . $label . '/cours.pdf'));
         }
         $fs->create_file_from_string($record + ['filepath' => '/', 'filename' => 'notes.txt'], 'Notes');
+        $this->setUser($teacher);
         $catalog = source_catalog::list_for_teacher($coach->course);
         $this->assertCount(3, $catalog[$folder->cmid]['files']);
         $PAGE->set_context(\context_module::instance($coach->cmid));
@@ -104,6 +105,28 @@ final class pdf_source_test extends \advanced_testcase {
             $this->assertStringContainsString($label . '/cours.pdf', $passage['title']);
             $this->assertStringEndsWith($label . '/cours.pdf#page=2', $passage['url']);
         }
+
+        \core_ai\manager::user_policy_accepted($teacher->id, \context_module::instance($coach->cmid)->id);
+        $target = \mod_aicoach\local\source_context::select($preview['passages'], $preview['objectives'])['targetid'];
+        $token = question_preview::issue_token($coach->cmid, $preview['fingerprint']);
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->once())->method('generate')->with(
+            $this->isInstanceOf(\context_module::class),
+            (int) $teacher->id,
+            $this->callback(function (string $prompt): bool {
+                $this->assertStringNotContainsString('Document Corrigé', $prompt);
+                $this->assertStringContainsString('Document Cas', $prompt);
+                $this->assertStringContainsString('Document Syllabus', $prompt);
+                return true;
+            })
+        )->willReturn(json_encode([
+            'question' => 'Quel document est cité ?', 'answer' => $preview['passages'][$target]['text'],
+            'sourceid' => $target, 'quote' => $preview['passages'][$target]['text'],
+        ]));
+        $question = question_preview::generate($coach->cmid, $preview['fingerprint'], $token, $ai);
+        $this->assertSame($preview['passages'][$target]['url'], $question['url']);
+
+        $this->setAdminUser();
         $student = $generator->create_user();
         $generator->enrol_user($student->id, $coach->course, 'student');
         $this->setUser($student);
