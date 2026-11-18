@@ -678,6 +678,364 @@ final class sessions_test extends \advanced_testcase {
     }
 
     /**
+     * Concrete scenario requests in all supported languages remain neutral, even with no follow-ups allowed.
+     */
+    public function test_context_examples_do_not_spend_followups(): void {
+        global $DB, $SESSION;
+        foreach (['fr', 'nl', 'en'] as $language) {
+            [$activity, $page] = $this->fixture(['maxfollowups' => 0, 'historymode' => 'full']);
+            $SESSION->forcelang = $language;
+            $source = 'A Page presents content on a single page. A Book organises content into chapters.';
+            $DB->set_field('page', 'content', '<p>' . $source . '</p>', ['id' => $page->id]);
+            $question = 'Vous présentez un court contenu sur téléphone. Quel outil Moodle choisiriez-vous ?';
+            $first = json_decode($this->question($page, $question), true);
+            $first['quote'] = $source;
+            $clarify = json_decode($this->clarification($question), true);
+            $clarify['reflection'] = 'Imaginez un court texte présentant une formation, avec deux paragraphes.';
+            $clarify['quote'] = $source;
+            $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->generator(json_encode($first)));
+            foreach (['Donnez un exemple de ce contenu.', 'Un texte ou une vidéo ?'] as $request) {
+                $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+                $ai->expects($this->once())->method('generate')->with(
+                    $this->anything(),
+                    $this->anything(),
+                    $this->callback(function (string $prompt) use ($language): bool {
+                        $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+                        $this->assertSame($language, $data['language']);
+                        $this->assertSame(1, $data['guidancelevel']);
+                        $this->assertSame(0, $data['remainingfollowups']);
+                        $this->assertStringContainsString('réponds directement et concrètement', $prompt);
+                        return true;
+                    })
+                )->willReturn(json_encode($clarify));
+                $view = sessions::view($activity->cmid, $id);
+                sessions::act($activity->cmid, $id, $view['revision'], 'answer', $request, $ai);
+                $view = sessions::view($activity->cmid, $id);
+                $this->assertSame('awaiting', $view['turn']['status']);
+                $this->assertEquals(0, $view['answered']);
+                $this->assertEquals(0, $view['turn']['relances']);
+                $this->assertSame('notassessed', $view['turn']['outcome']);
+                $this->assertSame($question, $view['turn']['prompt']);
+                $this->assertStringNotContainsString('CORRIGE_PRIVE', json_encode($view));
+            }
+            $correct = json_decode($this->coaching(), true);
+            $correct['quote'] = $source;
+            $view = $this->progression_action($activity, $id, 'answer', $this->generator(json_encode($correct)));
+            $this->assertSame('completed', $view['status']);
+            $this->assertSame('independent', $view['summary'][0]['outcome']);
+            $this->assertCount(3, $view['turns'][0]['dialogue']);
+        }
+    }
+
+    /**
+     * A clarification at the follow-up limit preserves earlier help and does not distort adaptive progression.
+     */
+    public function test_clarification_preserves_assessment_and_adaptive_evidence(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture([
+            'maxquestions' => 4, 'maxfollowups' => 1, 'progression' => 'adaptive', 'difficulty' => 2,
+        ]);
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->question_at_level($page, 1, 2));
+        $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching('hint', 'Quel lien ?')));
+        $view = $this->progression_action($activity, $id, 'answer', $this->generator($this->clarification('Quel lien ?')));
+        $this->assertEquals(1, $view['turn']['relances']);
+        $this->assertSame('awaiting', $view['turn']['status']);
+        $this->assertSame('partial', $DB->get_field('aicoach_turns', 'assessment', ['attemptid' => $id]));
+        $this->assertEquals(0, $view['answered']);
+        $view = $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching()));
+        $this->assertSame('assisted', $view['turn']['outcome']);
+        foreach ([2 => 2, 3 => 2, 4 => 3] as $position => $level) {
+            $this->progression_action($activity, $id, 'next', $this->question_at_level($page, $position, $level));
+            $view = $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching()));
+        }
+        $this->assertSame([2, 2, 2, 3], array_column($view['summary'], 'difficulty'));
+    }
+
+    /**
+     * Failed clarification calls retain the request once; retrying cannot spend a follow-up or replay a stale action.
+     */
+    public function test_clarification_retry_is_revision_safe(): void {
+        [$activity, $page] = $this->fixture(['maxfollowups' => 0]);
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->generator($this->question($page)));
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->once())->method('generate')->willThrowException(
+            new \moodle_exception('aicreditexhausted', 'mod_aicoach')
+        );
+        try {
+            sessions::act($activity->cmid, $id, 0, 'answer', 'Un exemple de situation ?', $ai);
+            $this->fail('The provider error must remain retryable.');
+        } catch (\moodle_exception $exception) {
+            $this->assertSame('aicreditexhausted', $exception->errorcode);
+        }
+        $view = sessions::view($activity->cmid, $id);
+        $revision = $view['revision'];
+        $this->assertSame('retry', $view['turn']['status']);
+        $view = $this->progression_action(
+            $activity,
+            $id,
+            'retry',
+            $this->generator($this->clarification('Quel rôle joue le cron ?'))
+        );
+        $this->assertCount(1, $view['turn']['dialogue']);
+        $this->assertEquals(0, $view['turn']['relances']);
+        try {
+            sessions::act($activity->cmid, $id, $revision, 'retry', '', $this->generator());
+            $this->fail('A stale retry must not invoke AI.');
+        } catch (\moodle_exception $exception) {
+            $this->assertSame('stalesession', $exception->errorcode);
+        }
+        $view = $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching()));
+        $this->assertSame('independent', $view['summary'][0]['outcome']);
+    }
+
+    /**
+     * Only a neutral, grounded clarification may repeat the pending question.
+     */
+    public function test_clarification_contract_and_question_repeat(): void {
+        [$activity, $page] = $this->fixture();
+        $snapshot = learner_access::snapshot($activity->cmid);
+        $question = \mod_aicoach\local\question_preview::parse($this->question($page), $snapshot['passages']);
+        $dialogue = [['question' => $question['question'], 'answer' => 'Un exemple ?']];
+        $valid = json_decode($this->clarification($question['question']), true);
+        $result = session_ai::coach($snapshot, $question, $dialogue, $this->generator(json_encode($valid)));
+        $this->assertSame('clarify', $result['move']);
+        $cases = [
+            ['assessment' => 'correct'], ['assessment' => 'partial'], ['assessment' => 'incorrect'],
+            ['question' => ''], ['question' => 'Pourquoi ? Comment ?'], ['quote' => 'Un exemple inventé et absent.'],
+            ['move' => 'hint', 'assessment' => 'partial'],
+        ];
+        foreach ($cases as $overrides) {
+            try {
+                session_ai::coach($snapshot, $question, $dialogue, $this->generator(json_encode($overrides + $valid)));
+                $this->fail('Invalid or repeated non-clarification accepted.');
+            } catch (\moodle_exception $exception) {
+                $this->assertContains($exception->errorcode, ['invalidairesponse', 'invalidaiquote']);
+            }
+        }
+    }
+
+    /**
+     * Long neutral exchanges fit the request limit without dropping assessed answers or the latest concrete example.
+     */
+    public function test_clarification_context_keeps_substantive_answers(): void {
+        [$activity, $page] = $this->fixture();
+        $snapshot = learner_access::snapshot($activity->cmid);
+        $question = \mod_aicoach\local\question_preview::parse($this->question($page), $snapshot['passages']);
+        $dialogue = [['question' => 'Quel rôle ?', 'answer' => 'SUBSTANTIVE_ANSWER']];
+        for ($i = 0; $i < 40; $i++) {
+            $dialogue[] = [
+                'question' => 'Quel rôle ?', 'answer' => 'CONTEXT_' . $i . str_repeat('x', 3500),
+                'reflection' => $i === 39 ? 'LATEST_EXAMPLE' : 'Previous example.', 'move' => 'clarify',
+            ];
+        }
+        $dialogue[] = ['question' => 'Quel rôle ?', 'answer' => 'PENDING_RESPONSE'];
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->once())->method('generate')->with(
+            $this->anything(),
+            $this->anything(),
+            $this->callback(function (string $prompt): bool {
+                $this->assertLessThanOrEqual(60000, strlen($prompt));
+                $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+                $this->assertSame(2, $data['guidancelevel']);
+                $this->assertSame(2, $data['remainingfollowups']);
+                $this->assertStringContainsString('SUBSTANTIVE_ANSWER', $prompt);
+                $this->assertStringContainsString('LATEST_EXAMPLE', $prompt);
+                $this->assertStringContainsString('PENDING_RESPONSE', $prompt);
+                $this->assertStringNotContainsString('CONTEXT_0', $prompt);
+                return true;
+            })
+        )->willReturn($this->coaching());
+        session_ai::coach($snapshot, $question, $dialogue, $ai);
+        $this->assertCount(42, $dialogue);
+    }
+
+    /**
+     * Leaving after a context request alone produces no assessed answer and no completed participation.
+     */
+    public function test_stop_after_clarification_is_not_assessed(): void {
+        [$activity, $page] = $this->fixture();
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->generator($this->question($page)));
+        $this->progression_action(
+            $activity,
+            $id,
+            'answer',
+            $this->generator($this->clarification('Quel rôle joue le cron ?'))
+        );
+        $view = $this->progression_action($activity, $id, 'finish', $this->generator());
+        $this->assertSame('abandoned', $view['status']);
+        $this->assertEquals(0, $view['answered']);
+        $this->assertSame('notassessed', $view['summary'][0]['outcome']);
+    }
+
+    /**
+     * Staff markers use applied profiles, change immediately and are absent from learner presentation data.
+     */
+    public function test_teaching_markers_are_staff_only_and_live(): void {
+        global $DB;
+        [$activity, $page, $student] = $this->fixture(['teachingmarkers' => 1, 'maxquestions' => 2]);
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->generator($this->question($page)));
+        $view = sessions::view($activity->cmid, $id);
+        $this->assertArrayNotHasKey('teaching', $view['turn']);
+        $this->getDataGenerator()->enrol_user($student->id, $activity->course, 'editingteacher');
+        $this->setUser($student);
+        $view = sessions::view($activity->cmid, $id);
+        $this->assertSame(13, $view['turn']['teaching']['languagelevel']);
+        $DB->set_field('aicoach', 'languagelevel', 14, ['id' => $activity->id]);
+        $view = $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching('hint', 'Quel lien ?')));
+        $this->assertSame(13, $view['turn']['teaching']['languagelevel']);
+        $this->assertSame(14, $view['turn']['dialogue'][0]['languagelevel']);
+        $messages = \mod_aicoach\local\conversation::messages($view['turns'], 2);
+        $this->assertStringContainsString(\mod_aicoach\local\language_style::label(13), $messages[1]['teachingmarker']);
+        $this->assertStringContainsString(\mod_aicoach\local\language_style::label(14), end($messages)['teachingmarker']);
+        $DB->set_field('aicoach', 'teachingmarkers', 0, ['id' => $activity->id]);
+        $view = sessions::view($activity->cmid, $id);
+        $this->assertArrayNotHasKey('teaching', $view['turn']);
+        $this->assertArrayNotHasKey('languagelevel', $view['turn']['dialogue'][0]);
+        $html = \mod_aicoach\local\conversation::render($view, $activity->cmid);
+        $this->assertStringNotContainsString('aicoach-teaching-marker', $html);
+    }
+
+    /**
+     * Markers follow actual policies, preserve planned changes on provider failure and stop at the final question.
+     */
+    public function test_teaching_transition_matches_committed_progression(): void {
+        foreach ([['constant', 2, 'hint', 2], ['progressive', 1, 'advance', 3], ['adaptive', 2, 'hint', 1]] as $case) {
+            [$mode, $initial, $move, $next] = $case;
+            [$activity, $page, $student] = $this->fixture([
+                'teachingmarkers' => 1, 'maxquestions' => 2, 'maxfollowups' => 0,
+                'progression' => $mode, 'difficulty' => $initial,
+            ]);
+            $this->getDataGenerator()->enrol_user($student->id, $activity->course, 'editingteacher');
+            $this->setUser($student);
+            $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->question_at_level($page, 1, $initial));
+            $view = $this->progression_action(
+                $activity,
+                $id,
+                'answer',
+                $this->generator($this->coaching($move, $move === 'hint' ? 'Quel lien ?' : ''))
+            );
+            $transition = $view['turn']['teaching']['transition'];
+            $this->assertSame(['mode' => $mode, 'current' => $initial, 'state' => 'planned', 'next' => $next], $transition);
+            $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+            $ai->expects($this->once())->method('generate')->willThrowException(
+                new \moodle_exception('aicreditexhausted', 'mod_aicoach')
+            );
+            try {
+                $this->progression_action($activity, $id, 'next', $ai);
+                $this->fail('Generation must fail before applying the next level.');
+            } catch (\moodle_exception $exception) {
+                $this->assertSame('aicreditexhausted', $exception->errorcode);
+            }
+            $view = sessions::view($activity->cmid, $id);
+            $this->assertSame($transition, $view['turn']['teaching']['transition']);
+            $view = $this->progression_action($activity, $id, 'next', $this->question_at_level($page, 2, $next));
+            $this->assertSame('applied', $view['turns'][0]['teaching']['transition']['state']);
+            $this->assertSame($next, $view['turns'][0]['teaching']['transition']['next']);
+            $view = $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching()));
+            $this->assertSame('end', $view['summary'][1]['teaching']['transition']['state']);
+            $this->assertArrayNotHasKey('next', $view['summary'][1]['teaching']['transition']);
+        }
+    }
+
+    /**
+     * Adaptive promotion appears after two independent successes, including neutral context clarification.
+     */
+    public function test_teaching_adaptive_promotion_after_neutral_clarification(): void {
+        [$activity, $page, $student] = $this->fixture([
+            'teachingmarkers' => 1, 'maxquestions' => 3, 'progression' => 'adaptive', 'difficulty' => 2,
+        ]);
+        $this->getDataGenerator()->enrol_user($student->id, $activity->course, 'editingteacher');
+        $this->setUser($student);
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->question_at_level($page, 1, 2));
+        $view = $this->progression_action(
+            $activity,
+            $id,
+            'answer',
+            $this->generator($this->clarification('Question initiale 1 ?'))
+        );
+        $this->assertSame('pending', $view['turn']['teaching']['transition']['state']);
+        $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching()));
+        $this->progression_action($activity, $id, 'next', $this->question_at_level($page, 2, 2));
+        $view = $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching()));
+        $this->assertSame(3, $view['turn']['teaching']['transition']['next']);
+        $view = $this->progression_action($activity, $id, 'next', $this->question_at_level($page, 3, 3));
+        $this->assertSame(3, $view['turn']['teaching']['difficulty']);
+        $this->assertSame('applied', $view['turns'][1]['teaching']['transition']['state']);
+    }
+
+    /**
+     * The new setting upgrades idempotently and defaults to hidden on existing activities.
+     */
+    public function test_teaching_markers_upgrade_defaults_off(): void {
+        global $CFG, $DB;
+        require_once($CFG->libdir . '/upgradelib.php');
+        require_once($CFG->dirroot . '/mod/aicoach/db/upgrade.php');
+        [$activity] = $this->fixture();
+        $DB->get_manager()->drop_field(new \xmldb_table('aicoach'), new \xmldb_field('teachingmarkers'));
+        set_config('version', 2026111801, 'mod_aicoach');
+        $this->assertTrue(xmldb_aicoach_upgrade(2026111801));
+        upgrade_finished();
+        $this->assertEquals(0, $DB->get_field('aicoach', 'teachingmarkers', ['id' => $activity->id]));
+        $DB->set_field('aicoach', 'teachingmarkers', 1, ['id' => $activity->id]);
+        set_config('version', 2026111801, 'mod_aicoach');
+        $this->assertTrue(xmldb_aicoach_upgrade(2026111801));
+        upgrade_finished();
+        $this->assertEquals(1, $DB->get_field('aicoach', 'teachingmarkers', ['id' => $activity->id]));
+    }
+
+    /**
+     * Build a neutral, grounded clarification of the pending scenario.
+     *
+     * @param string $question Pending question, allowed to repeat only for clarification.
+     * @return string Provider JSON.
+     */
+    private function clarification(string $question): string {
+        return json_encode([
+            'move' => 'clarify', 'assessment' => 'notassessed', 'reflection' => 'Imaginez une tâche exécutée chaque nuit.',
+            'question' => $question, 'quote' => self::SOURCE,
+        ]);
+    }
+
+    /**
+     * Naming the requested tool can complete the question without an unsolicited justification or assistance penalty.
+     */
+    public function test_correct_short_answer_has_no_hidden_criteria(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture(['maxquestions' => 2, 'historymode' => 'full']);
+        $source = 'A Page presents short content on a single page, including on mobile devices.';
+        $DB->set_field('page', 'content', '<p>' . $source . '</p>', ['id' => $page->id]);
+        $question = json_decode($this->question($page, 'Quel outil choisiriez-vous pour un court texte sur téléphone ?'), true);
+        $question['answer'] = 'Page. It keeps a short text on one page and can be read on a phone.';
+        $question['quote'] = $source;
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->generator(json_encode($question)));
+        $answer = json_decode($this->coaching(), true);
+        $answer['reflection'] = 'La page convient à ce contenu court.';
+        $answer['quote'] = $source;
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->once())->method('generate')->with(
+            $this->anything(),
+            $this->anything(),
+            $this->callback(function (string $prompt): bool {
+                $this->assertStringContainsString('Évalue uniquement ce que la question initiale demande explicitement.', $prompt);
+                $this->assertStringContainsString('pas une liste de critères cachés', $prompt);
+                $this->assertStringContainsString('un mot juste isolé ne suffit pas', $prompt);
+                $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+                $this->assertSame('page', $data['dialogue'][0]['answer']);
+                return true;
+            })
+        )->willReturn(json_encode($answer));
+        sessions::act($activity->cmid, $id, 0, 'answer', 'page', $ai);
+        $view = sessions::view($activity->cmid, $id);
+        $this->assertSame('closed', $view['turn']['status']);
+        $this->assertSame('independent', $view['turn']['outcome']);
+        $this->assertEquals(1, $view['answered']);
+        $this->assertEquals(0, $view['turn']['relances']);
+        $messages = \mod_aicoach\local\conversation::messages($view['turns'], 2);
+        $this->assertSame(1, substr_count(implode(' ', array_column($messages, 'text')), '?'));
+        $this->assertSame(0, $DB->get_field('aicoach_turns', 'assisted', ['attemptid' => $id]) + 0);
+    }
+
+    /**
      * Create a real enrolled student with one teacher-selected Page.
      *
      * @param array $settings Activity overrides.

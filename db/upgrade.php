@@ -172,5 +172,13 @@ function xmldb_aicoach_upgrade(int $oldversion): bool {
         }
         upgrade_mod_savepoint(true, 2026111707, 'aicoach');
     }
+    if ($oldversion < 2026111802) {
+        $table = new xmldb_table('aicoach');
+        $field = new xmldb_field('teachingmarkers', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_mod_savepoint(true, 2026111802, 'aicoach');
+    }
     return true;
 }

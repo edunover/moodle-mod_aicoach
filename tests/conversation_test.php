@@ -260,4 +260,28 @@ final class conversation_test extends \advanced_testcase {
         $DB->set_field('aicoach', 'coachname', '  ', ['id' => $cm->instance]);
         $this->assertSame(get_string('chatcoach', 'mod_aicoach'), \mod_aicoach\local\coach_identity::name($cm->instance));
     }
+    /**
+     * A closed result and a retained summary both describe transitions without inventing a final next level.
+     */
+    public function test_teaching_markers_in_thread_and_summary(): void {
+        [$state, $cmid] = $this->fixture();
+        $state['status'] = 'completed';
+        $turn = &$state['turns'][1];
+        $turn['status'] = 'closed';
+        $turn['teaching'] = [
+            'difficulty' => 2, 'languagelevel' => 13,
+            'transition' => ['state' => 'end', 'current' => 2, 'mode' => 'adaptive'],
+        ];
+        $state['summary'] = [$turn];
+        unset($turn);
+        foreach ([true, false] as $full) {
+            if (!$full) {
+                $state['turns'] = [];
+            }
+            $html = conversation::render($state, $cmid);
+            $this->assertStringContainsString('aicoach-teaching-marker', $html);
+            $this->assertStringContainsString('2/3', $html);
+            $this->assertStringContainsString(get_string('teachingend', 'mod_aicoach'), $html);
+        }
+    }
 }

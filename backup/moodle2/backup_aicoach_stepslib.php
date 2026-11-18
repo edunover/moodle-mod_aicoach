@@ -40,7 +40,7 @@ class backup_aicoach_activity_structure_step extends backup_activity_structure_s
         $coach = new backup_nested_element('aicoach', ['id'], [
             'name', 'intro', 'introformat', 'objectives', 'maxattempts', 'maxquestions', 'difficulty',
             'progression', 'historymode', 'timecreated', 'timemodified', 'retentiondays', 'maxfollowups',
-            'languagelevel', 'coachname', 'completionattempt', 'restorepending',
+            'languagelevel', 'coachname', 'completionattempt', 'restorepending', 'teachingmarkers',
         ]);
         $sources = new backup_nested_element('sources');
         $source = new backup_nested_element('source', ['id'], ['cmid', 'name', 'modname']);

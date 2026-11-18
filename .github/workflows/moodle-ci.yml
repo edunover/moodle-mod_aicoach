@@ -25,7 +25,12 @@ jobs:
         working-directory: tests/browser
         run: |
           npm install --ignore-scripts --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          if command -v google-chrome >/dev/null 2>&1; then
+            google-chrome --version
+            echo "AICOACH_TEST_BROWSER_CHANNEL=chrome" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
       - name: Test sending, recovery and fixed-footer layout
         working-directory: tests/browser
         run: npm test

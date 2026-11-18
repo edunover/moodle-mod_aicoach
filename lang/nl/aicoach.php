@@ -201,6 +201,7 @@ $string['invalidobjectives'] = 'Voer de leerdoelen in. Gebruik zo nodig een kort
 $string['invalidprogression'] = 'Kies een geldige voortgangsmodus.';
 $string['invalidprompt'] = 'De prompt moet tussen 1 en 60.000 bytes bevatten.';
 $string['invalidretentiondays'] = 'Voer een duur van 1 tot 3.650 dagen in.';
+$string['invalidteachingmarkers'] = 'Schakel de didactische indicatoren in of uit.';
 $string['languagelevel'] = 'Taalprofiel van de coach';
 $string['languagelevel_1'] = '1 — 6–10 jaar';
 $string['languagelevel_2'] = '2 — 10–15 jaar';
@@ -228,7 +229,8 @@ $string['maxfollowups_help'] = 'Van 0 tot 10 vervolgvragen na elke beginvraag. D
     . 'vervolgvraag verdiept, herformuleert of biedt een hint. Bij 0 analyseert de coach het '
     . 'antwoord en sluit daarna de vraag af. Een hogere limiet biedt meer begeleiding en kan '
     . 'het aantal AI-aanvragen verhogen. Als u deze instelling wijzigt, kunnen lopende '
-    . 'pogingen niet worden voortgezet.';
+    . 'pogingen niet worden voortgezet.'
+    . ' Een verduidelijking van de context of een voorbeeld van de situatie verbruikt geen vervolgvraag en beoordeelt het begrip niet. Hulp bij het te begrijpen concept telt wel als vervolgvraag.';
 $string['maxquestions'] = 'Vragen per sessie';
 $string['maxquestions_help'] = 'Aantal beginvragen. Elke vraag kan vervolgvragen krijgen, tot de ingestelde limiet '
     . 'hierboven. De coach stelt telkens één vraag en wacht op een antwoord voordat de '
@@ -370,7 +372,8 @@ $string['sessioninterrupted'] = 'De sessie eindigt hier voorlopig. Het overzicht
 $string['socraticnotice'] = 'De coach helpt u uw antwoord op te bouwen: telkens één vraag, gevolgd door een analyse '
     . 'van uw redenering. Op basis van uw antwoord kiest de coach voor verdieping, '
     . 'herformulering, een hint of de volgende stap. Maximaal aantal vervolgvragen per '
-    . 'beginvraag: {$a}.';
+    . 'beginvraag: {$a}.'
+    . ' U kunt om verduidelijking of een voorbeeld van de context vragen zonder een vervolgvraag te verbruiken.';
 $string['sourceinventory'] = 'Overzicht van cursusbronnen';
 $string['sourcequotation'] = 'Geverifieerd citaat uit de bron';
 $string['sourcetoolarge'] = 'De selectie overschrijdt de voorbeeldlimiet van 40.000 bytes of 100 passages. Selecteer '
@@ -393,6 +396,18 @@ $string['summarynotice'] = 'Dit formatieve overzicht behandelt alleen de besprok
 $string['teacherreview'] = 'Voorbeeld voor de leraar: controleer de vraag en het verwachte antwoord. Een '
     . 'overeenkomend citaat bevestigt de bron, niet de didactische juistheid. Er heeft geen '
     . 'beoordeling van een lerende plaatsgevonden.';
+$string['teachingapplied'] = 'Volgende vraag: {$a->change} ({$a->current}/3 → {$a->next}/3) · Opbouw: {$a->mode}';
+$string['teachingchangedown'] = 'lager niveau';
+$string['teachingchangesame'] = 'zelfde niveau';
+$string['teachingchangeup'] = 'hoger niveau';
+$string['teachingend'] = 'Poging beëindigd: geen volgende vraag.';
+$string['teachingmarkers'] = 'Didactische indicatoren tonen';
+$string['teachingmarkers_help'] = 'Toont de moeilijkheid en het taalprofiel van elke vraag, gevolgd door het geplande of '
+    . 'toegepaste niveau van de volgende vraag. Alleen leraren en beheerders met het recht om '
+    . 'resultaten te bekijken zien deze indicatoren. De instelling geldt vanaf de volgende weergave en '
+    . 'verandert de dialoog of beoordeling niet.';
+$string['teachingplanned'] = 'Volgende vraag gepland: {$a->change} ({$a->current}/3 → {$a->next}/3) · Opbouw: {$a->mode}';
+$string['teachingquestion'] = 'Moeilijkheid: {$a->difficulty} · Taal: {$a->language}';
 $string['toomanysources'] = 'Selecteer maximaal 20 bronnen.';
 $string['type'] = 'Type';
 $string['unsupported'] = 'Deze inhoud wordt niet ondersteund';

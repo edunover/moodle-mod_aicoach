@@ -49,7 +49,7 @@ final class upgrade_test extends \advanced_testcase {
         upgrade_finished();
         $this->assertEquals($before, $DB->get_record('aicoach', ['id' => $activity->id]));
         $this->assertSame([(int) $page->cmid], \mod_aicoach\local\source_selection::selected($activity->cmid));
-        $this->assertEquals(2026111707, get_config('mod_aicoach', 'version'));
+        $this->assertEquals(2026111802, get_config('mod_aicoach', 'version'));
     }
 
     /**
@@ -77,13 +77,13 @@ final class upgrade_test extends \advanced_testcase {
         $this->assertTrue(xmldb_aicoach_upgrade(2026111704));
         upgrade_finished();
         $this->assertTrue($DB->get_manager()->field_exists($table, $field));
-        $this->assertEquals(2026111707, get_config('mod_aicoach', 'version'));
+        $this->assertEquals(2026111802, get_config('mod_aicoach', 'version'));
         foreach ($activities as $id => $cm) {
             $this->assertEquals(0, $DB->get_field('aicoach', 'completionattempt', ['id' => $id]));
             $this->assertEquals($cm, $DB->get_record('course_modules', ['id' => $cm->id]));
         }
         $DB->set_field('aicoach', 'completionattempt', 1, ['id' => $id]);
-        $this->assertTrue(xmldb_aicoach_upgrade(2026111707));
+        $this->assertTrue(xmldb_aicoach_upgrade(2026111802));
         $this->assertEquals(1, $DB->get_field('aicoach', 'completionattempt', ['id' => $id]));
     }
 
@@ -105,11 +105,11 @@ final class upgrade_test extends \advanced_testcase {
         set_config('version', 2026111500, 'mod_aicoach');
         $this->assertTrue(xmldb_aicoach_upgrade(2026111500));
         $this->assertTrue($DB->get_manager()->table_exists($table));
-        $this->assertEquals(2026111707, get_config('mod_aicoach', 'version'));
+        $this->assertEquals(2026111802, get_config('mod_aicoach', 'version'));
         $saved = $DB->get_record('aicoach', ['id' => $activity->id], '*', MUST_EXIST);
         $this->assertSame('Objectif à préserver', $saved->objectives);
         $this->assertEquals(3, $saved->difficulty);
-        $this->assertTrue(xmldb_aicoach_upgrade(2026111707));
+        $this->assertTrue(xmldb_aicoach_upgrade(2026111802));
     }
 
     /**
@@ -133,7 +133,7 @@ final class upgrade_test extends \advanced_testcase {
         $this->assertTrue($dbman->field_exists(new \xmldb_table('aicoach_turns'), new \xmldb_field('dialogue')));
         $this->assertEquals(30, $DB->get_field('aicoach', 'retentiondays', ['id' => $activity->id]));
         $this->assertSame($activity->objectives, $DB->get_field('aicoach', 'objectives', ['id' => $activity->id]));
-        $this->assertEquals(2026111707, get_config('mod_aicoach', 'version'));
+        $this->assertEquals(2026111802, get_config('mod_aicoach', 'version'));
     }
     /**
      * Old levels map to compatible profiles without rewriting attempt history or choosing accessibility implicitly.
@@ -177,7 +177,7 @@ final class upgrade_test extends \advanced_testcase {
             $this->assertEquals($before, $DB->get_record('aicoach_attempts', ['id' => $id]));
             $this->assertEquals(13, $DB->get_columns('aicoach', false)['languagelevel']->default_value);
         }
-        $this->assertTrue(xmldb_aicoach_upgrade(2026111707));
+        $this->assertTrue(xmldb_aicoach_upgrade(2026111802));
     }
 
     /**

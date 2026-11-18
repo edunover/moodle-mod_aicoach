@@ -85,6 +85,9 @@ final class configuration {
         if (!is_string($coachname) || ($coachname !== '' && \core_text::strlen($coachname) > 100)) {
             $errors['coachname'] = 'invalidcoachname';
         }
+        if (isset($data['teachingmarkers']) && !in_array($data['teachingmarkers'], [0, 1, '0', '1'], true)) {
+            $errors['teachingmarkers'] = 'invalidteachingmarkers';
+        }
         return $errors;
     }
 }

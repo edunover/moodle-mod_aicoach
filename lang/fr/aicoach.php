@@ -206,6 +206,7 @@ $string['invalidobjectives'] = 'Précisez les objectifs pédagogiques et raccour
 $string['invalidprogression'] = 'Choisissez une progression valide.';
 $string['invalidprompt'] = 'Le texte transmis doit contenir entre 1 et 60000 octets.';
 $string['invalidretentiondays'] = 'Saisissez une durée de 1 à 3 650 jours.';
+$string['invalidteachingmarkers'] = 'Activez ou désactivez les repères pédagogiques.';
 $string['languagelevel'] = 'Profil de langage du coach';
 $string['languagelevel_1'] = '1 — 6–10 ans';
 $string['languagelevel_2'] = '2 — 10–15 ans';
@@ -233,7 +234,8 @@ $string['maxfollowups_help'] = 'De 0 à 10 relances après chaque question initi
     . 'relance approfondit, reformule ou donne un indice. Avec 0, le coach analyse la '
     . 'réponse puis clôture la question. Augmenter ce nombre permet un accompagnement plus '
     . 'long et peut augmenter le nombre d’appels IA. Modifier ce réglage interrompt la '
-    . 'poursuite des tentatives en cours.';
+    . 'poursuite des tentatives en cours.'
+    . ' Une précision sur le contexte ou un exemple de la situation ne consomme pas de relance et ne constitue pas une évaluation. Une aide sur la notion à comprendre reste une relance.';
 $string['maxquestions'] = 'Questions par session';
 $string['maxquestions_help'] = 'Nombre de questions initiales. Chaque question peut être suivie de relances, dans la '
     . 'limite réglée ci-dessus. Le tuteur pose une seule question à la fois et attend la '
@@ -373,7 +375,8 @@ $string['sessioninterrupted'] = 'La séance s’arrête ici pour le moment. Le b
     . 'abordées. Cette interruption ne réduit pas le nombre de tentatives autorisées.';
 $string['socraticnotice'] = 'Le coach vous aide à construire votre réponse : une question à la fois, puis une analyse '
     . 'de votre raisonnement. Selon votre réponse, il approfondit, reformule, propose un indice '
-    . 'ou passe à la suite. Nombre maximal de relances par question initiale : {$a}.';
+    . 'ou passe à la suite. Nombre maximal de relances par question initiale : {$a}.'
+    . ' Vous pouvez demander une précision ou un exemple du contexte sans consommer de relance.';
 $string['sourceinventory'] = 'Inventaire des sources du cours';
 $string['sourcequotation'] = 'Citation vérifiée dans la source';
 $string['sourcetoolarge'] = 'La sélection dépasse la limite de prévisualisation de 40 000 octets ou de 100 passages. '
@@ -396,6 +399,19 @@ $string['summarynotice'] = 'Ce bilan formatif concerne uniquement les questions 
 $string['teacherreview'] = 'Prévisualisation enseignant : relisez la question et les éléments de réponse. La présence '
     . 'de la citation confirme la source, pas la justesse pédagogique. Aucune évaluation '
     . 'd’apprenant n’a eu lieu.';
+$string['teachingapplied'] = 'Question suivante : {$a->change} ({$a->current}/3 → {$a->next}/3) · Progression : {$a->mode}';
+$string['teachingchangedown'] = 'niveau inférieur';
+$string['teachingchangesame'] = 'maintien du niveau';
+$string['teachingchangeup'] = 'niveau supérieur';
+$string['teachingend'] = 'Fin de tentative : aucune question suivante.';
+$string['teachingmarkers'] = 'Afficher les repères pédagogiques';
+$string['teachingmarkers_help'] = 'Affiche la difficulté et le profil de langage utilisés pour chaque question, puis le niveau '
+    . 'prévu ou appliqué à la question suivante. Visible uniquement par les enseignants et '
+    . 'administrateurs disposant du droit de consulter les résultats. Ce réglage prend effet dès le '
+    . 'prochain affichage et ne modifie ni le dialogue ni son évaluation.';
+$string['teachingplanned'] = 'Prochaine question prévue : {$a->change} ({$a->current}/3 → {$a->next}/3) · Progression : '
+    . '{$a->mode}';
+$string['teachingquestion'] = 'Difficulté : {$a->difficulty} · Langage : {$a->language}';
 $string['toomanysources'] = 'Sélectionnez au maximum 20 sources.';
 $string['type'] = 'Type';
 $string['unsupported'] = 'Ce contenu n’est pas pris en charge';

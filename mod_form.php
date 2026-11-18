@@ -75,6 +75,9 @@ class mod_aicoach_mod_form extends moodleform_mod {
         $mform->addElement('select', 'progression', get_string('progression', 'mod_aicoach'), $options);
         $mform->addHelpButton('progression', 'progression', 'mod_aicoach');
         $mform->setDefault('progression', 'constant');
+        $mform->addElement('advcheckbox', 'teachingmarkers', get_string('teachingmarkers', 'mod_aicoach'));
+        $mform->setDefault('teachingmarkers', 0);
+        $mform->addHelpButton('teachingmarkers', 'teachingmarkers', 'mod_aicoach');
         $options = [];
         foreach (\mod_aicoach\local\configuration::HISTORYMODES as $key) {
             $options[$key] = get_string('history_' . $key, 'mod_aicoach');

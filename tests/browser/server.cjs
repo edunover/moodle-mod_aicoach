@@ -27,6 +27,12 @@ function page(url, state, error = '') {
             'Quelle cause proposez-vous ?'});
     if (nextScenario) messages[messages.length - 1].text = question;
     messages.forEach(message => { if (message.speaker === 'coach') message.author = coachname; });
+    if (url.searchParams.get('markers') === '1') {
+        const current = messages[messages.length - 1];
+        current.teachingmarker = 'Difficulté : 2/3 — Moyenne · Langage : Adulte';
+        if (state.closed) messages.push({key: 'outcome', result: true, text: 'Notion comprise.',
+            teachingmarker: 'Prochaine question prévue : niveau supérieur (2/3 → 3/3) · Progression : Adaptative'});
+    }
     const content = Mustache.render(template, {
         coachname, cmid: 3, attempt: 7, revision: state.revision, sesskey: 'synthetic-session', actionurl: url.pathname + url.search,
         progress: `Question ${nextScenario ? state.position : 2} sur 10`, active: true,

@@ -232,17 +232,25 @@ final class sessions {
             }
             self::record_language_level($attempt, $result['languagelevel']);
             $dialogue[count($dialogue) - 1]['reflection'] = $result['reflection'];
+            $dialogue[count($dialogue) - 1]['move'] = $result['move'];
+            $dialogue[count($dialogue) - 1]['languagelevel'] = $result['languagelevel'];
             $turn->dialogue = json_encode($dialogue, JSON_UNESCAPED_UNICODE);
             $turn->feedback = json_encode($result, JSON_UNESCAPED_UNICODE);
-            $turn->assessment = $result['assessment'];
-            $turn->assisted = (int) ($turn->relances > 0);
-            if ($result['assessment'] === 'correct' || $turn->relances >= $attempt->maxfollowups) {
-                $turn->status = 'closed';
-                $attempt->answered++;
-            } else {
+            if ($result['move'] === 'clarify') {
+                // Clarifying an incomplete scenario does not assess or spend a pedagogical follow-up.
                 $turn->status = 'awaiting';
                 $turn->prompt = $result['question'];
-                $turn->relances++;
+            } else {
+                $turn->assessment = $result['assessment'];
+                $turn->assisted = (int) ($turn->relances > 0);
+                if ($result['assessment'] === 'correct' || $turn->relances >= $attempt->maxfollowups) {
+                    $turn->status = 'closed';
+                    $attempt->answered++;
+                } else {
+                    $turn->status = 'awaiting';
+                    $turn->prompt = $result['question'];
+                    $turn->relances++;
+                }
             }
             $turn->timemodified = time();
             $transaction = $DB->start_delegated_transaction();
@@ -275,8 +283,25 @@ final class sessions {
             'revision' => $attempt->revision, 'questioncount' => $attempt->questioncount, 'answered' => $attempt->answered,
         ];
         $data['turns'] = [];
-        foreach ($DB->get_records('aicoach_turns', ['attemptid' => $attempt->id], 'position') as $turn) {
-            $data['turns'][] = self::visible_turn($turn);
+        $showmarkers = !empty($DB->get_field('aicoach', 'teachingmarkers', ['id' => $attempt->aicoachid]))
+            && has_capability('mod/aicoach:viewreports', \context_module::instance($cmid));
+        $turns = array_values($DB->get_records('aicoach_turns', ['attemptid' => $attempt->id], 'position'));
+        foreach ($turns as $index => $turn) {
+            $visible = self::visible_turn($turn);
+            if ($showmarkers) {
+                $question = json_decode($turn->questiondata, true);
+                $visible['teaching'] = [
+                    'difficulty' => (int) $turn->difficulty, 'languagelevel' => $question['languagelevel'] ?? null,
+                    'transition' => self::teaching_transition($attempt, $turns, $index),
+                ];
+            }
+            foreach ($visible['dialogue'] as &$exchange) {
+                if (!$showmarkers) {
+                    unset($exchange['languagelevel']);
+                }
+            }
+            unset($exchange);
+            $data['turns'][] = $visible;
         }
         if ($attempt->status !== 'active') {
             $temporary = $SESSION->aicoachsummary[$attemptid] ?? [];
@@ -286,6 +311,16 @@ final class sessions {
             } else if (($temporary['time'] ?? 0) < time() - 900) {
                 unset($SESSION->aicoachsummary[$attemptid]);
             }
+            foreach ($data['summary'] as &$item) {
+                if ($showmarkers && isset($item['difficulty'])) {
+                    $item['teaching'] = [
+                        'difficulty' => (int) $item['difficulty'], 'languagelevel' => $item['languagelevel'] ?? null,
+                        'transition' => $item['transition'] ?? [],
+                    ];
+                }
+                unset($item['languagelevel'], $item['transition']);
+            }
+            unset($item);
             return $data;
         }
         if (!$data['turns']) {
@@ -427,6 +462,34 @@ final class sessions {
     }
 
     /**
+     * Explain the real transition, distinguishing a pending proposal from an accepted next question.
+     *
+     * @param \stdClass $attempt Attempt settings and status.
+     * @param array $turns Chronological stored turns, indexed from zero.
+     * @param int $index Current turn index.
+     * @return array Numeric metadata; no generated text or private answer.
+     */
+    private static function teaching_transition(\stdClass $attempt, array $turns, int $index): array {
+        $turn = $turns[$index];
+        $data = ['mode' => $attempt->progression, 'current' => (int) $turn->difficulty];
+        if ($turn->status !== 'closed') {
+            return $data + ['state' => 'pending'];
+        }
+        if (isset($turns[$index + 1])) {
+            return $data + ['state' => 'applied', 'next' => (int) $turns[$index + 1]->difficulty];
+        }
+        if ($attempt->status !== 'active' || (int) $turn->position >= (int) $attempt->questioncount) {
+            return $data + ['state' => 'end'];
+        }
+        $atturn = clone $attempt;
+        $atturn->difficulty = $turn->difficulty;
+        $atturn->answered = (int) $turn->position;
+        return $data + [
+            'state' => 'planned', 'next' => self::next_difficulty($atturn, array_slice($turns, 0, $index + 1)),
+        ];
+    }
+
+    /**
      * Retain each language level actually used by a validated generation, including an unknown legacy period.
      *
      * @param \stdClass $attempt Mutable attempt saved by advance().
@@ -477,11 +540,14 @@ final class sessions {
     private static function finish(\stdClass $attempt, string $status): void {
         global $DB, $SESSION;
         $summary = [];
-        foreach ($DB->get_records('aicoach_turns', ['attemptid' => $attempt->id], 'position') as $turn) {
+        $attempt->status = $status;
+        $turns = array_values($DB->get_records('aicoach_turns', ['attemptid' => $attempt->id], 'position'));
+        foreach ($turns as $index => $turn) {
             $question = json_decode($turn->questiondata, true);
             $summary[] = [
                 'question' => $question['question'], 'outcome' => self::outcome($turn),
-                'difficulty' => (int) $turn->difficulty,
+                'difficulty' => (int) $turn->difficulty, 'languagelevel' => $question['languagelevel'] ?? null,
+                'transition' => self::teaching_transition($attempt, $turns, $index),
                 'reflection' => json_decode($turn->feedback ?? '[]', true)['reflection'] ?? '',
                 'explanation' => $turn->status === 'closed' && self::outcome($turn) === 'review' ? $question['answer'] : '',
                 'sourceid' => $question['sourceid'], 'sourcetitle' => $question['title'], 'sourceurl' => $question['url'],

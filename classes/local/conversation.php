@@ -98,6 +98,8 @@ final class conversation {
                 ]),
             ];
             $reflection = '';
+            $teaching = $turn['teaching'] ?? [];
+            $questionmarker = self::question_marker($teaching);
             foreach ($turn['dialogue'] as $index => $exchange) {
                 $messages[] = self::bubble(
                     $prefix . '-coach-' . $index,
@@ -105,9 +107,13 @@ final class conversation {
                     $reflection,
                     $exchange['question'],
                     $coachname
-                );
+                ) + ['teachingmarker' => $questionmarker];
                 $messages[] = self::bubble($prefix . '-learner-' . $index, 'learner', '', $exchange['answer']);
                 $reflection = $exchange['reflection'] ?? '';
+                if ($teaching) {
+                    $teaching['languagelevel'] = $exchange['languagelevel'] ?? null;
+                    $questionmarker = self::question_marker($teaching);
+                }
             }
             $question = $turn['status'] === 'awaiting' ? $turn['prompt'] : '';
             if ($reflection !== '' || $question !== '') {
@@ -117,19 +123,60 @@ final class conversation {
                     $reflection,
                     $question,
                     $coachname
-                );
+                ) + ['teachingmarker' => $question !== '' ? $questionmarker : ''];
             }
             if ($turn['status'] === 'closed') {
                 $messages[] = [
                     'key' => $prefix . '-outcome', 'result' => true,
                     'text' => get_string('outcome_' . $turn['outcome'], 'mod_aicoach'),
                     'explanation' => $turn['explanation'] ?? '',
+                    'teachingmarker' => self::transition_marker($teaching['transition'] ?? []),
                     'sourceurl' => (new \moodle_url($turn['sourceurl']))->out(false),
                     'sourcetitle' => $turn['sourcetitle'],
                 ];
             }
         }
         return $messages;
+    }
+
+    /**
+     * Translate the saved generation settings, never the activity's current profile.
+     *
+     * @param array $data Staff-only metadata, empty for learners or disabled markers.
+     * @return string Discreet plain text label.
+     */
+    private static function question_marker(array $data): string {
+        if (!$data) {
+            return '';
+        }
+        $level = $data['difficulty'];
+        $label = get_string([1 => 'easy', 2 => 'medium', 3 => 'hard'][$level], 'mod_aicoach');
+        return get_string('teachingquestion', 'mod_aicoach', (object) [
+            'difficulty' => $level . '/3 — ' . $label,
+            'language' => language_style::label($data['languagelevel'] ?? null),
+        ]);
+    }
+
+    /**
+     * Describe an applied or proposed change without implying an AI decision or inventing a final question.
+     *
+     * @param array $data Staff-only transition metadata.
+     * @return string Translated plain text, or empty when no decision was recorded.
+     */
+    private static function transition_marker(array $data): string {
+        $state = $data['state'] ?? 'pending';
+        if ($state === 'pending') {
+            return '';
+        }
+        if ($state === 'end') {
+            return get_string('teachingend', 'mod_aicoach');
+        }
+        $direction = $data['next'] <=> $data['current'];
+        return get_string('teaching' . $state, 'mod_aicoach', (object) [
+            'change' => get_string('teachingchange' . [0 => 'same', 1 => 'up', -1 => 'down'][$direction], 'mod_aicoach'),
+            'current' => $data['current'], 'next' => $data['next'],
+            'mode' => get_string('progression_' . $data['mode'], 'mod_aicoach'),
+        ]);
     }
 
     /**
@@ -187,6 +234,8 @@ final class conversation {
         ];
         foreach ($state['summary'] ?? [] as $item) {
             $data['summary'][] = [
+                'questionmarker' => self::question_marker($item['teaching'] ?? []),
+                'transitionmarker' => self::transition_marker($item['teaching']['transition'] ?? []),
                 'question' => $item['question'], 'outcome' => get_string('outcome_' . $item['outcome'], 'mod_aicoach'),
                 'reflection' => $messages ? '' : $item['reflection'], 'sourcetitle' => $item['sourcetitle'],
                 'explanation' => $messages ? '' : ($item['explanation'] ?? ''),

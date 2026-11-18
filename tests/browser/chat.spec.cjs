@@ -190,3 +190,29 @@ test('Custom coach name survives sending and reloading without being interpreted
     await expect(page.locator('.aicoach-chat-title')).toHaveText(coachname);
     await expect(page.locator('.aicoach-chat-title script')).toHaveCount(0);
 });
+
+test('Teaching indicators stay readable after sending and leave the composer above the fixed footer', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, {mode: 'next', markers: '1'});
+    await expect(page.locator('.aicoach-teaching-marker').last()).toContainText('Langage : Adulte');
+    await page.locator('#aicoach-answer').fill('Une cause identifiée.');
+    await page.getByRole('button', {name: 'Envoyer ma réponse'}).click();
+    const marker = page.locator('.aicoach-teaching-marker').last();
+    await expect(marker).toContainText('niveau supérieur (2/3 → 3/3)');
+    await marker.scrollIntoViewIfNeeded();
+    await expect(marker).toBeVisible();
+    const bounds = await marker.boundingBox();
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(390);
+    const next = page.getByRole('button', {name: 'Passer à la question suivante'});
+    const button = await next.boundingBox();
+    const footer = await page.locator('#sticky-footer').boundingBox();
+    expect(button.y + button.height).toBeLessThanOrEqual(footer.y);
+    await next.click();
+    await expect(page.locator('.aicoach-chat-progress')).toHaveText('Question 2 sur 10');
+    await expect(page.locator('.aicoach-teaching-marker').last()).toContainText('Langage : Adulte');
+});
+test('Ordinary conversation templates contain no teaching indicator elements', async ({page}) => {
+    await open(page);
+    await expect(page.locator('.aicoach-teaching-marker')).toHaveCount(0);
+});
