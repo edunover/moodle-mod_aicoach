@@ -34,9 +34,9 @@ final class reports_test extends \advanced_testcase {
     public function test_question_difficulty_in_report_and_csv(): void {
         global $DB;
         [, $activity, $teacher, $users] = $this->fixture();
-        foreach (['summary', 'full'] as $mode) {
+        foreach (['summary', 'full'] as $index => $mode) {
             $id = $this->attempt($activity, $users[0]->id, [
-                'progression' => 'adaptive', 'historymode' => $mode,
+                'progression' => 'adaptive', 'historymode' => $mode, 'attemptno' => $index + 1,
                 'summary' => json_encode([['question' => 'Pourquoi ?', 'difficulty' => 3, 'outcome' => 'independent']]),
             ]);
             $DB->set_field('aicoach_turns', 'difficulty', 3, ['attemptid' => $id]);
