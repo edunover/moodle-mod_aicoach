@@ -127,13 +127,12 @@ $string['coachname_help'] = 'Nom affiché dans l’en-tête et les bulles du cha
 $string['coachnotready'] = 'L’enseignant doit préparer les sources et les objectifs avant de démarrer le coach.';
 $string['completionattempt'] = 'Avoir terminé au moins une tentative';
 $string['completionattempt_help'] = 'La tentative doit avoir parcouru toutes les questions prévues. Les bonnes réponses ne sont pas exigées. Un arrêt volontaire, une expiration ou une interruption technique ne valide pas cette condition. Une tentative complète antérieure compte aussi. L’achèvement est conservé après la purge du dialogue.';
-$string['constantonly'] = 'Ce premier parcours apprenant nécessite une progression constante. Les modes progressif et '
-    . 'adaptatif restent à développer.';
 $string['defaultlanguagelevel'] = 'Profil de langage par défaut';
 $string['defaultlanguagelevel_desc'] = 'Profil proposé à la création d’une activité. L’enseignant peut le modifier. '
     . 'Changer ce défaut ne modifie pas les activités existantes. Le choix initial '
     . 'est Adulte.';
 $string['difficulty'] = 'Difficulté initiale';
+$string['difficulty_help'] = 'Facile : restituer ou expliquer. Moyen : appliquer. Difficile : justifier ou transférer. Ce réglage fixe le départ des modes constant et adaptatif. Le mode « Du facile au difficile » commence toujours au niveau facile, quel que soit ce réglage.';
 $string['easy'] = 'Facile';
 $string['emptysource'] = 'Une source sélectionnée ne contient aucun texte exploitable. Vérifiez les contenus vides, '
     . 'les chapitres masqués ou les ressources composées uniquement de médias.';
@@ -311,9 +310,7 @@ $string['privacy:metadata:turns:content'] = 'Référence de tentative, question,
 $string['progression'] = 'Progression des questions';
 $string['progression_adaptive'] = 'Adaptative';
 $string['progression_constant'] = 'Constante';
-$string['progression_help'] = 'Seule la progression constante est actuellement disponible dans le dialogue. Elle '
-    . 'conserve la difficulté initiale. Les modes de facile à difficile et adaptatif restent '
-    . 'à intégrer au parcours apprenant.';
+$string['progression_help'] = 'Constante : toutes les questions initiales gardent la difficulté choisie. Du facile au difficile : la difficulté augmente selon la position dans la série, jusqu’au niveau difficile pour la dernière question ; une série d’une question reste facile. Adaptative : deux questions consécutives réussies sans relance au même niveau font monter d’un niveau ; une question non résolue après les relances fait baisser d’un niveau. Une réussite avec aide conserve le niveau. Une question non évaluée conserve le niveau et remet le compteur de réussites à zéro. La difficulté change seulement entre les questions initiales, jamais pendant leurs relances.';
 $string['progression_progressive'] = 'Du facile au difficile';
 $string['purgehistory'] = 'Supprimer les dialogues et bilans arrivés à expiration';
 $string['questionposition'] = 'Question {$a->current} sur {$a->total}';
@@ -332,6 +329,7 @@ $string['reportcol_position'] = 'Numéro de question';
 $string['reportcol_progress'] = 'Questions terminées / prévues';
 $string['reportcol_progression'] = 'Progression des questions';
 $string['reportcol_question'] = 'Question';
+$string['reportcol_questiondifficulty'] = 'Difficulté de la question';
 $string['reportcol_reflection'] = 'Retour du coach';
 $string['reportcol_started'] = 'Début';
 $string['reportcol_status'] = 'État';
@@ -361,8 +359,7 @@ $string['retentiondays_help'] = 'Les données de travail permettent de reprendre
 $string['retrycoaching'] = 'Réessayer l’analyse de ma réponse';
 $string['savedobjectives'] = 'Objectifs enregistrés :';
 $string['savesources'] = 'Enregistrer et prévisualiser la source d’information';
-$string['scaffoldnotice'] = 'Préparation des sources et premier parcours apprenant socratique disponibles. Le '
-    . 'parcours apprenant utilise une difficulté constante.';
+$string['scaffoldnotice'] = 'Préparez les sources et les objectifs, puis ouvrez le dialogue socratique. La progression peut être constante, du facile au difficile ou adaptative.';
 $string['selectionhelp'] = 'Sélectionnez au maximum 20 Pages, Livres ou ressources Fichier dont le fichier principal '
     . 'est un PDF local. Les autres contenus sont affichés à titre indicatif. Limites par PDF : '
     . '5 Mio et 100 pages. Les PDF scannés nécessitent une reconnaissance de texte (OCR) '

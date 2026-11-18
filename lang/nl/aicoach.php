@@ -123,13 +123,12 @@ $string['coachname_help'] = 'Naam in de chatkop en de berichten van de coach, lo
 $string['coachnotready'] = 'Uw leraar moet bronnen en leerdoelen voorbereiden voordat het coachen kan beginnen.';
 $string['completionattempt'] = 'Minstens één poging voltooien';
 $string['completionattempt_help'] = 'De poging moet alle geplande vragen doorlopen. Juiste antwoorden zijn niet vereist. Voortijdig stoppen, het verlopen van een poging of een technische onderbreking voldoet niet aan deze voorwaarde. Een eerder voltooide poging telt ook mee. De voltooiing blijft behouden nadat de dialoog is verwijderd.';
-$string['constantonly'] = 'Dit eerste leertraject vereist een constante moeilijkheidsgraad. De oplopende en adaptieve '
-    . 'modi zijn nog niet beschikbaar.';
 $string['defaultlanguagelevel'] = 'Standaardtaalprofiel';
 $string['defaultlanguagelevel_desc'] = 'Voorgesteld profiel bij het aanmaken van een activiteit. De leraar kan dit '
     . 'wijzigen. Een nieuwe standaard wijzigt bestaande activiteiten niet. De eerste '
     . 'keuze is Volwassene.';
 $string['difficulty'] = 'Aanvankelijke moeilijkheidsgraad';
+$string['difficulty_help'] = 'Makkelijk: weergeven of uitleggen. Gemiddeld: toepassen. Moeilijk: onderbouwen of overdragen. Deze instelling bepaalt het beginniveau in de constante en adaptieve modus. Van makkelijk naar moeilijk begint altijd op het makkelijke niveau, ongeacht deze instelling.';
 $string['easy'] = 'Makkelijk';
 $string['emptysource'] = 'Een geselecteerde bron bevat geen extraheerbare tekst. Controleer op lege inhoud, verborgen '
     . 'hoofdstukken of inhoud die uitsluitend uit media bestaat.';
@@ -306,9 +305,7 @@ $string['privacy:metadata:turns:content'] = 'Verwijzing naar de poging, vraag, i
 $string['progression'] = 'Voortgang van de vragen';
 $string['progression_adaptive'] = 'Adaptief';
 $string['progression_constant'] = 'Constant';
-$string['progression_help'] = 'Momenteel is alleen een constante voortgang beschikbaar in het gesprek. De '
-    . 'aanvankelijke moeilijkheidsgraad blijft daarbij behouden. De oplopende en adaptieve '
-    . 'modi zijn nog niet in het leertraject geïntegreerd.';
+$string['progression_help'] = 'Constant: alle hoofdvragen behouden de gekozen moeilijkheidsgraad. Van makkelijk naar moeilijk: de moeilijkheid neemt toe volgens de positie in de reeks, tot moeilijk bij de laatste vraag; een reeks van één vraag blijft makkelijk. Adaptief: twee opeenvolgende hoofdvragen die zonder vervolgvragen correct zijn beantwoord op hetzelfde niveau verhogen de moeilijkheid met één niveau; een onopgeloste vraag na de vervolgvragen verlaagt ze met één niveau. Een correct antwoord met hulp behoudt het niveau. Een niet-beoordeelde vraag behoudt het niveau en zet de reeks successen op nul. De moeilijkheid verandert alleen tussen hoofdvragen, nooit tijdens vervolgvragen.';
 $string['progression_progressive'] = 'Van makkelijk naar moeilijk';
 $string['purgehistory'] = 'Verlopen coachgesprekken en overzichten wissen';
 $string['questionposition'] = 'Vraag {$a->current} van {$a->total}';
@@ -328,6 +325,7 @@ $string['reportcol_position'] = 'Vraagnummer';
 $string['reportcol_progress'] = 'Afgeronde / geplande vragen';
 $string['reportcol_progression'] = 'Vraagprogressie';
 $string['reportcol_question'] = 'Vraag';
+$string['reportcol_questiondifficulty'] = 'Moeilijkheidsgraad van de vraag';
 $string['reportcol_reflection'] = 'Feedback van de coach';
 $string['reportcol_started'] = 'Gestart';
 $string['reportcol_status'] = 'Status';
@@ -357,8 +355,7 @@ $string['retentiondays_help'] = 'Werkgegevens maken het hervatten van een poging
 $string['retrycoaching'] = 'Mijn antwoord opnieuw laten analyseren';
 $string['savedobjectives'] = 'Opgeslagen leerdoelen:';
 $string['savesources'] = 'Opslaan en de informatiebron bekijken';
-$string['scaffoldnotice'] = 'Bronvoorbereiding en het eerste socratische leertraject zijn beschikbaar. Het '
-    . 'leertraject gebruikt een constante moeilijkheidsgraad.';
+$string['scaffoldnotice'] = 'Bereid bronnen en doelen voor en open daarna het socratische gesprek. De voortgang kan constant, van makkelijk naar moeilijk of adaptief zijn.';
 $string['selectionhelp'] = 'Selecteer maximaal 20 pagina’s, boeken of bestandsbronnen waarvan het hoofdbestand een '
     . 'lokaal opgeslagen PDF is. Andere inhoud wordt ter informatie getoond. Elk PDF-bestand is '
     . 'beperkt tot 5 MiB en 100 pagina’s. Gescande PDF’s vereisen vooraf optische '

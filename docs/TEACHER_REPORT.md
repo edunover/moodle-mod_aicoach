@@ -1,4 +1,4 @@
-# Rapport enseignant, CSV et nom du coach — 0.3.6-dev
+# Rapport enseignant, CSV et nom du coach — 0.4.1-dev
 
 1. Installer la mise à jour puis terminer **Administration du site → Notifications**.
 2. Avec un enseignant du cours, ouvrir l’activité puis **Résultats** (navigation et bouton sur la page d’accueil).
@@ -17,5 +17,8 @@
    les différents niveaux utilisés. Pour une tentative antérieure à cette version, l’historique inconnu reste signalé.
 
 Le rapport ne nécessite pas de nouvel appel IA. Il ne réextrait pas les sources et reste consultable après leur suppression.
-Le parcours apprenant garde ses contrôles de sources et de réglages. La difficulté constante et les six niveaux de langage
-sont disponibles ; les progressions croissante et adaptative restent à implémenter.
+Le parcours apprenant garde ses contrôles de sources et de réglages. Les quatre profils de langage et les trois progressions
+sont disponibles. Le détail et la dernière colonne du CSV indiquent la difficulté réellement utilisée pour chaque question.
+La difficulté initiale affichée correspond au départ réel de la tentative : toujours facile en progression croissante.
+Un ancien bilan sans niveau de question affiche « Non enregistré ». Les contenus non conservés ou expirés ne sont pas reconstruits.
+[Voir les règles de progression et les scénarios de test](PROGRESSION.md).

@@ -24,7 +24,7 @@
 {{#questions}}
 <section class="card mb-3"><div class="card-body">
     <h4 class="h5">{{position}}. {{question}}</h4>
-    <p>{{outcome}}</p>
+    <p>{{#str}} reportcol_questiondifficulty, mod_aicoach {{/str}} : {{questiondifficulty}} — {{outcome}}</p>
     {{#reflection}}<p class="aicoach-message-text">{{reflection}}</p>{{/reflection}}
     {{#explanation}}<p><strong>{{#str}} explanation, mod_aicoach {{/str}}</strong></p>
     <p class="aicoach-message-text">{{explanation}}</p>{{/explanation}}

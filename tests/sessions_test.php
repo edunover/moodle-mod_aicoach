@@ -22,6 +22,7 @@ use mod_aicoach\local\learner_access;
 
 #[\PHPUnit\Framework\Attributes\CoversFunction('xmldb_aicoach_upgrade')]
 #[\PHPUnit\Framework\Attributes\CoversClass(sessions::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\progression_policy::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(session_ai::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\generation_recovery::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_aicoach\local\language_style::class)]
@@ -35,6 +36,7 @@ use mod_aicoach\local\learner_access;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     ::xmldb_aicoach_upgrade
  * @covers     \mod_aicoach\local\sessions
+ * @covers     \mod_aicoach\local\progression_policy
  * @covers     \mod_aicoach\local\generation_recovery
  * @covers     \mod_aicoach\local\session_ai
  * @covers     \mod_aicoach\local\language_style
@@ -412,6 +414,267 @@ final class sessions_test extends \advanced_testcase {
         $view = sessions::view($activity->cmid, $id);
         sessions::act($activity->cmid, $id, $view['revision'], 'answer', 'Des tâches planifiées.', $ai);
         $this->assertSame('[null,11]', $DB->get_field('aicoach_attempts', 'languagelevels', ['id' => $id]));
+    }
+
+    /**
+     * All modes reach the actual provider prompt, persist across reads and survive summary-only retention.
+     */
+    public function test_progression_modes_reach_prompts_and_retained_summaries(): void {
+        global $DB;
+        $cases = [
+            ['constant', 1, [1, 1, 1]], ['constant', 2, [2, 2, 2]], ['constant', 3, [3, 3, 3]],
+            ['progressive', 3, [1]], ['progressive', 2, [1, 3]], ['progressive', 1, [1, 2, 3]],
+            ['progressive', 3, [1, 1, 1, 1, 1, 2, 2, 2, 2, 3]],
+            ['adaptive', 1, [1, 1, 2, 2, 3, 3]], ['adaptive', 2, [2, 2, 3, 3]], ['adaptive', 3, [3, 3, 3]],
+        ];
+        foreach ($cases as [$mode, $initial, $expected]) {
+            [$activity, $page] = $this->fixture([
+                'progression' => $mode, 'difficulty' => $initial, 'maxquestions' => count($expected), 'historymode' => 'summary',
+            ]);
+            $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->question_at_level($page, 1, $expected[0]));
+            foreach ($expected as $index => $level) {
+                if ($index) {
+                    $this->progression_action($activity, $id, 'next', $this->question_at_level($page, $index + 1, $level));
+                }
+                $before = sessions::view($activity->cmid, $id);
+                $this->assertEquals($index + 1, $before['turn']['position']);
+                $this->assertSame($before, sessions::view($activity->cmid, $id));
+                $this->assertSame($id, sessions::start($activity->cmid, str_repeat('a', 64), $this->generator()));
+                $attempt = $DB->get_record('aicoach_attempts', ['id' => $id]);
+                $this->assertSame($mode, $attempt->progression);
+                $this->assertEquals($expected[0], $attempt->initialdifficulty);
+                $this->assertEquals($level, $attempt->difficulty);
+                $this->assertEquals($level, $DB->get_field('aicoach_turns', 'difficulty', [
+                    'attemptid' => $id, 'position' => $index + 1,
+                ]));
+                $view = $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching()));
+            }
+            $this->assertSame('completed', $view['status']);
+            $this->assertSame($expected, array_column($view['summary'], 'difficulty'));
+            $this->assertFalse($DB->record_exists('aicoach_turns', ['attemptid' => $id]));
+            $this->setAdminUser();
+            $labels = array_map(
+                static fn($level) => get_string([1 => 'easy', 2 => 'medium', 3 => 'hard'][$level], 'mod_aicoach'),
+                $expected
+            );
+            $report = \mod_aicoach\local\reports::detail($activity->cmid, $id);
+            $this->assertSame($labels, array_column($report['questions'], 'questiondifficulty'));
+        }
+    }
+
+    /**
+     * Assisted success never promotes; exhausted guidance lowers once and resets the evidence window.
+     */
+    public function test_adaptive_progression_counts_root_questions_not_followups(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture([
+            'progression' => 'adaptive', 'difficulty' => 2, 'maxquestions' => 6, 'maxfollowups' => 2,
+        ]);
+        $levels = [2, 2, 2, 3, 2, 2];
+        $moves = [['hint', 'advance'], ['advance'], ['advance'], ['hint', 'rephrase', 'hint'], ['advance'], ['advance']];
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->question_at_level($page, 1, 2));
+        foreach ($moves as $index => $answers) {
+            if ($index) {
+                $this->progression_action($activity, $id, 'next', $this->question_at_level($page, $index + 1, $levels[$index]));
+            }
+            foreach ($answers as $reply => $move) {
+                $response = $this->coaching($move, $move === 'advance' ? '' : 'Quel lien faites-vous au stade ' . $reply . ' ?');
+                $view = $this->progression_action($activity, $id, 'answer', $this->generator($response));
+                $this->assertEquals($levels[$index], $DB->get_field('aicoach_attempts', 'difficulty', ['id' => $id]));
+                if ($reply < count($answers) - 1) {
+                    $this->assertSame('awaiting', $view['turn']['status']);
+                    $this->assertEquals($index, $view['answered']);
+                }
+            }
+        }
+        $this->assertSame($levels, array_column($view['summary'], 'difficulty'));
+        $this->assertSame(
+            ['assisted', 'independent', 'independent', 'review', 'independent', 'independent'],
+            array_column($view['summary'], 'outcome')
+        );
+    }
+
+    /**
+     * Both partial and incorrect results lower the next root question, never below easy.
+     */
+    public function test_unsolved_questions_lower_adaptive_level_within_bounds(): void {
+        foreach (['partial', 'incorrect'] as $assessment) {
+            [$activity, $page] = $this->fixture([
+                'progression' => 'adaptive', 'difficulty' => 3, 'maxquestions' => 4, 'maxfollowups' => 0,
+            ]);
+            $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->question_at_level($page, 1, 3));
+            $response = json_decode($this->coaching('hint', 'Quel lien ?'), true);
+            $response['assessment'] = $assessment;
+            foreach ([3, 2, 1, 1] as $index => $level) {
+                if ($index) {
+                    $this->progression_action($activity, $id, 'next', $this->question_at_level($page, $index + 1, $level));
+                }
+                $view = $this->progression_action($activity, $id, 'answer', $this->generator(json_encode($response)));
+            }
+            $this->assertSame([3, 2, 1, 1], array_column($view['summary'], 'difficulty'));
+            $this->assertSame(['review', 'review', 'review', 'review'], array_column($view['summary'], 'outcome'));
+        }
+    }
+
+    /**
+     * An invalid analysis holds the level, breaks the streak and cannot replay a preceding failure.
+     */
+    public function test_adaptive_technical_skip_is_neutral(): void {
+        global $DB;
+        foreach (['advance', 'hint'] as $firstmove) {
+            [$activity, $page] = $this->fixture([
+                'progression' => 'adaptive', 'difficulty' => $firstmove === 'advance' ? 2 : 3,
+                'maxquestions' => 5, 'maxfollowups' => 0,
+            ]);
+            $initial = $firstmove === 'advance' ? 2 : 3;
+            $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->question_at_level($page, 1, $initial));
+            $this->progression_action($activity, $id, 'answer', $this->generator(
+                $this->coaching($firstmove, $firstmove === 'advance' ? '' : 'Quel lien ?')
+            ));
+            $this->progression_action($activity, $id, 'next', $this->question_at_level($page, 2, 2));
+            $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+            $calls = 0;
+            $ai->expects($this->exactly(4))->method('generate')->willReturnCallback(
+                function ($context, $userid, string $prompt) use ($page, &$calls): string {
+                    $calls++;
+                    if ($calls < 4) {
+                        return '{}';
+                    }
+                    $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+                    $this->assertSame(2, $data['difficulty']);
+                    return $this->question($page, 'Question initiale 3 ?');
+                }
+            );
+            $view = $this->progression_action($activity, $id, 'answer', $ai);
+            $this->assertEquals(3, $view['turn']['position']);
+            $this->assertSame('notassessed', $view['turns'][1]['outcome']);
+            $this->assertEquals(2, $DB->get_field('aicoach_attempts', 'difficulty', ['id' => $id]));
+            $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching()));
+            $this->progression_action($activity, $id, 'next', $this->question_at_level($page, 4, 2));
+            $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching()));
+            $this->progression_action($activity, $id, 'next', $this->question_at_level($page, 5, 3));
+            $view = $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching()));
+            $this->assertSame([$initial, 2, 2, 2, 3], array_column($view['summary'], 'difficulty'));
+        }
+    }
+
+    /**
+     * Transport errors and rejected questions do not commit a proposed increase; retries and stale actions cannot double it.
+     */
+    public function test_progression_commits_only_with_an_accepted_question(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture(['progression' => 'adaptive', 'maxquestions' => 4, 'difficulty' => 1]);
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->question_at_level($page, 1, 1));
+        $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching()));
+        $this->progression_action($activity, $id, 'next', $this->question_at_level($page, 2, 1));
+        $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching()));
+        $broken = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $broken->expects($this->once())->method('generate')->willThrowException(
+            new \moodle_exception('aicreditexhausted', 'mod_aicoach')
+        );
+        try {
+            $this->progression_action($activity, $id, 'next', $broken);
+            $this->fail('Provider failure must leave the proposed difficulty uncommitted.');
+        } catch (\moodle_exception $exception) {
+            $this->assertSame('aicreditexhausted', $exception->errorcode);
+        }
+        $this->assertEquals(1, $DB->get_field('aicoach_attempts', 'difficulty', ['id' => $id]));
+        $this->assertEquals(2, $DB->count_records('aicoach_turns', ['attemptid' => $id]));
+        $before = sessions::view($activity->cmid, $id);
+        $this->progression_action($activity, $id, 'next', $this->question_at_level($page, 3, 2, ['{}', '{}']));
+        $this->assertEquals(2, $DB->get_field('aicoach_attempts', 'difficulty', ['id' => $id]));
+        try {
+            sessions::act($activity->cmid, $id, $before['revision'], 'next', '', $this->generator());
+            $this->fail('A stale action must not generate another question.');
+        } catch (\moodle_exception $exception) {
+            $this->assertSame('stalesession', $exception->errorcode);
+        }
+        $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching()));
+        $view = $this->progression_action($activity, $id, 'next', $this->question_at_level($page, 4, 2));
+        $this->assertEquals(4, $view['turn']['position']);
+    }
+
+    /**
+     * Exhausted question replacements never persist the unused harder difficulty.
+     */
+    public function test_interrupted_generation_preserves_last_delivered_level(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture(['progression' => 'progressive', 'maxquestions' => 2, 'difficulty' => 3]);
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->question_at_level($page, 1, 1));
+        $this->progression_action($activity, $id, 'answer', $this->generator($this->coaching()));
+        $view = $this->progression_action($activity, $id, 'next', $this->generator('{}', '{}', '{}'));
+        $this->assertSame('interrupted', $view['status']);
+        $this->assertEquals(1, $DB->get_field('aicoach_attempts', 'difficulty', ['id' => $id]));
+        $this->assertSame([1], array_column($view['summary'], 'difficulty'));
+    }
+
+    /**
+     * Changing a pedagogical setting blocks continuation before AI use, including the newly enabled modes.
+     */
+    public function test_progression_settings_are_frozen_for_the_attempt(): void {
+        global $DB;
+        foreach (['constant', 'progressive', 'adaptive'] as $mode) {
+            foreach (['difficulty' => 3, 'progression' => $mode === 'adaptive' ? 'constant' : 'adaptive'] as $field => $value) {
+                [$activity, $page] = $this->fixture(['progression' => $mode, 'difficulty' => 1, 'maxquestions' => 3]);
+                $id = sessions::start($activity->cmid, str_repeat('a', 64), $this->question_at_level($page, 1, 1));
+                $DB->set_field('aicoach', $field, $value, ['id' => $activity->id]);
+                try {
+                    sessions::act($activity->cmid, $id, 0, 'answer', 'Une réponse.', $this->generator());
+                    $this->fail('Changed pedagogical settings must invalidate this attempt.');
+                } catch (\moodle_exception $exception) {
+                    $this->assertSame('sessionchanged', $exception->errorcode);
+                }
+            }
+        }
+    }
+
+    /**
+     * Verify every replacement request asks for the intended level before returning a grounded question.
+     *
+     * @param \stdClass $page Selected source.
+     * @param int $position Unique question number.
+     * @param int $difficulty Expected provider input.
+     * @param array $rejected Invalid responses preceding the accepted question.
+     * @return \mod_aicoach\local\ai\text_generator Mocked native generator.
+     */
+    private function question_at_level(
+        \stdClass $page,
+        int $position,
+        int $difficulty,
+        array $rejected = []
+    ): \mod_aicoach\local\ai\text_generator {
+        $responses = array_merge($rejected, [$this->question($page, 'Question initiale ' . $position . ' ?')]);
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->exactly(count($responses)))->method('generate')->with(
+            $this->anything(),
+            $this->anything(),
+            $this->callback(function (string $prompt) use ($difficulty): bool {
+                $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+                $this->assertSame($difficulty, $data['difficulty']);
+                return true;
+            })
+        )->willReturnOnConsecutiveCalls(...$responses);
+        return $ai;
+    }
+
+    /**
+     * Submit from a freshly loaded view, as when resuming in another request.
+     *
+     * @param \stdClass $activity Activity.
+     * @param int $id Owned attempt.
+     * @param string $action Learner action.
+     * @param \mod_aicoach\local\ai\text_generator $ai Controlled provider response.
+     * @return array Reloaded learner view.
+     */
+    private function progression_action(
+        \stdClass $activity,
+        int $id,
+        string $action,
+        \mod_aicoach\local\ai\text_generator $ai
+    ): array {
+        $view = sessions::view($activity->cmid, $id);
+        sessions::act($activity->cmid, $id, $view['revision'], $action, $action === 'answer' ? 'Une réponse.' : '', $ai);
+        return sessions::view($activity->cmid, $id);
     }
 
     /**

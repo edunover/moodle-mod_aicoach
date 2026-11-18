@@ -63,6 +63,7 @@ class mod_aicoach_mod_form extends moodleform_mod {
             3 => get_string('hard', 'mod_aicoach'),
         ]);
         $mform->setDefault('difficulty', 1);
+        $mform->addHelpButton('difficulty', 'difficulty', 'mod_aicoach');
         $languagelevels = \mod_aicoach\local\language_style::options();
         $mform->addElement('select', 'languagelevel', get_string('languagelevel', 'mod_aicoach'), $languagelevels);
         $mform->setDefault('languagelevel', \mod_aicoach\local\configuration::default_language_level());

@@ -99,10 +99,17 @@ final class sessions {
                 throw new \moodle_exception('attemptlimit', 'mod_aicoach');
             }
             $snapshot = learner_access::snapshot($cmid);
+            $difficulty = progression_policy::next(
+                $snapshot['progression'],
+                $snapshot['initialdifficulty'],
+                $snapshot['initialdifficulty'],
+                0,
+                $snapshot['questioncount']
+            );
             $question = generation_recovery::run(
                 $snapshot,
                 'question',
-                static fn($input) => session_ai::question($input, (int) $activity->difficulty, [], self::generator($generator))
+                static fn($input) => session_ai::question($input, $difficulty, [], self::generator($generator))
             );
             if ($question === null) {
                 throw new \moodle_exception('generationunavailable', 'mod_aicoach');
@@ -122,8 +129,8 @@ final class sessions {
                 'languagelevels' => json_encode([$question['languagelevel']]),
                 'questioncount' => $activity->maxquestions, 'maxfollowups' => $snapshot['maxfollowups'],
                 'answered' => 0, 'revision' => 0,
-                'difficulty' => $activity->difficulty, 'initialdifficulty' => $activity->difficulty,
-                'progression' => 'constant', 'historymode' => $activity->historymode,
+                'difficulty' => $difficulty, 'initialdifficulty' => $difficulty,
+                'progression' => $snapshot['progression'], 'historymode' => $activity->historymode,
                 'retentiondays' => $activity->retentiondays, 'timecreated' => time(), 'timemodified' => time(),
             ]);
             $attempt->id = $DB->insert_record('aicoach_attempts', $attempt);
@@ -361,24 +368,62 @@ final class sessions {
     private static function next_question(array $snapshot, \stdClass $attempt, ai\text_generator $generator): void {
         global $DB;
         $previous = [];
-        foreach ($DB->get_records('aicoach_turns', ['attemptid' => $attempt->id], 'position') as $old) {
+        $turns = $DB->get_records('aicoach_turns', ['attemptid' => $attempt->id], 'position');
+        foreach ($turns as $old) {
             $previous[] = json_decode($old->questiondata, true)['question'];
         }
+        $difficulty = self::next_difficulty($attempt, $turns);
         $question = generation_recovery::run(
             $snapshot,
             'question',
-            static fn($input) => session_ai::question($input, (int) $attempt->difficulty, $previous, $generator)
+            static fn($input) => session_ai::question($input, $difficulty, $previous, $generator)
         );
         learner_access::unchanged($snapshot['cmid'], $attempt);
         $transaction = $DB->start_delegated_transaction();
         if ($question === null) {
             self::finish($attempt, 'interrupted');
         } else {
+            // Commit the new level only alongside an accepted question, never for a rejected generation.
+            $attempt->difficulty = $difficulty;
             self::record_language_level($attempt, $question['languagelevel']);
             self::insert_question($attempt, $question);
-            $DB->set_field('aicoach_attempts', 'languagelevels', $attempt->languagelevels, ['id' => $attempt->id]);
+            $DB->update_record('aicoach_attempts', $attempt);
         }
         $transaction->allow_commit();
+    }
+
+    /**
+     * Use completed root questions at the current level, never individual follow-up replies.
+     *
+     * A level change or an unassessed question breaks the success streak. Technical failures therefore
+     * keep the current level and cannot reapply an earlier failure or reuse successes from another level.
+     *
+     * @param \stdClass $attempt Current attempt.
+     * @param array $turns Stored root questions in chronological order.
+     * @return int Difficulty proposed for the next root question.
+     */
+    private static function next_difficulty(\stdClass $attempt, array $turns): int {
+        $evidence = [];
+        foreach (array_reverse($turns) as $turn) {
+            if (
+                (int) $turn->difficulty !== (int) $attempt->difficulty || $turn->status !== 'closed'
+                || !in_array($turn->assessment, ['correct', 'partial', 'incorrect'], true)
+            ) {
+                break;
+            }
+            array_unshift($evidence, ['correct' => $turn->assessment === 'correct', 'assisted' => (bool) $turn->assisted]);
+            if (count($evidence) === 2) {
+                break;
+            }
+        }
+        return progression_policy::next(
+            $attempt->progression,
+            (int) $attempt->initialdifficulty,
+            (int) $attempt->difficulty,
+            (int) $attempt->answered,
+            (int) $attempt->questioncount,
+            $evidence
+        );
     }
 
     /**
@@ -436,6 +481,7 @@ final class sessions {
             $question = json_decode($turn->questiondata, true);
             $summary[] = [
                 'question' => $question['question'], 'outcome' => self::outcome($turn),
+                'difficulty' => (int) $turn->difficulty,
                 'reflection' => json_decode($turn->feedback ?? '[]', true)['reflection'] ?? '',
                 'explanation' => $turn->status === 'closed' && self::outcome($turn) === 'review' ? $question['answer'] : '',
                 'sourceid' => $question['sourceid'], 'sourcetitle' => $question['title'], 'sourceurl' => $question['url'],

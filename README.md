@@ -1,9 +1,9 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.4.0-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.4.1-dev` · auteur : Christophe Coussement / EDUNOVER.
 
-**État : préparation enseignant et premier parcours apprenant socratique, à difficulté constante. Version de développement.**
+**État : préparation enseignant et parcours socratique avec progression constante, croissante ou adaptative. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
 
 ## Objectif
@@ -22,7 +22,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Position et panneaux conservés dans la préparation après soumission ; les erreurs restent prioritaires.
 - Logo SVG simplifié violet et blanc : robot dans une bulle de dialogue, dans le sélecteur d’activités et le chat ; évidements transparents pour rester lisible après recoloration par Moodle.
 - Structure d'activité Moodle, table de configuration, capacités et interfaces FR/NL/EN.
-- Paramètres : tentatives, nombre de questions, difficulté, progression, mode et durée de conservation. Les objectifs sont saisis dans la préparation des sources.
+- Paramètres : tentatives, nombre de questions, difficulté, trois progressions actives (constante, du facile au difficile, adaptative), mode et durée de conservation. Les objectifs sont saisis dans la préparation des sources.
 - Sélection persistante des Pages, Livres et Fichiers PDF, avec sections imbriquées dans le panneau de préparation.
 - Panneaux repliables de prévisualisation des sources et de la question, avec références aux Pages, chapitres et pages des PDF.
 - Une question IA de prévisualisation, ses éléments de réponse et une citation vérifiée dans la source.
@@ -86,7 +86,9 @@ ou une ligne d’informations générales si le contenu n’est plus disponible.
 champs échappés et protection contre les formules de tableur. L’export porte sur tous les résultats accessibles,
 pas seulement la page affichée ; depuis un détail, il porte sur cette seule tentative.
 
-La difficulté et la progression proviennent de la tentative. Les niveaux de langage réellement utilisés sont mémorisés
+La difficulté initiale réellement appliquée et la progression proviennent de la tentative. Depuis la 0.4.1,
+le détail et la dernière colonne CSV donnent aussi la difficulté de chaque question conservée dans le bilan.
+[Les règles de progression et les exemples de séries](docs/PROGRESSION.md) précisent le comportement des trois modes. Les niveaux de langage réellement utilisés sont mémorisés
 à partir de cette version ; les valeurs historiques inconnues restent « Non enregistré ». Un changement de niveau
 pendant le dialogue ajoute le nouveau niveau, sans réécrire les précédents. Les contenus non conservés ou expirés
 ne sont pas reconstruits depuis les données temporaires ou les journaux IA.
@@ -122,7 +124,7 @@ La conversation ChatGPT ayant servi au développement n'est pas un fournisseur a
 4. Ajouter l’activité **Coach IA** à un cours, puis ouvrir **Préparer les sources et prévisualiser une question**.
 5. Sélectionner des Pages/Livres/Fichiers PDF, renseigner les objectifs et enregistrer. Vérifier le texte affiché.
 6. Accepter la politique IA native si nécessaire, puis demander une question. Cet appel utilise le fournisseur Moodle et peut consommer du crédit.
-7. Choisir une progression constante. Avec un compte étudiant inscrit, ouvrir **Ouvrir le coach**, puis démarrer une tentative.
+7. Choisir une progression (constante, du facile au difficile ou adaptative). Avec un compte étudiant inscrit, ouvrir **Ouvrir le coach**, puis démarrer une tentative.
    Voir le [scénario d’essai socratique](docs/LEARNER_SESSION.md) pour la reprise, les relances et le bilan.
 
 La mise à jour **0.3.5-dev** ajoute la traduction complète FR/NL/EN et remplace automatiquement les générations
