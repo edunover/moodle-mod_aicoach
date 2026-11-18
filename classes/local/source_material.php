@@ -41,7 +41,9 @@ final class source_material {
         ) {
             throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
         }
-        $capability = ['page' => 'mod/page:view', 'book' => 'mod/book:read', 'resource' => 'mod/resource:view'][$cm->modname];
+        $capability = [
+            'page' => 'mod/page:view', 'book' => 'mod/book:read', 'resource' => 'mod/resource:view', 'folder' => 'mod/folder:view',
+        ][$cm->modname];
         if (!has_capability($capability, \context_module::instance($cmid))) {
             throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
         }
@@ -52,7 +54,7 @@ final class source_material {
      * Extract text passages from Moodle content without fetching external content.
      *
      * @param int $courseid Course ID.
-     * @param int[] $ids Selected course module IDs.
+     * @param array $ids Selected module and file keys.
      * @return array Passages keyed by a stable source identifier.
      */
     public static function extract(int $courseid, array $ids): array {
@@ -63,11 +65,16 @@ final class source_material {
         if (count($ids) > source_selection::MAX_SOURCES) {
             throw new \moodle_exception('toomanysources', 'mod_aicoach');
         }
-        sort($ids, SORT_NUMERIC);
+        sort($ids, SORT_NATURAL);
         $passages = [];
+        $folders = [];
         $bytes = 2;
-        foreach (array_unique($ids) as $id) {
+        foreach (array_unique($ids) as $key) {
+            [$id, $filekey] = source_selection::decode($key);
             $cm = self::readable_module($courseid, (int) $id);
+            if (($cm->modname === 'folder') !== ($filekey !== source_selection::WHOLE_MODULE)) {
+                throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
+            }
             $context = \context_module::instance($cm->id);
             $before = count($passages);
             $name = trim(html_to_text($cm->name, 0));
@@ -80,8 +87,13 @@ final class source_material {
                         'url' => (new \moodle_url('/mod/page/view.php', ['id' => $id]))->out(false),
                     ]);
                 }
-            } else if ($cm->modname === 'resource') {
-                foreach (pdf_source::extract($cm) as $key => $passage) {
+            } else if ($cm->modname === 'resource' || $cm->modname === 'folder') {
+                $file = null;
+                if ($cm->modname === 'folder') {
+                    $folders[$id] ??= pdf_source::folder_files($cm);
+                    $file = $folders[$id][$filekey] ?? null;
+                }
+                foreach (pdf_source::extract($cm, $file) as $key => $passage) {
                     self::append($passages, $bytes, $key, $passage);
                 }
             } else {

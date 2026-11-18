@@ -54,12 +54,23 @@ final class sources extends \moodleform {
                     . \html_writer::start_div('pt-2'));
             }
             $label = $source['name'] . ' (' . get_string('modulename', 'mod_' . $source['type']) . ')';
-            if ($source['supported']) {
+            if ($source['type'] === 'folder' && $source['supported']) {
+                $mform->addElement('html', \html_writer::start_tag('details', [
+                    'id' => 'aicoach-folder-' . $source['cmid'], 'class' => 'mb-3',
+                ]) . \html_writer::tag('summary', $label));
+                foreach ($source['files'] as $key => $path) {
+                    $name = 'sources[' . \mod_aicoach\local\source_selection::key($source['cmid'], $key) . ']';
+                    $mform->addElement('advcheckbox', $name, '', s($path));
+                    $mform->setType($name, PARAM_BOOL);
+                }
+                $mform->addElement('html', '</details>');
+            } else if ($source['supported']) {
                 $name = 'sources[' . $source['cmid'] . ']';
                 $mform->addElement('advcheckbox', $name, '', $label);
                 $mform->setType($name, PARAM_BOOL);
             } else {
-                $mform->addElement('static', 'unsupported_' . $source['cmid'], $label, get_string('unsupported', 'mod_aicoach'));
+                $reason = $source['type'] === 'folder' ? 'foldernopdfs' : 'unsupported';
+                $mform->addElement('static', 'unsupported_' . $source['cmid'], $label, get_string($reason, 'mod_aicoach'));
             }
         }
         if ($section !== null) {

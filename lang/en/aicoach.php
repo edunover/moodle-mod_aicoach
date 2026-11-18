@@ -143,6 +143,8 @@ $string['extractionnotice'] = 'Review the text below before generation. Hidden B
     . 'and media are not read. External files are not downloaded and dynamic filters are not '
     . 'executed. This preview uses your own access rights.';
 $string['finishattempt'] = 'Finish this attempt now';
+$string['foldernopdfs'] = 'No local PDFs available for selection in this folder.';
+$string['folderpdfunavailable'] = 'A selected folder PDF is unavailable. Check the file selection in the preparation screen.';
 $string['generatedquestion'] = 'Generated question';
 $string['generatequestion'] = 'Generate one question from the reviewed text';
 $string['generationnotice'] = 'Generation sends the saved objectives and the selected excerpts below to the AI provider '
@@ -355,10 +357,10 @@ $string['retrycoaching'] = 'Retry analysis of my answer';
 $string['savedobjectives'] = 'Saved objectives:';
 $string['savesources'] = 'Save and preview the information source';
 $string['scaffoldnotice'] = 'Prepare sources and objectives, then open the Socratic dialogue. Progression can be constant, easy to difficult or adaptive.';
-$string['selectionhelp'] = 'Select up to 20 Pages, Books or File resources whose main file is a locally stored PDF. '
-    . 'Other content is listed for information. Each PDF is limited to 5 MiB and 100 pages. '
+$string['selectionhelp'] = 'Select up to 20 sources. Expand a Folder to choose individual PDFs. Each selected PDF '
+    . 'counts as one source. Each PDF is limited to 5 MiB and 100 pages. '
     . 'Scanned PDFs require prior optical character recognition (OCR).';
-$string['selectsources'] = 'Select at least one Page, Book or PDF File resource.';
+$string['selectsources'] = 'Select at least one Page, Book or local PDF.';
 $string['sendanswer'] = 'Send my answer';
 $string['sessionbusy'] = 'An operation is already running for your coach. Wait, then reload the page.';
 $string['sessionchanged'] = 'Sources, access or settings have changed. Finish this attempt, then start again using '

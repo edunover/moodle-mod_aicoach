@@ -69,6 +69,7 @@ final class source_restore {
             $result[] = [
                 'id' => (int) $source->id, 'cmid' => (int) $source->cmid,
                 'name' => $valid ? $cm->name : '', 'modname' => $valid ? $cm->modname : '',
+                'filekey' => $source->filekey,
             ];
         }
         return $result;
@@ -96,6 +97,7 @@ final class source_restore {
         rebuild_course_cache($activity->course, true);
         $modules = get_fast_modinfo($activity->course)->get_cms();
         $selected = [];
+        $folders = [];
         foreach ($data['pending'] as $source) {
             if (!is_array($source)) {
                 $missing[] = ['name' => '', 'modname' => ''];
@@ -111,8 +113,17 @@ final class source_restore {
                 && in_array($cm->modname, source_catalog::INITIAL_TYPES, true)
                 && $cm->modname === ($source['modname'] ?? '')
                 && ($cm->modname !== 'resource' || pdf_source::main_file($cm) !== null);
+            $filekey = $source['filekey'] ?? source_selection::WHOLE_MODULE;
+            if ($valid && $cm->modname === 'folder') {
+                $folders[$newid] ??= pdf_source::folder_files($cm);
+                $valid = is_string($filekey) && isset($folders[$newid][$filekey]);
+            } else if ($filekey !== source_selection::WHOLE_MODULE) {
+                $valid = false;
+            }
             if ($valid) {
-                $selected[$newid] = $newid;
+                $selected[source_selection::key($newid, $filekey)] = (object) [
+                    'aicoachid' => $activityid, 'cmid' => $newid, 'filekey' => $filekey,
+                ];
             } else {
                 $missing[] = $source;
             }
@@ -120,8 +131,8 @@ final class source_restore {
         $missing = self::missing((object) ['restorepending' => json_encode(['missing' => $missing])]);
         $transaction = $DB->start_delegated_transaction();
         $DB->delete_records('aicoach_sources', ['aicoachid' => $activityid]);
-        foreach ($selected as $cmid) {
-            $DB->insert_record('aicoach_sources', (object) ['aicoachid' => $activityid, 'cmid' => $cmid]);
+        foreach ($selected as $row) {
+            $DB->insert_record('aicoach_sources', $row);
         }
         // A pending coach may only be reopened through the authorised source-selection form.
         $review = $missing || count($selected) > source_selection::MAX_SOURCES;

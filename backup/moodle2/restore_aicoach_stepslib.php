@@ -71,6 +71,7 @@ class restore_aicoach_activity_structure_step extends restore_activity_structure
         $pending['pending'][] = [
             'cmid' => (int) $data['cmid'], 'name' => (string) ($data['name'] ?? ''),
             'modname' => (string) ($data['modname'] ?? ''),
+            'filekey' => (string) ($data['filekey'] ?? \mod_aicoach\local\source_selection::WHOLE_MODULE),
         ];
         $DB->set_field('aicoach', 'restorepending', json_encode($pending), ['id' => $id]);
     }

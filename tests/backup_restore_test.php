@@ -178,6 +178,35 @@ final class backup_restore_test extends \advanced_testcase {
     }
 
     /**
+     * Map individually selected PDFs to the restored Folder without importing the unselected answer key.
+     */
+    public function test_restored_folder_preserves_individual_pdf_choices(): void {
+        [$course, $coach] = $this->fixture();
+        $folder = $this->getDataGenerator()->create_module('folder', ['course' => $course->id]);
+        $cx = \context_module::instance($folder->cmid);
+        $keys = [];
+        foreach (['Cours', 'Exercice', 'Corrige'] as $label) {
+            get_file_storage()->create_file_from_string([
+                'contextid' => $cx->id, 'component' => 'mod_folder', 'filearea' => 'content', 'itemid' => 0,
+                'filepath' => '/' . $label . '/', 'filename' => 'source.pdf', 'mimetype' => 'application/pdf',
+            ], pdf_fixture::make(['Texte ' . $label]));
+            $keys[] = source_selection::key($folder->cmid, hash('sha256', '/' . $label . '/source.pdf'));
+        }
+        source_selection::save($coach->cmid, array_slice($keys, 0, 2), $coach->objectives);
+        [$courseid, $copy] = $this->roundtrip($course, $coach);
+        $this->assertNull($copy->restorepending);
+        $selections = source_selection::selected($copy->cmid);
+        $this->assertCount(2, $selections);
+        foreach ($selections as $selection) {
+            [$cmid] = source_selection::decode($selection);
+            $this->assertNotEquals($folder->cmid, $cmid);
+            $this->assertEquals($courseid, get_coursemodule_from_id('folder', $cmid)->course);
+        }
+        $passages = question_preview::snapshot($copy->cmid)['passages'];
+        $this->assertEqualsCanonicalizing(['Texte Cours', 'Texte Exercice'], array_column($passages, 'text'));
+    }
+
+    /**
      * Full-course restoration maps later sources, PDF files, configuration, intro files and native completion rules.
      */
     public function test_full_course_restores_configuration_and_later_sources(): void {
