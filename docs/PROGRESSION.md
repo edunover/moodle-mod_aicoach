@@ -90,3 +90,8 @@ au-delà de la dernière question. La matrice et les résultats réellement exé
 
 Les tests automatisés vérifient les décisions et les données envoyées. La difficulté pédagogique réellement produite
 et la justesse de l’analyse nécessitent encore une relecture avec le fournisseur et les contenus du cours.
+
+
+Depuis 0.4.3, une précision neutre sur le contexte ne compte pas comme une aide ni comme une réponse évaluée.
+Les repères pédagogiques facultatifs indiquent les niveaux prévus et appliqués aux enseignants.
+Voir [les détails et tests](CLARIFICATIONS_ET_REPERES.md).

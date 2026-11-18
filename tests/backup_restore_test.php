@@ -70,7 +70,7 @@ final class backup_restore_test extends \advanced_testcase {
             'course' => $course->id, 'name' => 'Coach portable', 'coachname' => 'Ada',
             'objectives' => 'Comprendre le cron', 'maxattempts' => 5, 'maxquestions' => 4,
             'difficulty' => 3, 'progression' => 'constant', 'historymode' => 'full', 'retentiondays' => 60,
-            'maxfollowups' => 2, 'languagelevel' => 12, 'completion' => COMPLETION_TRACKING_AUTOMATIC,
+            'maxfollowups' => 2, 'languagelevel' => 12, 'teachingmarkers' => 1, 'completion' => COMPLETION_TRACKING_AUTOMATIC,
             'completionattempt' => 1, 'intro' => '<p>Description avec fichier.</p>', 'introformat' => FORMAT_HTML,
         ]);
         $page = $g->create_module('page', [
@@ -189,7 +189,7 @@ final class backup_restore_test extends \advanced_testcase {
         $original = $DB->get_record('aicoach', ['id' => $coach->id]);
         $fields = [
             'name', 'coachname', 'objectives', 'maxattempts', 'maxquestions', 'difficulty', 'progression',
-            'historymode', 'retentiondays', 'maxfollowups', 'languagelevel', 'completionattempt', 'introformat',
+            'historymode', 'retentiondays', 'maxfollowups', 'languagelevel', 'completionattempt', 'introformat', 'teachingmarkers',
         ];
         foreach ($fields as $field) {
             $this->assertSame($original->$field, $copy->$field, $field);

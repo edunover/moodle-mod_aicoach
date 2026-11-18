@@ -258,3 +258,13 @@
         padding: .65rem;
     }
 }
+
+/* Staff-only tuning information; inherit the institutional theme's text colour. */
+.aicoach-teaching-marker {
+    display: block;
+    margin-top: 0.5rem;
+    margin-bottom: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    font-weight: normal;
+}

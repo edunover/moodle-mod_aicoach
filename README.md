@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.4.2-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.4.3-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et parcours socratique avec progression constante, croissante ou adaptative. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -13,6 +13,8 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 ## Déjà présent
 
 - Parcours apprenant : une question à la fois ; analyse avant choix d’approfondissement, reformulation, indice ou progression.
+- Précisions et exemples de contexte fournis à la demande, sans consommer de relance ni évaluer prématurément la compréhension.
+- Repères pédagogiques facultatifs pour les enseignants : difficulté et profil appliqués, maintien/hausse/baisse du niveau suivant. Voir [les règles et tests](docs/CLARIFICATIONS_ET_REPERES.md).
 - De 0 à 10 relances maximum par question initiale, 3 par défaut ; explication disponible uniquement après des relances infructueuses ; citation de contrôle gardée en interne.
 - Quatre profils de langage : Très accessible (inspiré du FALC), Enfant, Adulte et Académique ; consignes et exemples distincts, défaut Adulte configurable par l’administrateur.
 - Tentatives persistantes, reprise après interruption, réponse conservée si son analyse échoue, verrous et contrôles de révision.

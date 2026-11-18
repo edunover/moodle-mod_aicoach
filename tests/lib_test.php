@@ -80,9 +80,15 @@ final class lib_test extends \advanced_testcase {
         $activity->instance = $activity->id;
         $activity->difficulty = 3;
         $activity->languagelevel = 14;
+        $this->assertEquals(0, $DB->get_field('aicoach', 'teachingmarkers', ['id' => $activity->id]));
+        $activity->teachingmarkers = 1;
         $this->assertTrue(aicoach_update_instance($activity));
         $this->assertEquals(3, $DB->get_field('aicoach', 'difficulty', ['id' => $activity->id]));
         $this->assertEquals(14, $DB->get_field('aicoach', 'languagelevel', ['id' => $activity->id]));
+        $this->assertEquals(1, $DB->get_field('aicoach', 'teachingmarkers', ['id' => $activity->id]));
+        $activity->teachingmarkers = 0;
+        $this->assertTrue(aicoach_update_instance($activity));
+        $this->assertEquals(0, $DB->get_field('aicoach', 'teachingmarkers', ['id' => $activity->id]));
         $this->assertTrue(aicoach_delete_instance($activity->id));
         $this->assertFalse(aicoach_delete_instance($activity->id));
     }

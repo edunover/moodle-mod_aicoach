@@ -218,7 +218,8 @@ $string['maxfollowups'] = 'Maximum follow-ups per question';
 $string['maxfollowups_help'] = 'From 0 to 10 follow-ups after each initial question. The default is 3. A follow-up '
     . 'deepens, rephrases or offers a hint. With 0, the coach analyses the answer then '
     . 'closes the question. A larger limit allows longer guidance and may increase AI '
-    . 'requests. Changing this setting prevents ongoing attempts from continuing.';
+    . 'requests. Changing this setting prevents ongoing attempts from continuing.'
+    . ' Clarifying the context or giving an example of the situation does not use a follow-up or assess understanding. Help with the concept being assessed still counts as a follow-up.';
 $string['maxquestions'] = 'Questions per session';
 $string['maxquestions_help'] = 'Number of initial questions. Each may have follow-ups, up to the configured limit '
     . 'above. The tutor asks only one question at a time and waits for an answer before '
@@ -350,7 +351,8 @@ $string['sessioninterrupted'] = 'The session ends here for now. The summary cove
     . 'interruption does not reduce your allowed number of attempts.';
 $string['socraticnotice'] = 'The coach helps you build your answer: one question at a time, then an analysis of your '
     . 'reasoning. It chooses to deepen, rephrase, offer a hint or move on based on your answer. '
-    . 'Maximum follow-ups per initial question: {$a}.';
+    . 'Maximum follow-ups per initial question: {$a}.'
+    . ' You can ask for clarification or an example of the context without using a follow-up.';
 $string['sourceinventory'] = 'Course source inventory';
 $string['sourcequotation'] = 'Verified source quotation';
 $string['sourcetoolarge'] = 'The selection exceeds the preview limit of 40000 bytes or 100 passages. Select fewer '
@@ -379,3 +381,17 @@ $string['workingretention'] = 'Exchanges needed to resume are stored temporarily
     . 'exchange. After completion, the activity retention setting applies. Provider requests '
     . 'and logs follow Moodle’s AI policy.';
 $string['youranswer'] = 'Your answer';
+
+$string['teachingmarkers'] = 'Show teaching indicators';
+$string['teachingmarkers_help'] = 'Shows the difficulty and language profile used for each question, followed by the planned or '
+    . 'applied level for the next question. Only teachers and administrators with permission to view '
+    . 'reports can see these indicators. The setting applies on the next display and does not change '
+    . 'the dialogue or its assessment.';
+$string['invalidteachingmarkers'] = 'Enable or disable the teaching indicators.';
+$string['teachingquestion'] = 'Difficulty: {$a->difficulty} · Language: {$a->language}';
+$string['teachingplanned'] = 'Next question planned: {$a->change} ({$a->current}/3 → {$a->next}/3) · Progression: {$a->mode}';
+$string['teachingapplied'] = 'Next question: {$a->change} ({$a->current}/3 → {$a->next}/3) · Progression: {$a->mode}';
+$string['teachingchangesame'] = 'same level';
+$string['teachingchangeup'] = 'higher level';
+$string['teachingchangedown'] = 'lower level';
+$string['teachingend'] = 'Attempt ended: no next question.';

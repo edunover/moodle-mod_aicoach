@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/aicoach/db" VERSION="20261117" COMMENT="AI Coach activity configuration">
+<XMLDB PATH="mod/aicoach/db" VERSION="20261118" COMMENT="AI Coach activity configuration">
   <TABLES>
     <TABLE NAME="aicoach" COMMENT="Coach configuration and retention settings">
       <FIELDS>
@@ -22,6 +22,7 @@
         <FIELD NAME="coachname" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" />
         <FIELD NAME="completionattempt" TYPE="int" LENGTH="1" NOTNULL="true" SEQUENCE="false" DEFAULT="0" />
         <FIELD NAME="restorepending" TYPE="text" NOTNULL="false" SEQUENCE="false" />
+        <FIELD NAME="teachingmarkers" TYPE="int" LENGTH="1" NOTNULL="true" SEQUENCE="false" DEFAULT="0" />
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id" />
