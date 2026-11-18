@@ -1,4 +1,43 @@
-# Vérifications des 16 et 17 novembre 2026
+# Vérifications des 16 au 18 novembre 2026
+
+
+## Préparation 0.4.1-dev : progressions des questions
+
+Validation du 18 novembre 2026, build `2026111800`.
+Commit fonctionnel testé : `b164af79fd879882a2aacab411b0f488afbf0af8`.
+[Exécution GitHub Actions 44303976353](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44303976353) :
+**14 jobs réussis**, aucun appel IA payant.
+
+| Moodle exécuté | PHP exécutés | PHPUnit par combinaison |
+|---|---|---|
+| 4.5.16+ | 8.1.34, 8.2.35, 8.3.36 | 202 tests, 3 645 assertions |
+| 5.0.12 | 8.2.35, 8.3.36, 8.4.27 | 202 tests, 4 005 assertions |
+| 5.1.9+ | 8.2.35, 8.3.36, 8.4.27 | 202 tests, 4 005 assertions |
+| 5.2.5+ | 8.3.36, 8.4.27 | 202 tests, 4 005 assertions |
+| 5.3.1+ | 8.3.36, 8.4.27 | 202 tests, 4 005 assertions |
+
+PostgreSQL 17.12 pour les 13 combinaisons. Syntaxes PHP/JS, standard Moodle, PHPDoc et structure du plugin validés.
+Les 17 tests Chromium passent. Contrôles locaux : syntaxe des 125 fichiers PHP suivis, 13 contrôles de règles pures,
+248 clés FR/NL/EN identiques sans doublon, vérification des différences Git.
+
+Onze tests PHPUnit ajoutés vérifient les trois modes dans les prompts réellement construits et les tentatives
+persistantes, les bornes 1–3, les séries courtes, la distinction entre réussite autonome et aidée,
+les relances sans changement prématuré, les questions non évaluées, les pannes et remplacements,
+les doubles soumissions, les réglages modifiés, la prévisualisation, le bilan et la colonne CSV par question.
+[Tableau des noms, entrées et sorties attendues et scénario manuel](PROGRESSION.md).
+
+Le premier passage a détecté un doublon de numéro de tentative dans les données du nouveau test de rapport.
+Le test crée maintenant deux numéros distincts pour comparer les modes Bilan et Complète ; toute la matrice a été relancée.
+Aucune modification du code fonctionnel n’a été nécessaire après ce premier passage.
+
+La difficulté est déterminée par le serveur entre les questions initiales. Le fournisseur reçoit le niveau demandé,
+mais les tests avec réponses simulées ne valident pas la difficulté pédagogique ou la justesse de l’analyse du modèle réel.
+Ces deux points restent à apprécier lors des essais manuels. Aucun nouvel appel payant n’a été réalisé ici.
+
+La livraison ne modifie pas le schéma de données et conserve l’empreinte des tentatives constantes existantes.
+Elle inclut les évolutions de la 0.4.0 et ajoute le niveau de chaque question dans les bilans conservés et les rapports.
+Seul ce compte rendu est ajouté après le commit fonctionnel testé. Cette préparation reste une version de développement.
+
 
 ## Préparation 0.4.0-dev : sauvegarde, import et logo recolorable
 
