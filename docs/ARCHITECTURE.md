@@ -17,7 +17,7 @@
 | `mod_form.php`, `lib.php`, `db/install.xml` | Configuration et cycle de vie | Implémenté, tests Moodle écrits |
 | `local/configuration` | Validation commune | Implémenté |
 | `local/source_catalog` | Inventaire enseignant limité au cours | Implémenté, sélection Pages/Livres/PDF persistante |
-| `local/progression_policy` | Règles constantes, progressives et adaptatives | Règles pures testées ; seule la constante est reliée aux sessions |
+| `local/progression_policy` | Règles constantes, progressives et adaptatives | Trois modes reliés aux sessions ; progression entre questions initiales, preuves persistantes |
 | `local/attempt_policy` | Décision d'autoriser une tentative | Implémenté ; ne remplace pas un verrou serveur |
 | `local/ai/text_generator` | Contrat d'appel IA | Implémenté |
 | `local/ai/moodle_text_generator` | Appel natif, erreurs et contrôles | Utilisé par la prévisualisation et le dialogue |

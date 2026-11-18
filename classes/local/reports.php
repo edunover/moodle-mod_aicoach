@@ -163,6 +163,7 @@ final class reports {
                 }
                 $results[$turn->position] = self::result([
                     'question' => $question['question'] ?? '', 'outcome' => $outcome,
+                    'difficulty' => (int) $turn->difficulty,
                     'reflection' => $turn->status === 'closed' ? ($feedback['reflection'] ?? '') : '',
                     'explanation' => $outcome === 'review' ? ($question['answer'] ?? '') : '',
                 ], (int) $turn->position);
@@ -192,8 +193,10 @@ final class reports {
     private static function result(array $data, int $position): array {
         $outcomes = ['independent', 'assisted', 'review', 'notassessed'];
         $outcome = in_array($data['outcome'] ?? '', $outcomes, true) ? $data['outcome'] : 'notassessed';
+        $difficulty = [1 => 'easy', 2 => 'medium', 3 => 'hard'];
         return [
             'position' => $position, 'question' => $data['question'] ?? '',
+            'questiondifficulty' => get_string($difficulty[$data['difficulty'] ?? 0] ?? 'reportunknown', 'mod_aicoach'),
             'outcome' => get_string('outcome_' . $outcome, 'mod_aicoach'),
             'reflection' => $data['reflection'] ?? '', 'explanation' => $data['explanation'] ?? '',
             'dialogue' => [], 'pending' => '',
@@ -218,7 +221,7 @@ final class reports {
         $columns = [
             'userid', 'participant', 'attemptno', 'status', 'started', 'finished', 'progress', 'difficulty',
             'languagelevels', 'progression', 'historymode', 'position', 'question', 'outcome', 'reflection',
-            'explanation', 'dialogue',
+            'explanation', 'dialogue', 'questiondifficulty',
         ];
         $coachname = coach_identity::name((int) $params['activityid']);
         fwrite($stream, "\xEF\xBB\xBF");

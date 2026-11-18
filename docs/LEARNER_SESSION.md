@@ -1,4 +1,4 @@
-# Premier parcours apprenant socratique — 0.3.5-dev
+# Parcours apprenant socratique — 0.4.1-dev
 
 ## Comportement
 
@@ -16,9 +16,11 @@ Le réglage se trouve dans les paramètres de l’activité. Avec 0, la premièr
 avec une explication de la réponse et un lien vers la source pour approfondir. Le bilan distingue compréhension sans
 relance, avec aide, à retravailler et non évaluée. Il porte seulement sur les questions abordées, sans note certificative.
 
-Cette première étape nécessite une progression **constante**. Les modes croissant et adaptatif restent prévus ; le serveur
-refuse explicitement leur utilisation dans ce parcours. Le niveau facile/moyen/difficile choisi par l’enseignant s’applique
-aux questions initiales ; les relances peuvent reformuler ou simplifier pour guider l’apprenant.
+Les trois progressions sont disponibles : **constante**, **du facile au difficile** et **adaptative**.
+Le niveau s’applique aux questions initiales ; les relances peuvent reformuler ou simplifier pour guider l’apprenant.
+Le mode progressif commence toujours facile. Le mode adaptatif part du niveau choisi, augmente après deux réussites
+sans aide au même niveau et baisse après une question non résolue. Un incident technique ne provoque pas de baisse.
+[Voir les règles précises, les exemples de séries et les tests](PROGRESSION.md).
 
 ## Niveau de langage
 
@@ -101,7 +103,8 @@ conserve aussi les échanges. La tâche de purge applique la durée choisie aux 
 Les compteurs restent conservés jusqu’à suppression Privacy API, de l’utilisateur ou de l’activité. Ils empêchent la purge
 ordinaire de redonner des tentatives. Les journaux natifs core_ai et du fournisseur suivent leurs propres règles.
 
-La sauvegarde/restauration, le carnet de notes, l’achèvement et les rapports enseignant ne sont pas implémentés ici.
+La sauvegarde/restauration des paramètres et sources, les rapports enseignant/CSV et l’achèvement de participation sont disponibles.
+Le carnet de notes et la sauvegarde des tentatives individuelles restent à développer.
 Les essais automatiques utilisent un fournisseur simulé ; les essais de qualité pédagogique avec un modèle réel restent séparés.
 
 ## Fil de conversation (0.3.1)

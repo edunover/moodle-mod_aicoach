@@ -118,13 +118,12 @@ $string['coachname_help'] = 'Name displayed in the chat header and coach message
 $string['coachnotready'] = 'Your teacher must prepare sources and objectives before coaching can begin.';
 $string['completionattempt'] = 'Complete at least one attempt';
 $string['completionattempt_help'] = 'The attempt must reach the end of all planned questions. Correct answers are not required. Stopping early, expiry or a technical interruption does not meet this condition. An earlier completed attempt also counts. Completion is retained after dialogue history is purged.';
-$string['constantonly'] = 'This first learner journey requires constant difficulty. Progressive and adaptive modes '
-    . 'are not yet available.';
 $string['defaultlanguagelevel'] = 'Default language profile';
 $string['defaultlanguagelevel_desc'] = 'Profile proposed when creating an activity. Teachers can change it. Changing '
     . 'this default does not affect existing activities. The initial choice is '
     . 'Adult.';
 $string['difficulty'] = 'Initial difficulty';
+$string['difficulty_help'] = 'Easy: recall or explain. Medium: apply. Difficult: justify or transfer. This setting determines the starting level in constant and adaptive modes. Easy to difficult always starts at the easy level, regardless of this setting.';
 $string['easy'] = 'Easy';
 $string['emptysource'] = 'A selected source has no extractable text. Check for empty content, hidden chapters or '
     . 'media-only content.';
@@ -291,9 +290,7 @@ $string['privacy:metadata:turns:content'] = 'Attempt reference, question, intern
 $string['progression'] = 'Question progression';
 $string['progression_adaptive'] = 'Adaptive';
 $string['progression_constant'] = 'Constant';
-$string['progression_help'] = 'Only constant progression is currently available in the conversation. It keeps the '
-    . 'initial difficulty. Easy-to-difficult and adaptive progression are not yet integrated '
-    . 'into the learner journey.';
+$string['progression_help'] = 'Constant: all initial questions keep the selected difficulty. Easy to difficult: difficulty increases with the position in the series, reaching difficult for the last question; a one-question series stays easy. Adaptive: two consecutive questions answered correctly without follow-ups at the same level raise difficulty by one level; an unresolved question after follow-ups lowers it by one. Success with help keeps the level. An unassessed question keeps the level and resets the success streak. Difficulty changes only between initial questions, never during their follow-ups.';
 $string['progression_progressive'] = 'Easy to difficult';
 $string['purgehistory'] = 'Purge expired coaching dialogue and summaries';
 $string['questionposition'] = 'Question {$a->current} of {$a->total}';
@@ -312,6 +309,7 @@ $string['reportcol_position'] = 'Question number';
 $string['reportcol_progress'] = 'Completed / planned questions';
 $string['reportcol_progression'] = 'Question progression';
 $string['reportcol_question'] = 'Question';
+$string['reportcol_questiondifficulty'] = 'Question difficulty';
 $string['reportcol_reflection'] = 'Coach feedback';
 $string['reportcol_started'] = 'Started';
 $string['reportcol_status'] = 'Status';
@@ -339,8 +337,7 @@ $string['retentiondays_help'] = 'Working data enables attempt resumption and exp
 $string['retrycoaching'] = 'Retry analysis of my answer';
 $string['savedobjectives'] = 'Saved objectives:';
 $string['savesources'] = 'Save and preview the information source';
-$string['scaffoldnotice'] = 'Source preparation and the first Socratic learner journey are available. The learner '
-    . 'journey uses constant difficulty.';
+$string['scaffoldnotice'] = 'Prepare sources and objectives, then open the Socratic dialogue. Progression can be constant, easy to difficult or adaptive.';
 $string['selectionhelp'] = 'Select up to 20 Pages, Books or File resources whose main file is a locally stored PDF. '
     . 'Other content is listed for information. Each PDF is limited to 5 MiB and 100 pages. '
     . 'Scanned PDFs require prior optical character recognition (OCR).';

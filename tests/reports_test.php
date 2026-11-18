@@ -29,6 +29,43 @@ use mod_aicoach\local\reports;
  */
 final class reports_test extends \advanced_testcase {
     /**
+     * Per-question difficulty remains distinct from the initial level in retained reports and CSV.
+     */
+    public function test_question_difficulty_in_report_and_csv(): void {
+        global $DB;
+        [, $activity, $teacher, $users] = $this->fixture();
+        foreach (['summary', 'full'] as $mode) {
+            $id = $this->attempt($activity, $users[0]->id, [
+                'progression' => 'adaptive', 'historymode' => $mode,
+                'summary' => json_encode([['question' => 'Pourquoi ?', 'difficulty' => 3, 'outcome' => 'independent']]),
+            ]);
+            $DB->set_field('aicoach_turns', 'difficulty', 3, ['attemptid' => $id]);
+            $this->setUser($teacher);
+            $detail = reports::detail($activity->cmid, $id);
+            $this->assertSame(get_string('medium', 'mod_aicoach'), $detail['attempt']['difficulty']);
+            $this->assertSame(get_string('progression_adaptive', 'mod_aicoach'), $detail['attempt']['progression']);
+            $this->assertSame(get_string('hard', 'mod_aicoach'), $detail['questions'][0]['questiondifficulty']);
+            [, $rows] = $this->csv($activity->cmid, $id);
+            $this->assertSame(get_string('reportcol_questiondifficulty', 'mod_aicoach'), $rows[0][17]);
+            $this->assertSame(get_string('medium', 'mod_aicoach'), $rows[1][7]);
+            $this->assertSame(get_string('hard', 'mod_aicoach'), $rows[1][17]);
+        }
+    }
+
+    /**
+     * An older summary without a saved per-question level is not retroactively assigned the current settings.
+     */
+    public function test_legacy_summary_difficulty_remains_unknown(): void {
+        [, $activity, $teacher, $users] = $this->fixture();
+        $id = $this->attempt($activity, $users[0]->id);
+        $this->setUser($teacher);
+        $detail = reports::detail($activity->cmid, $id);
+        $this->assertSame(get_string('reportunknown', 'mod_aicoach'), $detail['questions'][0]['questiondifficulty']);
+        [, $rows] = $this->csv($activity->cmid, $id);
+        $this->assertSame(get_string('reportunknown', 'mod_aicoach'), $rows[1][17]);
+    }
+
+    /**
      * Create a non-editing teacher, two learners and a course activity.
      *
      * @param array $settings Course overrides.
@@ -254,7 +291,7 @@ final class reports_test extends \advanced_testcase {
         [$csv, $rows] = $this->csv($activity->cmid, $id);
         $this->assertSame('Une question ; "citée" ?' . "\nDeuxième ligne.", $rows[1][12]);
         $this->assertStringContainsString("Élève ; \"texte\"\nSuite.", $rows[1][16]);
-        $this->assertCount(17, $rows[0]);
+        $this->assertCount(18, $rows[0]);
         $DB->set_field('aicoach_attempts', 'historymode', 'summary', ['id' => $id]);
         foreach (['=1+1', '+1+1', '-1+1', '@SUM(1)', "\t=1+1", "\r=1+1", '  =1+1'] as $input) {
             $DB->set_field('aicoach_attempts', 'summary', json_encode([['question' => $input]]), ['id' => $id]);

@@ -29,6 +29,45 @@ namespace mod_aicoach;
  */
 final class question_preview_test extends \advanced_testcase {
     /**
+     * Preview uses the effective first-question level, including the easy start of progressive mode.
+     */
+    public function test_preview_matches_starting_difficulty_for_each_progression(): void {
+        global $DB;
+        [$activity] = $this->reviewed();
+        foreach (['constant' => 3, 'progressive' => 1, 'adaptive' => 3] as $mode => $expected) {
+            $DB->set_field('aicoach', 'difficulty', 3, ['id' => $activity->id]);
+            $DB->set_field('aicoach', 'progression', $mode, ['id' => $activity->id]);
+            $snapshot = \mod_aicoach\local\question_preview::snapshot($activity->cmid);
+            $this->assertSame($expected, $snapshot['difficulty']);
+            $token = \mod_aicoach\local\question_preview::issue_token($activity->cmid, $snapshot['fingerprint']);
+            $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+            $ai->expects($this->once())->method('generate')->with(
+                $this->anything(),
+                $this->anything(),
+                $this->callback(function (string $prompt) use ($expected): bool {
+                    $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+                    $this->assertSame($expected, $data['difficulty']);
+                    return true;
+                })
+            )->willReturn($this->response($snapshot));
+            \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $ai);
+        }
+    }
+
+    /**
+     * Changing progression invalidates reviewed preview data even when the first difficulty stays the same.
+     */
+    public function test_changed_progression_invalidates_preview(): void {
+        global $DB;
+        [$activity, , $snapshot, $token] = $this->reviewed();
+        $DB->set_field('aicoach', 'progression', 'adaptive', ['id' => $activity->id]);
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->never())->method('generate');
+        $this->expectExceptionMessage(get_string('stalesources', 'mod_aicoach'));
+        \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $ai);
+    }
+
+    /**
      * The teacher preview sends each selected wording level without changing difficulty or source quotations.
      */
     public function test_language_levels_reach_preview_prompt(): void {

@@ -67,9 +67,6 @@ final class learner_access {
         ) {
             throw new \moodle_exception('coachnotready', 'mod_aicoach');
         }
-        if ($activity->progression !== 'constant') {
-            throw new \moodle_exception('constantonly', 'mod_aicoach');
-        }
         $ids = $DB->get_fieldset_select('aicoach_sources', 'cmid', 'aicoachid = ?', [$activity->id]);
         if (!$ids) {
             throw new \moodle_exception('coachnotready', 'mod_aicoach');

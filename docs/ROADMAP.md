@@ -38,7 +38,7 @@ des relances avec un modèle réel et l’interface restent à vérifier sur une
 
 ## 3 — Progressions et suivi pédagogique
 
-- Intégrer les progressions croissante et adaptative au parcours persistant validé.
+- Progressions croissante et adaptative reliées au parcours persistant en 0.4.1-dev : voir [les règles et tests](PROGRESSION.md).
 - Tester les décisions pédagogiques sur un corpus relu : compréhension partielle, erreurs, demandes de corrigé.
 - Affiner les indices et le bilan à partir des essais réels ; ne pas déclarer acquise une notion non interrogée.
 - Structurer la couverture des objectifs et le bilan par notion, au-delà du bilan actuel par question.
@@ -47,7 +47,7 @@ des relances avec un modèle réel et l’interface restent à vérifier sur une
 ## 4 — Intégration Moodle à compléter
 
 - Rapport enseignant, groupes imposés et capacités, export CSV : implémentés en 0.3.6-dev. Résultats et export confirmés fonctionnels par le propriétaire le 17 novembre 2026.
-- Sauvegarde/restauration et contrôle de l’inclusion des données utilisateur.
+- Sauvegarde/restauration et import des paramètres et sources : préparés en 0.4.0-dev, sans données individuelles.
 - Achèvement après une tentative complète : préparé en 0.3.8-dev. Une éventuelle intégration au carnet de notes reste distincte.
 - Étendre les sources au-delà des Pages, Livres et Fichiers PDF après validation de leurs droits d’accès.
 
@@ -73,3 +73,8 @@ Les PDF locaux des ressources Fichier sont déjà extraits. Les H5P, SCORM, vid�
 La prochaine préparation ajoute une seule règle native : avoir terminé au moins une tentative, indépendamment
 de la justesse des réponses. Les tentatives arrêtées, expirées ou interrompues ne comptent pas. Les profils de
 langage préparés en 0.3.7 sont inclus ; les progressions et sauvegardes/restaurations restent les jalons suivants.
+
+## Préparation 0.4.1 : progression des questions
+
+Les trois modes fonctionnent dans les tentatives ; le détail enseignant et le CSV montrent la difficulté de chaque question.
+Les prochaines validations portent sur la qualité pédagogique avec le modèle réel et la couverture des objectifs par notion.

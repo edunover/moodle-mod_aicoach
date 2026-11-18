@@ -37,7 +37,14 @@ final class question_preview {
         }
         $data = [
             'cmid' => $cmid, 'objectives' => (string) $activity->objectives,
-            'difficulty' => (int) $activity->difficulty, 'language' => current_language(),
+            'difficulty' => progression_policy::next(
+                $activity->progression,
+                (int) $activity->difficulty,
+                (int) $activity->difficulty,
+                0,
+                (int) $activity->maxquestions
+            ),
+            'progression' => $activity->progression, 'language' => current_language(),
             'languagelevel' => (int) ($activity->languagelevel ?? configuration::DEFAULT_LANGUAGE_LEVEL),
             'passages' => source_material::extract($activity->course, source_selection::selected($cmid)),
         ];
