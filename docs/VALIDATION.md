@@ -1,6 +1,28 @@
 # Vérifications des 16 au 18 novembre 2026
 
 
+
+## Préparation 0.4.2-dev : icône au trait fin
+
+Validation du 18 novembre 2026, build `2026111801`.
+Commit testé : `15351005cabe3f0d8c3a378978d8308f55a634dc`.
+[Exécution GitHub Actions 44324557261](https://github.com/edunover/moodle-mod_aicoach/actions/runs/44324557261) :
+**14 jobs réussis**, dont 17 scénarios Chromium et 202 tests PHPUnit sur chacune des 13 combinaisons Moodle/PHP.
+La matrice reste Moodle 4.5.16+ (PHP 8.1.34/8.2.35/8.3.36), 5.0.12 et 5.1.9+ (8.2.35/8.3.36/8.4.27),
+5.2.5+ et 5.3.1+ (8.3.36/8.4.27), avec PostgreSQL 17.12.
+PHPUnit compte 3 645 assertions par combinaison 4.5, 4 005 pour les autres.
+
+Le dessin livré est un SVG sur une grille 24 × 24, avec contour de 1 unité, visage transparent,
+deux yeux, un sourire simple et une antenne. `icon.svg` et `monologo.svg` sont identiques.
+Le test de navigateur existant est adapté au nouveau dessin : aux tailles 24, 32 et 64 px, les traits du visage
+et de la bulle restent visibles, l’intérieur reste transparent, et le filtre monochrome conserve ces espaces.
+Les contrôles XML/SVG et de syntaxe JS/PHP passent aussi localement. La logique pédagogique ne change pas.
+
+Pour l’essai manuel, mettre à jour le plugin puis comparer l’icône aux activités Forum, Atelier et Page dans le sélecteur,
+et vérifier le titre de l’activité ainsi que l’avatar du chat. Si l’ancien dessin reste affiché, purger les caches Moodle.
+Le rendu dans le thème installé reste à confirmer par le propriétaire. Seul ce compte rendu suit le commit testé.
+
+
 ## Préparation 0.4.1-dev : progressions des questions
 
 Validation du 18 novembre 2026, build `2026111800`.
