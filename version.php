@@ -24,7 +24,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_aicoach';
-$plugin->version = 2026111800;
+$plugin->version = 2026111801;
 $plugin->requires = 2024100700;
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '0.4.1-dev';
+$plugin->release = '0.4.2-dev';

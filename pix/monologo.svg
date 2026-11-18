@@ -1,14 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-labelledby="title">
   <title id="title">AI Coach — assistant de dialogue</title>
+  <g fill="none" stroke="#581078" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2.5a9 9 0 0 0-7.794 13.5L2.5 21.5l5-2.206A9 9 0 1 0 12 2.5Z"/>
+    <rect x="7" y="9" width="10" height="8" rx="2"/>
+    <path d="M12 9V7M10.5 14.2q1.5 1.4 3 0"/>
+  </g>
   <g fill="#581078">
-    <path d="M32 7C17 7 6 17.5 6 32c0 6.7 2.4 12 6.9 16.4L9 59l12.2-5.7C24.7 55 28.5 56 32 56c14.5 0 26-10.7 26-24S46.5 7 32 7Z" fill="none" stroke="#581078" stroke-width="5" stroke-linejoin="round"/>
-    <rect x="13" y="26" width="6" height="16" rx="3"/>
-    <rect x="45" y="26" width="6" height="16" rx="3"/>
-    <path d="M32 20v-6" stroke="#581078" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="32" cy="13" r="4"/>
-    <path fill-rule="evenodd" d="M26 23H38A9 9 0 0 1 47 32V37A9 9 0 0 1 38 46H26A9 9 0 0 1 17 37V32A9 9 0 0 1 26 23Z
-      M28.6 32a2.6 2.6 0 1 0-5.2 0a2.6 2.6 0 1 0 5.2 0Z
-      M40.6 32a2.6 2.6 0 1 0-5.2 0a2.6 2.6 0 1 0 5.2 0Z
-      M24.76 40.24Q32 47.49 39.24 40.24A1.75 1.75 0 0 0 36.76 37.76Q32 42.51 27.24 37.76A1.75 1.75 0 0 0 24.76 40.24Z"/>
+    <circle cx="12" cy="6.5" r="0.7"/>
+    <circle cx="9.75" cy="11.75" r="0.65"/>
+    <circle cx="14.25" cy="11.75" r="0.65"/>
   </g>
 </svg>
