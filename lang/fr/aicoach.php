@@ -127,6 +127,13 @@ $string['coachname_help'] = 'Nom affiché dans l’en-tête et les bulles du cha
 $string['coachnotready'] = 'L’enseignant doit préparer les sources et les objectifs avant de démarrer le coach.';
 $string['completionattempt'] = 'Avoir terminé au moins une tentative';
 $string['completionattempt_help'] = 'La tentative doit avoir parcouru toutes les questions prévues. Les bonnes réponses ne sont pas exigées. Un arrêt volontaire, une expiration ou une interruption technique ne valide pas cette condition. Une tentative complète antérieure compte aussi. L’achèvement est conservé après la purge du dialogue.';
+$string['corpusbytesexceeded'] = 'Le contenu préparé atteint {$a->used} octets, pour un plafond de {$a->limit} octets. '
+    . 'Réduisez la sélection ou demandez à l’administrateur d’ajuster le volume maximal des sources '
+    . 'préparées.';
+$string['corpuspassagesexceeded'] = 'La préparation atteint {$a->used} passages, pour un plafond de {$a->limit}. Réduisez la '
+    . 'sélection ou demandez à l’administrateur d’ajuster le nombre maximal de passages préparés.';
+$string['corpusstats'] = 'Sources préparées : {$a->bytes} / {$a->bytelimit} octets ; {$a->passages} / '
+    . '{$a->passagelimit} passages après découpage.';
 $string['defaultlanguagelevel'] = 'Profil de langage par défaut';
 $string['defaultlanguagelevel_desc'] = 'Profil proposé à la création d’une activité. L’enseignant peut le modifier. '
     . 'Changer ce défaut ne modifie pas les activités existantes. Le choix initial '
@@ -149,11 +156,9 @@ $string['extractionnotice'] = 'Vérifiez le texte ci-dessous avant la générati
 $string['finishattempt'] = 'Terminer cette tentative maintenant';
 $string['generatedquestion'] = 'Question générée';
 $string['generatequestion'] = 'Générer une question à partir du texte vérifié';
-$string['generationnotice'] = 'La génération transmet les objectifs enregistrés et le texte affiché ci-dessus au '
-    . 'fournisseur IA configuré dans Moodle. Enregistrez d’abord les modifications du '
-    . 'formulaire. Chaque clic demande une génération et peut consommer du crédit '
-    . 'fournisseur. Les journaux IA de Moodle et la conservation du fournisseur restent '
-    . 'applicables. L’activité n’enregistre pas la question générée.';
+$string['generationnotice'] = 'La génération transmet les objectifs enregistrés et les extraits sélectionnés ci-dessous au '
+    . 'fournisseur IA configuré dans Moodle. Les autres passages restent disponibles pour les '
+    . 'questions suivantes.';
 $string['generationunavailable'] = 'La séance ne peut pas démarrer pour le moment. Aucune tentative n’a été '
     . 'décomptée.';
 $string['hard'] = 'Difficile';
@@ -229,6 +234,10 @@ $string['maxattempts'] = 'Nombre maximal de tentatives';
 $string['maxattempts_help'] = '0 signifie illimité ; sinon, de 1 à 100. Une tentative commencée compte même si elle '
     . 'est arrêtée volontairement. Une erreur avant la première question ou une interruption '
     . 'après épuisement des générations automatiques ne consomme pas de tentative.';
+$string['maxcorpusbytes'] = 'Volume maximal des sources préparées';
+$string['maxcorpusbytes_desc'] = 'Plafond du corpus complet, texte et métadonnées compris, en octets UTF-8. Les sources sont '
+    . 'conservées intégralement : seuls des extraits sont envoyés pour chaque question. Diminuer ce '
+    . 'plafond peut bloquer une sélection existante.';
 $string['maxfollowups'] = 'Nombre maximal de relances par question';
 $string['maxfollowups_help'] = 'De 0 à 10 relances après chaque question initiale. La valeur par défaut est 3. Une '
     . 'relance approfondit, reformule ou donne un indice. Avec 0, le coach analyse la '
@@ -240,6 +249,9 @@ $string['maxquestions'] = 'Questions par session';
 $string['maxquestions_help'] = 'Nombre de questions initiales. Chaque question peut être suivie de relances, dans la '
     . 'limite réglée ci-dessus. Le tuteur pose une seule question à la fois et attend la '
     . 'réponse avant de choisir la suite.';
+$string['maxsourcepassages'] = 'Nombre maximal de passages préparés';
+$string['maxsourcepassages_desc'] = 'Plafond après découpage des Pages, chapitres de Livre et pages PDF en extraits. Il concerne '
+    . 'la sélection complète, pas le nombre de questions.';
 $string['medium'] = 'Intermédiaire';
 $string['messageprovider:generationincident'] = 'Incidents de génération du Coach IA';
 $string['missingsources'] = 'Certaines sources enregistrées ne sont plus disponibles. L’enregistrement d’une nouvelle '
@@ -284,7 +296,9 @@ $string['pluginadministration'] = 'Administration du Coach IA';
 $string['pluginname'] = 'Coach IA';
 $string['preparation'] = 'Préparer les sources et prévisualiser une question';
 $string['preparationbusy'] = 'Une autre modification de la préparation est en cours d’enregistrement. Réessayez.';
+$string['previewcontext'] = 'Extraits sélectionnés pour cette prévisualisation';
 $string['previousexchanges'] = 'Échanges précédents pour cette question';
+$string['primarysource'] = 'Source principale de la question';
 $string['privacy:metadata:attempts'] = 'Tentatives, compteurs, paramètres de reprise et bilans éventuels.';
 $string['privacy:metadata:attempts:state'] = 'Propriétaire, configuration, état, horodatage, contrôle de reprise ou '
     . 'bilan de la tentative. Les compteurs sont conservés après la purge du '
@@ -315,6 +329,10 @@ $string['progression_constant'] = 'Constante';
 $string['progression_help'] = 'Constante : toutes les questions initiales gardent la difficulté choisie. Du facile au difficile : la difficulté augmente selon la position dans la série, jusqu’au niveau difficile pour la dernière question ; une série d’une question reste facile. Adaptative : deux questions consécutives réussies sans relance au même niveau font monter d’un niveau ; une question non résolue après les relances fait baisser d’un niveau. Une réussite avec aide conserve le niveau. Une question non évaluée conserve le niveau et remet le compteur de réussites à zéro. La difficulté change seulement entre les questions initiales, jamais pendant leurs relances.';
 $string['progression_progressive'] = 'Du facile au difficile';
 $string['purgehistory'] = 'Supprimer les dialogues et bilans arrivés à expiration';
+$string['questioncontextbytes'] = 'Volume de sources envoyé par question';
+$string['questioncontextbytes_desc'] = 'Plafond des extraits et de leurs titres envoyés pour générer une question, en octets UTF-8. '
+    . 'Les consignes utilisent un budget supplémentaire. Ce réglage ne représente pas la limite de '
+    . 'tokens du modèle.';
 $string['questionposition'] = 'Question {$a->current} sur {$a->total}';
 $string['questionpreview'] = 'Prévisualisation d’une question';
 $string['repeatedquestion'] = 'L’IA a répété une question déjà posée. Réessayez pour obtenir une nouvelle question.';
@@ -377,10 +395,20 @@ $string['socraticnotice'] = 'Le coach vous aide à construire votre réponse : u
     . 'de votre raisonnement. Selon votre réponse, il approfondit, reformule, propose un indice '
     . 'ou passe à la suite. Nombre maximal de relances par question initiale : {$a}.'
     . ' Vous pouvez demander une précision ou un exemple du contexte sans consommer de relance.';
+$string['sourcebytesoption'] = '{$a} octets';
+$string['sourcecontextnotice'] = 'Les sources restent complètes. Pour chaque question, le coach sélectionne un extrait '
+    . 'principal et du contexte, jusqu’à {$a} octets. Il privilégie les documents et passages peu '
+    . 'utilisés, en tenant compte des objectifs. Une tentative courte ne couvre pas nécessairement '
+    . 'toutes les notions.';
+$string['sourcecontexttoolarge'] = 'Un extrait ne tient pas dans le volume autorisé pour une question. Demandez à '
+    . 'l’administrateur de vérifier les réglages des sources.';
+$string['sourceexcerpt'] = 'Extrait {$a}';
+$string['sourcehtmltoolarge'] = 'Cette Page ou ce chapitre dépasse la limite de lecture de {$a} octets de contenu HTML. '
+    . 'Répartissez le contenu entre plusieurs pages ou chapitres.';
 $string['sourceinventory'] = 'Inventaire des sources du cours';
 $string['sourcequotation'] = 'Citation vérifiée dans la source';
-$string['sourcetoolarge'] = 'La sélection dépasse la limite de prévisualisation de 40 000 octets ou de 100 passages. '
-    . 'Réduisez la sélection ou le texte des sources. Aucun contenu n’a été tronqué.';
+$string['sourcetoolarge'] = 'Le contenu dépasse un plafond de préparation des sources. Réduisez la sélection ou consultez '
+    . 'les réglages du plugin.';
 $string['sourceunavailable'] = 'Une source sélectionnée n’est pas prise en charge, est inaccessible ou n’appartient '
     . 'plus à ce cours. Vérifiez la sélection.';
 $string['stalesession'] = 'Cette action a déjà été traitée ou la session a changé. Rechargez la page pour reprendre à '

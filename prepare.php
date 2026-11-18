@@ -139,6 +139,17 @@ if ($snapshot) {
     echo html_writer::tag('summary', get_string('extractedtext', 'mod_aicoach'), ['class' => 'h3']);
     echo html_writer::start_div('pt-3');
     echo $OUTPUT->notification(get_string('extractionnotice', 'mod_aicoach'), 'info');
+    echo html_writer::tag('p', s(get_string('corpusstats', 'mod_aicoach', (object) [
+        'bytes' => strlen(json_encode($snapshot['passages'], JSON_UNESCAPED_UNICODE)),
+        'bytelimit' => \mod_aicoach\local\source_limits::get('maxcorpusbytes'),
+        'passages' => count(\mod_aicoach\local\source_context::chunks($snapshot['passages'])),
+        'passagelimit' => \mod_aicoach\local\source_limits::get('maxsourcepassages'),
+    ])));
+    echo html_writer::tag('p', s(get_string(
+        'sourcecontextnotice',
+        'mod_aicoach',
+        \mod_aicoach\local\source_limits::get('questioncontextbytes')
+    )));
     if (array_filter($snapshot['passages'], static fn(array $passage): bool => !empty($passage['pdftextrepaired']))) {
         echo $OUTPUT->notification(get_string('pdftextrepaired', 'mod_aicoach'), 'warning');
     }
@@ -165,6 +176,18 @@ if ($snapshot && $canpreview) {
     echo html_writer::tag('summary', get_string('questionpreview', 'mod_aicoach'), ['class' => 'h3']);
     echo html_writer::start_div('pt-3');
     echo $OUTPUT->notification(get_string('generationnotice', 'mod_aicoach'), 'info');
+    $selection = \mod_aicoach\local\source_context::select($snapshot['passages'], $snapshot['objectives']);
+    echo html_writer::start_tag('details', ['class' => 'mb-3']);
+    echo html_writer::tag('summary', get_string('previewcontext', 'mod_aicoach'));
+    foreach ($selection['passages'] as $sourceid => $passage) {
+        $label = $passage['title'];
+        if ($sourceid === $selection['targetid']) {
+            $label .= ' — ' . get_string('primarysource', 'mod_aicoach');
+        }
+        echo html_writer::tag('p', s($label));
+        echo html_writer::tag('pre', s($passage['text']), ['class' => 'aicoach-source-text']);
+    }
+    echo html_writer::end_tag('details');
     if (!$policyaccepted) {
         echo $OUTPUT->heading(get_string('aiusagepolicy', 'core_ai'), 4);
         echo format_text(get_string('userpolicy', 'core_ai'), FORMAT_HTML, ['filter' => false]);

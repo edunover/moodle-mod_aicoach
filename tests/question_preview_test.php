@@ -192,6 +192,50 @@ final class question_preview_test extends \advanced_testcase {
     }
 
     /**
+     * A corpus larger than the old ceiling is reviewed whole but only selected excerpts reach the provider.
+     */
+    public function test_large_preview_sends_bounded_excerpts(): void {
+        global $DB;
+        [$activity, $page] = $this->reviewed();
+        $text = str_repeat('Le cron exécute les tâches planifiées de Moodle. ', 2000);
+        $DB->set_field('page', 'content', $text, ['id' => $page->id]);
+        $snapshot = \mod_aicoach\local\question_preview::snapshot($activity->cmid);
+        $this->assertSame(trim($text), $snapshot['passages']['cm' . $page->cmid]['text']);
+        $token = \mod_aicoach\local\question_preview::issue_token($activity->cmid, $snapshot['fingerprint']);
+        $generator = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $generator->expects($this->once())->method('generate')->willReturnCallback(function ($context, $userid, $prompt) {
+            $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+            $payload = json_encode($data['sources'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $this->assertLessThanOrEqual(16000, strlen($payload));
+            $this->assertLessThan(60000, strlen($prompt));
+            $this->assertStringNotContainsString('/mod/page/view.php', $payload);
+            return json_encode([
+                'question' => 'Quel rôle joue le cron ?', 'answer' => 'Il exécute les tâches planifiées.',
+                'sourceid' => $data['targetsourceid'], 'quote' => 'Le cron exécute les tâches planifiées de Moodle.',
+            ]);
+        });
+        $result = \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $generator);
+        $this->assertStringStartsWith('cm' . $page->cmid . 'c1s', $result['sourceid']);
+        $this->assertSame($snapshot['passages']['cm' . $page->cmid]['url'], $result['url']);
+    }
+
+    /**
+     * An edit during generation invalidates the preview before the provider output can be displayed.
+     */
+    public function test_preview_rechecks_sources_after_provider(): void {
+        global $DB;
+        [$activity, $page, $snapshot, $token] = $this->reviewed();
+        $generator = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $generator->expects($this->once())->method('generate')->willReturnCallback(function () use ($DB, $page, $snapshot) {
+            $DB->set_field('page', 'content', 'Contenu modifié pendant la génération.', ['id' => $page->id]);
+            return $this->response($snapshot);
+        });
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('stalesources', 'mod_aicoach'));
+        \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token, $generator);
+    }
+
+    /**
      * A source edit invalidates the reviewed snapshot before any provider call.
      */
     public function test_changed_source(): void {

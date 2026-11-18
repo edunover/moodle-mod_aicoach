@@ -403,15 +403,18 @@ final class sessions {
     private static function next_question(array $snapshot, \stdClass $attempt, ai\text_generator $generator): void {
         global $DB;
         $previous = [];
+        $usedsources = [];
         $turns = $DB->get_records('aicoach_turns', ['attemptid' => $attempt->id], 'position');
         foreach ($turns as $old) {
-            $previous[] = json_decode($old->questiondata, true)['question'];
+            $question = json_decode($old->questiondata, true);
+            $previous[] = $question['question'];
+            $usedsources[] = $question['sourceid'];
         }
         $difficulty = self::next_difficulty($attempt, $turns);
         $question = generation_recovery::run(
             $snapshot,
             'question',
-            static fn($input) => session_ai::question($input, $difficulty, $previous, $generator)
+            static fn($input) => session_ai::question($input, $difficulty, $previous, $generator, $usedsources)
         );
         learner_access::unchanged($snapshot['cmid'], $attempt);
         $transaction = $DB->start_delegated_transaction();

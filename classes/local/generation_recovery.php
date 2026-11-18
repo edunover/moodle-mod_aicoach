@@ -49,6 +49,7 @@ final class generation_recovery {
                     throw new \moodle_exception('sessionchanged', 'mod_aicoach');
                 }
                 $current['replacement'] = $call > 0;
+                $current['contextoffset'] = $call;
                 try {
                     $result = $generate($current);
                     $result['languagelevel'] = $current['languagelevel'];
