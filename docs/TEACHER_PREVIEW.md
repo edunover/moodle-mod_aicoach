@@ -135,3 +135,10 @@ Vérification locale : syntaxe PHP et JavaScript. La vérification visuelle sur 
 3. Générez une question. Vérifiez la citation dans la page du PDF indiqué. Avec un compte apprenant inscrit, commencez une tentative puis remplacez le PDF coché par une nouvelle version au même emplacement. La reprise doit signaler le changement. La suppression d’un PDF sélectionné doit demander une révision de la sélection.
 4. Retirez à cet apprenant l’accès au Dossier et vérifiez que le coach bloque la lecture. Rétablissez ensuite l’accès.
 5. Sauvegardez le cours avec le coach et le Dossier, puis restaurez-les dans un nouveau cours. Les deux mêmes chemins doivent être cochés et les liens doivent ouvrir les PDF du cours restauré.
+
+## Essai d’une Zone texte et média
+
+1. Dans une section, ajouter une Zone texte et média contenant « À l’atelier Orme, les colis urgents reçoivent une étiquette bleue. » et une image. Créer une seconde zone contenant uniquement une image.
+2. Dans la préparation du coach, sélectionner la première zone. Vérifier le texte extrait, générer une question et suivre le lien de la citation. Moodle doit ouvrir le cours à l’emplacement de la zone.
+3. Sélectionner uniquement la zone contenant l’image. La prévisualisation doit signaler que la source ne contient aucun texte exploitable. Une transcription rédigée dans la zone peut servir de source.
+4. Sélectionner de nouveau la première zone, puis la masquer. Avec un compte étudiant inscrit, vérifier que le coach signale la source indisponible. Réafficher la zone pour reprendre l’essai.

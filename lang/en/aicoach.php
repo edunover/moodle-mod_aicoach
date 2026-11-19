@@ -235,16 +235,14 @@ $string['maxquestions_help'] = 'Number of initial questions. Each may have follo
     . 'above. The tutor asks only one question at a time and waits for an answer before '
     . 'deciding what comes next.';
 $string['maxsourcepassages'] = 'Maximum prepared passages';
-$string['maxsourcepassages_desc'] = 'Limit after splitting Pages, Book chapters and PDF pages into excerpts. It applies to the '
-    . 'full selection, not the number of questions.';
+$string['maxsourcepassages_desc'] = 'Maximum number of excerpts obtained from all selected course resources.';
 $string['medium'] = 'Medium';
 $string['messageprovider:generationincident'] = 'AI Coach generation incidents';
 $string['missingsources'] = 'Some saved sources are no longer available. Saving a new selection removes their '
     . 'references.';
 $string['modulename'] = 'AI Coach';
-$string['modulename_help'] = 'Formative coaching activity. Teachers select Pages, Books and PDF Files, check their '
-    . 'text and prepare objectives. The coach then guides learners through Socratic questions, '
-    . 'one at a time.';
+$string['modulename_help'] = 'Formative coaching activity. Teachers select course resources, check the extracted text and set learning '
+    . 'objectives. The coach asks the learner one Socratic question at a time.';
 $string['modulenameplural'] = 'AI Coaches';
 $string['newattempt'] = 'New attempt';
 $string['newattempthelp'] = 'This closes your current attempt and uses a new attempt. If the first question cannot be '
@@ -360,7 +358,7 @@ $string['scaffoldnotice'] = 'Prepare sources and objectives, then open the Socra
 $string['selectionhelp'] = 'Select up to 20 sources. Expand a Folder to choose individual PDFs. Each selected PDF '
     . 'counts as one source. Each PDF is limited to 5 MiB and 100 pages. '
     . 'Scanned PDFs require prior optical character recognition (OCR).';
-$string['selectsources'] = 'Select at least one Page, Book or local PDF.';
+$string['selectsources'] = 'Select at least one Page, Book, Text and media area or local PDF.';
 $string['sendanswer'] = 'Send my answer';
 $string['sessionbusy'] = 'An operation is already running for your coach. Wait, then reload the page.';
 $string['sessionchanged'] = 'Sources, access or settings have changed. Finish this attempt, then start again using '
@@ -378,8 +376,7 @@ $string['sourcecontextnotice'] = 'Sources remain complete. For each question, th
 $string['sourcecontexttoolarge'] = 'An excerpt does not fit the permitted question context. Ask the administrator to check the '
     . 'source settings.';
 $string['sourceexcerpt'] = 'Excerpt {$a}';
-$string['sourcehtmltoolarge'] = 'This Page or Book chapter exceeds the reading limit of {$a} bytes of HTML content. Split it '
-    . 'into several pages or chapters.';
+$string['sourcehtmltoolarge'] = 'This source exceeds the reading limit of {$a} bytes of HTML. Split its text across several course resources.';
 $string['sourceinventory'] = 'Course source inventory';
 $string['sourcequotation'] = 'Verified source quotation';
 $string['sourcetoolarge'] = 'The content exceeds a source preparation limit. Select fewer sources or check the plugin '

@@ -207,6 +207,28 @@ final class backup_restore_test extends \advanced_testcase {
     }
 
     /**
+     * A restored coach cites the inline source in the destination course.
+     */
+    public function test_restored_label_links_to_new_module(): void {
+        [$course, $coach] = $this->fixture();
+        $label = $this->getDataGenerator()->create_module('label', [
+            'course' => $course->id, 'name' => 'Consigne', 'intro' => '<p>Suivez la règle de tri.</p>',
+            'introformat' => FORMAT_HTML,
+        ]);
+        source_selection::save($coach->cmid, [$label->cmid], $coach->objectives);
+        [$courseid, $copy] = $this->roundtrip($course, $coach);
+        $this->assertNull($copy->restorepending);
+        $selected = source_selection::selected($copy->cmid);
+        $this->assertCount(1, $selected);
+        $cmid = reset($selected);
+        $this->assertNotEquals($label->cmid, $cmid);
+        $this->assertEquals($courseid, get_coursemodule_from_id('label', $cmid)->course);
+        $passage = question_preview::snapshot($copy->cmid)['passages']['cm' . $cmid];
+        $this->assertStringContainsString('Suivez la règle de tri.', $passage['text']);
+        $this->assertSame((new \moodle_url('/mod/label/view.php', ['id' => $cmid]))->out(false), $passage['url']);
+    }
+
+    /**
      * Full-course restoration maps later sources, PDF files, configuration, intro files and native completion rules.
      */
     public function test_full_course_restores_configuration_and_later_sources(): void {

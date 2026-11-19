@@ -1,6 +1,6 @@
 # Feuille de route du Coach IA
 
-État au 18 novembre 2026. Le périmètre reste une activité de coaching socratique fondée sur les sources choisies dans le cours. La priorité suivante est l’élargissement des sources. Le plan de questionnement par notions a été écarté par le propriétaire ; il ne fait pas partie du travail prévu.
+État au 19 novembre 2026. Le périmètre reste une activité de coaching socratique fondée sur les sources choisies dans le cours. La priorité suivante est l’élargissement des sources. Le plan de questionnement par notions a été écarté par le propriétaire ; il ne fait pas partie du travail prévu.
 
 ## Disponible dans les préparations livrées
 
@@ -26,7 +26,7 @@ Les tests automatisés sont verts. Ils utilisent des réponses IA simulées ; le
 ## Prochain jalon proposé : nouvelles sources
 
 1. **Dossier** (#28) : sélection des PDF développée en 0.4.5-dev. [Scénario de validation sur Moodle 5.3](TEACHER_PREVIEW.md#pdf-dans-un-dossier--essai-sur-moodle-53).
-2. **Zone texte et média** : utiliser le texte directement affiché dans le cours.
+2. **Zone texte et média** (#29) : lecture du texte affiché dans le cours et citation de son emplacement en 0.4.6-dev.
 3. **Glossaire** : sélectionner les concepts et définitions utiles.
 
 Chaque nouveau lecteur doit couvrir l’extraction, les droits, les révisions, les citations, les messages FR/NL/EN et les références lors d’une sauvegarde/restauration. La matrice de compatibilité Moodle 4.5 à 5.3 et PHP compatibles reste obligatoire.

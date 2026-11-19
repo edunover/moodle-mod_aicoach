@@ -61,6 +61,95 @@ final class source_material_test extends \advanced_testcase {
     }
 
     /**
+     * Select an inline source, cite its displayed text and invalidate the preview after an edit.
+     */
+    public function test_label_selection_citation_and_revision(): void {
+        global $DB;
+        [$coach] = $this->fixture();
+        $label = $this->getDataGenerator()->create_module('label', [
+            'course' => $coach->course, 'name' => 'Consigne',
+            'intro' => '<p>Les colis urgents portent une étiquette bleue.</p>'
+                . '<p>Transcription écrite du message audio.</p>'
+                . '<a href="https://example.invalid/asset"><img src="image.png" alt="Image seule"></a>',
+            'introformat' => FORMAT_HTML,
+        ]);
+        $cmid = (int) $label->cmid;
+        $inventory = \mod_aicoach\local\source_catalog::list_for_teacher($coach->course);
+        $this->assertTrue($inventory[$cmid]['supported']);
+        \mod_aicoach\local\source_selection::save($coach->cmid, [$cmid], 'Appliquer la consigne.');
+        $snapshot = \mod_aicoach\local\question_preview::snapshot($coach->cmid);
+        $id = 'cm' . $cmid;
+        $passage = $snapshot['passages'][$id];
+        $this->assertStringContainsString('Transcription écrite', $passage['text']);
+        $this->assertStringNotContainsString('example.invalid', $passage['text']);
+        $this->assertStringNotContainsString('Image seule', $passage['text']);
+        $result = \mod_aicoach\local\question_preview::parse(json_encode([
+            'question' => 'Quelle étiquette convient ?', 'answer' => 'Une étiquette bleue.',
+            'sourceid' => $id, 'quote' => 'Les colis urgents portent une étiquette bleue.',
+        ]), $snapshot['passages']);
+        $this->assertSame((new \moodle_url('/mod/label/view.php', ['id' => $cmid]))->out(false), $result['url']);
+        $DB->set_field('label', 'intro', '<p>Le colis urgent porte désormais une étiquette verte.</p>', ['id' => $label->id]);
+        $new = \mod_aicoach\local\question_preview::snapshot($coach->cmid);
+        $this->assertNotSame($snapshot['fingerprint'], $new['fingerprint']);
+        $this->assertStringContainsString('verte', $new['passages'][$id]['text']);
+    }
+
+    /**
+     * Media without accompanying text must not supply fallback text or a link as teaching material.
+     */
+    public function test_media_only_label(): void {
+        [$coach] = $this->fixture();
+        $label = $this->getDataGenerator()->create_module('label', [
+            'course' => $coach->course, 'name' => 'Vidéo',
+            'intro' => '<video controls src="v.mp4"></video>'
+                . '<a href="https://example.invalid/asset"><img src="image.png" alt="Lien image"></a>',
+            'introformat' => FORMAT_HTML,
+        ]);
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('emptysource', 'mod_aicoach'));
+        \mod_aicoach\local\source_material::extract($coach->course, [$label->cmid]);
+    }
+
+    /**
+     * Apply restrictions, module visibility, section visibility and the read capability to the learner's selection.
+     */
+    public function test_label_learner_access(): void {
+        global $CFG, $DB;
+        [$coach] = $this->fixture();
+        $this->setAdminUser();
+        $CFG->enableavailability = true;
+        $g = $this->getDataGenerator();
+        $courseid = (int) $coach->course;
+        $student = $g->create_user();
+        $g->enrol_user($student->id, $courseid, 'student');
+        $fields = ['course' => $courseid, 'intro' => '<p>Règle de tri.</p>', 'introformat' => FORMAT_HTML];
+        $visible = $g->create_module('label', $fields);
+        $hidden = $g->create_module('label', $fields + ['visible' => 0]);
+        $restricted = $g->create_module('label', $fields + ['availability' => json_encode([
+            'op' => '&', 'c' => [['type' => 'date', 'd' => '>=', 't' => time() + DAYSECS]], 'showc' => [true],
+        ])]);
+        $g->create_course_section(['course' => $courseid, 'section' => 1]);
+        $insection = $g->create_module('label', $fields + ['section' => 1]);
+        $DB->set_field('course_sections', 'visible', 0, ['course' => $courseid, 'section' => 1]);
+        rebuild_course_cache($courseid, true);
+        $denied = $g->create_module('label', $fields);
+        $roleid = $DB->get_field('role', 'id', ['shortname' => 'student'], MUST_EXIST);
+        assign_capability('mod/label:view', CAP_PROHIBIT, $roleid, \context_module::instance($denied->cmid)->id);
+        accesslib_clear_all_caches_for_unit_testing();
+        $this->setUser($student);
+        $readable = \mod_aicoach\local\source_material::extract($courseid, [$visible->cmid]);
+        $this->assertStringContainsString('Règle de tri.', $readable['cm' . $visible->cmid]['text']);
+        foreach ([$hidden, $restricted, $insection, $denied] as $module) {
+            try {
+                \mod_aicoach\local\source_material::extract($courseid, [$module->cmid]);
+                $this->fail('Unexpected access to label ' . $module->cmid);
+            } catch (\moodle_exception $e) {
+                $this->assertSame('sourceunavailable', $e->errorcode);
+            }
+        }
+    }
+
+    /**
      * Preserve chapter order while excluding hidden parents and their subchapters.
      */
     public function test_book_chapters(): void {

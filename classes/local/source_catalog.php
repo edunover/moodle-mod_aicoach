@@ -25,7 +25,20 @@ namespace mod_aicoach\local;
  */
 final class source_catalog {
     /** @var string[] Supported text source types. */
-    public const INITIAL_TYPES = ['page', 'book', 'resource', 'folder'];
+    public const INITIAL_TYPES = ['page', 'book', 'resource', 'folder', 'label'];
+
+    /**
+     * Check visibility for this reader, including the course location of inline content.
+     *
+     * @param \cm_info $cm Course module.
+     * @return bool Whether its content can be reached.
+     */
+    public static function visible_to_reader(\cm_info $cm): bool {
+        if ($cm->deletioninprogress || !$cm->uservisible) {
+            return false;
+        }
+        return $cm->modname !== 'label' || ($cm->is_visible_on_course_page() && $cm->get_section_info()?->uservisible);
+    }
 
     /**
      * List course modules visible to the current teacher, including unsupported types.
@@ -37,7 +50,7 @@ final class source_catalog {
         require_capability('moodle/course:manageactivities', \context_course::instance($courseid));
         $items = [];
         foreach (get_fast_modinfo($courseid)->get_cms() as $cm) {
-            if ($cm->modname === 'aicoach' || $cm->deletioninprogress || !$cm->uservisible) {
+            if ($cm->modname === 'aicoach' || !self::visible_to_reader($cm)) {
                 continue;
             }
             $items[$cm->id] = [

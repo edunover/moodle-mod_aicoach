@@ -246,16 +246,14 @@ $string['maxquestions_help'] = 'Aantal beginvragen. Elke vraag kan vervolgvragen
     . 'hierboven. De coach stelt telkens één vraag en wacht op een antwoord voordat de '
     . 'volgende stap wordt bepaald.';
 $string['maxsourcepassages'] = 'Maximaal aantal voorbereide passages';
-$string['maxsourcepassages_desc'] = 'Limiet na het opdelen van Pagina’s, Boekhoofdstukken en PDF-pagina’s in fragmenten. Deze '
-    . 'geldt voor de volledige selectie, niet voor het aantal vragen.';
+$string['maxsourcepassages_desc'] = 'Maximumaantal fragmenten uit alle geselecteerde cursusbronnen samen.';
 $string['medium'] = 'Gemiddeld';
 $string['messageprovider:generationincident'] = 'Generatie-incidenten van AI Coach';
 $string['missingsources'] = 'Sommige opgeslagen bronnen zijn niet meer beschikbaar. Als u een nieuwe selectie '
     . 'opslaat, worden de verwijzingen ernaar verwijderd.';
 $string['modulename'] = 'AI Coach';
-$string['modulename_help'] = 'Activiteit voor formatieve coaching. Leraren selecteren pagina’s, boeken en '
-    . 'PDF-bestanden, controleren de tekst en bereiden leerdoelen voor. De coach begeleidt '
-    . 'lerenden vervolgens met socratische vragen, één tegelijk.';
+$string['modulename_help'] = 'Activiteit voor formatieve coaching. De leraar selecteert cursusbronnen, controleert de uitgelezen tekst en '
+    . 'bepaalt de leerdoelen. De coach stelt de lerende telkens één socratische vraag.';
 $string['modulenameplural'] = 'AI Coaches';
 $string['newattempt'] = 'Nieuwe poging';
 $string['newattempthelp'] = 'Dit sluit uw huidige poging af en gebruikt een nieuwe poging. Als de eerste vraag niet '
@@ -381,7 +379,7 @@ $string['selectionhelp'] = 'Selecteer maximaal 20 bronnen. Klap een map open om 
     . 'Elk geselecteerd pdf-bestand telt als één bron. Elk pdf-bestand is '
     . 'beperkt tot 5 MiB en 100 pagina’s. Gescande PDF’s vereisen vooraf optische '
     . 'tekenherkenning (OCR).';
-$string['selectsources'] = 'Selecteer minstens één pagina, boek of lokaal pdf-bestand.';
+$string['selectsources'] = 'Selecteer minstens één pagina, boek, tekst- en mediagebied of lokaal pdf-bestand.';
 $string['sendanswer'] = 'Mijn antwoord verzenden';
 $string['sessionbusy'] = 'Er loopt al een bewerking voor uw coach. Wacht en laad daarna de pagina opnieuw.';
 $string['sessionchanged'] = 'Bronnen, toegang of instellingen zijn gewijzigd. Beëindig deze poging en begin daarna '
@@ -400,8 +398,7 @@ $string['sourcecontextnotice'] = 'De bronnen blijven volledig. Per vraag kiest d
 $string['sourcecontexttoolarge'] = 'Een fragment past niet binnen de toegestane vraagcontext. Vraag de beheerder de '
     . 'broninstellingen te controleren.';
 $string['sourceexcerpt'] = 'Fragment {$a}';
-$string['sourcehtmltoolarge'] = 'Deze Pagina of dit Boekhoofdstuk overschrijdt de leeslimiet van {$a} bytes HTML-inhoud. '
-    . 'Verdeel de inhoud over meerdere pagina’s of hoofdstukken.';
+$string['sourcehtmltoolarge'] = 'Deze bron overschrijdt de leeslimiet van {$a} bytes HTML. Verdeel de tekst over meerdere cursusbronnen.';
 $string['sourceinventory'] = 'Overzicht van cursusbronnen';
 $string['sourcequotation'] = 'Geverifieerd citaat uit de bron';
 $string['sourcetoolarge'] = 'De inhoud overschrijdt een limiet voor bronvoorbereiding. Selecteer minder bronnen of '
