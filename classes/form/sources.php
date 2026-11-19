@@ -54,11 +54,14 @@ final class sources extends \moodleform {
                     . \html_writer::start_div('pt-2'));
             }
             $label = $source['name'] . ' (' . get_string('modulename', 'mod_' . $source['type']) . ')';
-            if ($source['type'] === 'folder' && $source['supported']) {
+            if (!empty($source['stealth'])) {
+                $label .= ' — ' . get_string('sourcestealth', 'mod_aicoach');
+            }
+            if ($source['supported'] && (isset($source['files']) || isset($source['entries']))) {
                 $mform->addElement('html', \html_writer::start_tag('details', [
-                    'id' => 'aicoach-folder-' . $source['cmid'], 'class' => 'mb-3',
+                    'id' => 'aicoach-' . $source['type'] . '-' . $source['cmid'], 'class' => 'mb-3',
                 ]) . \html_writer::tag('summary', $label));
-                foreach ($source['files'] as $key => $path) {
+                foreach (($source['files'] ?? $source['entries']) as $key => $path) {
                     $name = 'sources[' . \mod_aicoach\local\source_selection::key($source['cmid'], $key) . ']';
                     $mform->addElement('advcheckbox', $name, '', s($path));
                     $mform->setType($name, PARAM_BOOL);
@@ -69,7 +72,12 @@ final class sources extends \moodleform {
                 $mform->addElement('advcheckbox', $name, '', $label);
                 $mform->setType($name, PARAM_BOOL);
             } else {
-                $reason = $source['type'] === 'folder' ? 'foldernopdfs' : 'unsupported';
+                $reason = match ($source['type']) {
+                    'folder' => 'foldernopdfs',
+                    'glossary' => 'glossarynoentries',
+                    'resource' => 'pdfunavailable',
+                    default => 'unsupported',
+                };
                 $mform->addElement('static', 'unsupported_' . $source['cmid'], $label, get_string($reason, 'mod_aicoach'));
             }
         }

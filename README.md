@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.4.6-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.4.7-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et parcours socratique avec progression constante, croissante ou adaptative. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -25,8 +25,8 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Logo SVG au trait fin : robot simplifié dans une bulle de dialogue, dans le sélecteur d’activités et le chat ; visage et fond transparents pour rester lisibles après recoloration par Moodle.
 - Structure d'activité Moodle, table de configuration, capacités et interfaces FR/NL/EN.
 - Paramètres : tentatives, nombre de questions, difficulté, trois progressions actives (constante, du facile au difficile, adaptative), mode et durée de conservation. Les objectifs sont saisis dans la préparation des sources.
-- Sélection persistante des Pages, Livres, Zones texte et média, Fichiers PDF et PDF choisis individuellement dans les Dossiers, avec sections imbriquées dans le panneau de préparation.
-- Panneaux repliables de prévisualisation des sources et de la question, avec références aux Pages, aux Zones texte et média, aux chapitres et aux pages des PDF.
+- Sélection persistante des Pages, Livres, Zones texte et média, entrées approuvées de Glossaire, Fichiers PDF, DOCX ou PPTX et PDF choisis individuellement dans les Dossiers, avec sections imbriquées dans le panneau de préparation.
+- Panneaux repliables de prévisualisation des sources et de la question, avec références aux Pages, aux Zones texte et média, aux entrées du Glossaire, aux documents Word, aux diapositives, aux chapitres et aux pages des PDF.
 - Une question IA de prévisualisation, ses éléments de réponse et une citation vérifiée dans la source.
 - Vérification des droits, refus des sources modifiées depuis la prévisualisation, protection contre les doubles soumissions et consentement IA natif.
 - Adaptateur `core_ai`, action native `generate_text`, injection de dépendance et contrôles d'identité, de capacité, de politique IA et de contexte.
@@ -38,7 +38,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 
 La sauvegarde native Moodle inclut les paramètres, les objectifs, la description et ses fichiers,
 ainsi que la sélection des sources. Pour transporter leur contenu, sélectionner aussi les Pages,
-Livres, Zones texte et média, Fichiers PDF et Dossiers dans la sauvegarde et la restauration du cours.
+Livres, Zones texte et média, Glossaires, Fichiers et Dossiers dans la sauvegarde et la restauration du cours.
 
 Les sources restaurées sont réassociées avec leurs nouveaux identifiants. La duplication du coach
 seul dans le même cours conserve les sources existantes. Dans un autre cours, les sources absentes
@@ -102,7 +102,7 @@ Voir [les essais du rapport](docs/TEACHER_REPORT.md).
 
 ## Pas encore implémenté
 
-Progression croissante/adaptative dans le parcours apprenant et sauvegarde des tentatives et dialogues. Les fichiers autres que les PDF locaux, les H5P, médias et pages externes ne sont pas extraits.
+Progression croissante/adaptative dans le parcours apprenant et sauvegarde des tentatives et dialogues. Les fichiers autres que les PDF, DOCX et PPTX locaux, les H5P, médias et pages externes ne sont pas extraits.
 
 ## Dépendances
 
@@ -212,6 +212,14 @@ Le nom du dossier installé doit être `aicoach`, pas `moodle-mod_aicoach`.
 ## Licence
 
 GNU GPL version 3 ou ultérieure. La confidentialité du dépôt GitHub est indépendante de cette licence. Voir [COPYING.txt](COPYING.txt).
+
+## Glossaire, Word et PowerPoint
+
+Dans la préparation, dépliez le Glossaire et cochez les entrées approuvées à utiliser. Le coach cite le concept et sa définition. Si Moodle restaure le glossaire sans ses entrées, l’enseignant est invité à revoir la sélection.
+
+Pour Word et PowerPoint, déposez le document comme ressource **Fichier**. Le coach lit le texte et les tableaux du DOCX dans l’ordre du document. Pour un PPTX, la référence indique le numéro et le titre éventuel de la diapositive. Les notes du présentateur et les diapositives masquées sont exclues. La prévisualisation signale les diapositives visibles uniquement graphiques.
+
+La page de sélection indique « Disponible mais non affiché sur la page de cours » à côté des activités accessibles par lien direct. Le coach revérifie les droits de l’apprenant à chaque lecture. Pour une Zone texte et média disponible par lien direct, la citation ouvre le texte dans AI Coach.
 
 ## PDF locaux
 

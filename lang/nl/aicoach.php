@@ -158,6 +158,9 @@ $string['generationnotice'] = 'Bij de generatie worden de opgeslagen leerdoelen 
     . 'beschikbaar voor volgende vragen.';
 $string['generationunavailable'] = 'De sessie kan momenteel niet starten. Er is geen poging van uw toegestane aantal '
     . 'afgetrokken.';
+$string['glossarynoentries'] = 'Deze woordenlijst bevat geen beschikbare goedgekeurde items.';
+$string['glossaryunavailable'] = 'Een geselecteerd woordenlijstitem is niet beschikbaar. Controleer of het nog bestaat en is '
+    . 'goedgekeurd.';
 $string['hard'] = 'Moeilijk';
 $string['history_full'] = 'Volledig gesprek en verslag in de activiteit';
 $string['history_none'] = 'Geen gesprek of verslag in de activiteit';
@@ -262,6 +265,14 @@ $string['nextquestion'] = 'Naar de volgende vraag';
 $string['nosavedsummary'] = 'Voor deze poging wordt geen overzicht bewaard, vanwege de bewaarmodus of de verstreken '
     . 'tijd.';
 $string['objectives'] = 'Leerdoelen';
+$string['officeemptyslides'] = 'Overgeslagen dia’s zonder leesbare tekst: {$a}.';
+$string['officenotext'] = 'Dit bestand bevat geen leesbare tekst. Voeg tekst toe aan het document of aan een zichtbare '
+    . 'dia.';
+$string['officeslide'] = 'dia {$a}';
+$string['officetoolarge'] = 'Dit Office-bestand overschrijdt een leeslimiet (20 MiB per bestand, 4 MiB per XML-onderdeel, '
+    . '16 MiB XML in totaal of 10.000 archiefitems).';
+$string['officeunreadable'] = 'Dit Word- of PowerPoint-bestand kan niet worden gelezen. Sla een onversleutelde kopie op als '
+    . 'DOCX of PPTX en upload die opnieuw.';
 $string['opensource'] = 'De bron openen';
 $string['outcome_assisted'] = 'Begrip aangetoond met begeleiding van de coach.';
 $string['outcome_independent'] = 'Begrip aangetoond zonder vervolgvraag.';
@@ -281,8 +292,8 @@ $string['pdftextrepaired'] = 'Enkele PDF-tekens konden niet worden gedecodeerd. 
 $string['pdftoolarge'] = 'Dit PDF-bestand overschrijdt een leeslimiet: 5 MiB, 100 pagina’s of een te grote interne '
     . 'complexiteit. Splits of vereenvoudig het document en probeer het opnieuw. Er is geen '
     . 'gedeeltelijke tekst aanvaard.';
-$string['pdfunavailable'] = 'Het hoofdbestand van deze bron moet een lokaal in Moodle opgeslagen PDF-bestand zijn. '
-    . 'Externe bestandskoppelingen en aliassen worden niet ondersteund.';
+$string['pdfunavailable'] = 'Kies een lokaal PDF-, DOCX- of PPTX-bestand als hoofdbestand van deze bron. Externe '
+    . 'bestandsaliassen worden niet ondersteund.';
 $string['pdfunreadable'] = 'De tekst kon niet uit dit PDF-bestand worden gehaald. Het bestand is mogelijk beschadigd '
     . 'of gebruikt een niet-ondersteunde codering. Probeer het opnieuw te exporteren als PDF met '
     . 'een tekstlaag.';
@@ -375,11 +386,11 @@ $string['retrycoaching'] = 'Mijn antwoord opnieuw laten analyseren';
 $string['savedobjectives'] = 'Opgeslagen leerdoelen:';
 $string['savesources'] = 'Opslaan en de informatiebron bekijken';
 $string['scaffoldnotice'] = 'Bereid bronnen en doelen voor en open daarna het socratische gesprek. De voortgang kan constant, van makkelijk naar moeilijk of adaptief zijn.';
-$string['selectionhelp'] = 'Selecteer maximaal 20 bronnen. Klap een map open om afzonderlijke pdf-bestanden te kiezen. '
-    . 'Elk geselecteerd pdf-bestand telt als één bron. Elk pdf-bestand is '
-    . 'beperkt tot 5 MiB en 100 pagina’s. Gescande PDF’s vereisen vooraf optische '
-    . 'tekenherkenning (OCR).';
-$string['selectsources'] = 'Selecteer minstens één pagina, boek, tekst- en mediagebied of lokaal pdf-bestand.';
+$string['selectionhelp'] = 'Selecteer maximaal 20 bronnen. Elk woordenlijstitem en elk geselecteerd pdf-bestand in een '
+    . 'map telt als één bron. Als bestandsbron zijn PDF, Word (DOCX) en PowerPoint (PPTX) '
+    . 'beschikbaar. Een PDF mag maximaal 5 MiB en 100 pagina’s tellen. Voor gescande PDF’s is OCR '
+    . 'nodig.';
+$string['selectsources'] = 'Selecteer ten minste één beschikbare cursusbron.';
 $string['sendanswer'] = 'Mijn antwoord verzenden';
 $string['sessionbusy'] = 'Er loopt al een bewerking voor uw coach. Wacht en laad daarna de pagina opnieuw.';
 $string['sessionchanged'] = 'Bronnen, toegang of instellingen zijn gewijzigd. Beëindig deze poging en begin daarna '
@@ -401,6 +412,7 @@ $string['sourceexcerpt'] = 'Fragment {$a}';
 $string['sourcehtmltoolarge'] = 'Deze bron overschrijdt de leeslimiet van {$a} bytes HTML. Verdeel de tekst over meerdere cursusbronnen.';
 $string['sourceinventory'] = 'Overzicht van cursusbronnen';
 $string['sourcequotation'] = 'Geverifieerd citaat uit de bron';
+$string['sourcestealth'] = 'Beschikbaar maar niet getoond op de cursuspagina';
 $string['sourcetoolarge'] = 'De inhoud overschrijdt een limiet voor bronvoorbereiding. Selecteer minder bronnen of '
     . 'controleer de plugininstellingen.';
 $string['sourceunavailable'] = 'Een geselecteerde bron wordt niet ondersteund, is ontoegankelijk of behoort niet meer '

@@ -27,13 +27,12 @@ Les tests automatisés sont verts. Ils utilisent des réponses IA simulées ; le
 
 1. **Dossier** (#28) : sélection des PDF développée en 0.4.5-dev. [Scénario de validation sur Moodle 5.3](TEACHER_PREVIEW.md#pdf-dans-un-dossier--essai-sur-moodle-53).
 2. **Zone texte et média** (#29) : lecture du texte affiché dans le cours et citation de son emplacement en 0.4.6-dev.
-3. **Glossaire** : sélectionner les concepts et définitions utiles.
+3. **Glossaire, Word et PowerPoint** (#30, #31 et #32) sont réunis en 0.4.7-dev. Un enseignant peut combiner des entrées approuvées, un DOCX et un PPTX dans la même activité.
 
 Chaque nouveau lecteur doit couvrir l’extraction, les droits, les révisions, les citations, les messages FR/NL/EN et les références lors d’une sauvegarde/restauration. La matrice de compatibilité Moodle 4.5 à 5.3 et PHP compatibles reste obligatoire.
 
 ## Sources suivantes à prioriser
 
-- Documents Word DOCX et présentations PowerPoint PPTX.
 - Contenus pédagogiques des Leçons.
 - Ressources URL pointant vers une page ou un document exploitable.
 - H5P, avec une liste progressive de types de contenus pris en charge.

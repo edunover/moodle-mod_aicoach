@@ -43,7 +43,7 @@ final class source_material {
         }
         $capability = [
             'page' => 'mod/page:view', 'book' => 'mod/book:read', 'label' => 'mod/label:view',
-            'resource' => 'mod/resource:view', 'folder' => 'mod/folder:view',
+            'resource' => 'mod/resource:view', 'folder' => 'mod/folder:view', 'glossary' => 'mod/glossary:view',
         ][$cm->modname];
         if (!has_capability($capability, \context_module::instance($cmid))) {
             throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
@@ -56,9 +56,10 @@ final class source_material {
      *
      * @param int $courseid Course ID.
      * @param array $ids Selected module and file keys.
+     * @param int|null $coachcmid Coach that provides a reading page for inline stealth sources.
      * @return array Passages keyed by a stable source identifier.
      */
-    public static function extract(int $courseid, array $ids): array {
+    public static function extract(int $courseid, array $ids, ?int $coachcmid = null): array {
         global $DB;
         if (!$ids) {
             throw new \moodle_exception('selectsources', 'mod_aicoach');
@@ -73,7 +74,7 @@ final class source_material {
         foreach (array_unique($ids) as $key) {
             [$id, $filekey] = source_selection::decode($key);
             $cm = self::readable_module($courseid, (int) $id);
-            if (($cm->modname === 'folder') !== ($filekey !== source_selection::WHOLE_MODULE)) {
+            if (in_array($cm->modname, ['folder', 'glossary'], true) !== ($filekey !== source_selection::WHOLE_MODULE)) {
                 throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
             }
             $context = \context_module::instance($cm->id);
@@ -85,18 +86,37 @@ final class source_material {
                 $source = $DB->get_record($cm->modname, ['id' => $cm->instance], $fields, MUST_EXIST);
                 $text = self::plain_text($source->content, $source->contentformat, $context, !$islabel);
                 if ($text !== '') {
+                    $url = $islabel && $coachcmid && $cm->is_stealth()
+                        ? new \moodle_url('/mod/aicoach/source.php', ['id' => $coachcmid, 'source' => $id])
+                        : new \moodle_url('/mod/' . $cm->modname . '/view.php', ['id' => $id]);
                     self::append($passages, $bytes, 'cm' . $id, [
-                        'title' => $name, 'text' => $text,
-                        'url' => (new \moodle_url('/mod/' . $cm->modname . '/view.php', ['id' => $id]))->out(false),
+                        'title' => $name, 'text' => $text, 'url' => $url->out(false),
+                    ]);
+                }
+            } else if ($cm->modname === 'glossary') {
+                $entry = preg_match('/^e([1-9][0-9]*)$/D', $filekey, $match) ? $DB->get_record('glossary_entries', [
+                    'id' => (int) $match[1], 'glossaryid' => $cm->instance, 'approved' => 1,
+                ], 'id, concept, definition, definitionformat') : false;
+                if (!$entry) {
+                    throw new \moodle_exception('glossaryunavailable', 'mod_aicoach');
+                }
+                $text = self::plain_text($entry->definition, $entry->definitionformat, $context, false);
+                if ($text !== '') {
+                    self::append($passages, $bytes, 'cm' . $id . $filekey, [
+                        'title' => $name . ' — ' . $entry->concept, 'text' => $entry->concept . "\n" . $text,
+                        'url' => (new \moodle_url('/mod/glossary/showentry.php', ['eid' => $entry->id]))->out(false),
                     ]);
                 }
             } else if ($cm->modname === 'resource' || $cm->modname === 'folder') {
-                $file = null;
                 if ($cm->modname === 'folder') {
                     $folders[$id] ??= pdf_source::folder_files($cm);
-                    $file = $folders[$id][$filekey] ?? null;
+                    $parts = pdf_source::extract($cm, $folders[$id][$filekey] ?? null);
+                } else {
+                    $file = resource_file::main_file($cm);
+                    $parts = $file && $file->get_mimetype() !== 'application/pdf'
+                        ? office_source::extract($cm, $file) : pdf_source::extract($cm);
                 }
-                foreach (pdf_source::extract($cm, $file) as $key => $passage) {
+                foreach ($parts as $key => $passage) {
                     self::append($passages, $bytes, $key, $passage);
                 }
             } else {

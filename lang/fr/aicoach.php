@@ -163,6 +163,9 @@ $string['generationnotice'] = 'La génération transmet les objectifs enregistr�
     . 'questions suivantes.';
 $string['generationunavailable'] = 'La séance ne peut pas démarrer pour le moment. Aucune tentative n’a été '
     . 'décomptée.';
+$string['glossarynoentries'] = 'Aucune entrée approuvée n’est disponible dans ce glossaire.';
+$string['glossaryunavailable'] = 'Une entrée sélectionnée du glossaire est indisponible. Vérifiez qu’elle existe encore et '
+    . 'qu’elle est approuvée.';
 $string['hard'] = 'Difficile';
 $string['history_full'] = 'Dialogue complet et bilan dans l’activité';
 $string['history_none'] = 'Sans dialogue ni bilan dans l’activité';
@@ -268,6 +271,14 @@ $string['nextquestion'] = 'Passer à la question suivante';
 $string['nosavedsummary'] = 'Aucun bilan n’est conservé pour cette tentative, selon le mode de conservation ou la '
     . 'durée écoulée.';
 $string['objectives'] = 'Objectifs pédagogiques';
+$string['officeemptyslides'] = 'Diapositives écartées faute de texte lisible : {$a}.';
+$string['officenotext'] = 'Ce fichier ne contient aucun texte lisible. Ajoutez du texte au document ou à une diapositive '
+    . 'visible.';
+$string['officeslide'] = 'diapositive {$a}';
+$string['officetoolarge'] = 'Ce fichier Office dépasse une limite de lecture (20 Mio par fichier, 4 Mio par partie XML, 16 '
+    . 'Mio de XML au total ou 10 000 éléments dans l’archive).';
+$string['officeunreadable'] = 'Ce fichier Word ou PowerPoint est illisible. Enregistrez une copie non chiffrée au format '
+    . 'DOCX ou PPTX, puis déposez-la à nouveau.';
 $string['opensource'] = 'Ouvrir la source';
 $string['outcome_assisted'] = 'Compréhension démontrée avec l’aide du coach.';
 $string['outcome_independent'] = 'Compréhension démontrée sans relance.';
@@ -288,8 +299,8 @@ $string['pdftextrepaired'] = 'Quelques caractères du PDF n’ont pas pu être d
 $string['pdftoolarge'] = 'Ce PDF dépasse une limite de lecture : 5 Mio, 100 pages ou un volume interne trop '
     . 'important. Divisez ou simplifiez le document, puis réessayez. Aucun texte partiel n’a été '
     . 'accepté.';
-$string['pdfunavailable'] = 'Le fichier principal de cette ressource doit être un PDF déposé localement dans Moodle. '
-    . 'Les liens et alias vers des fichiers externes ne sont pas pris en charge.';
+$string['pdfunavailable'] = 'Choisissez un PDF, un DOCX ou un PPTX local comme fichier principal de cette ressource. Les '
+    . 'alias de dépôts externes ne sont pas pris en charge.';
 $string['pdfunreadable'] = 'Le texte de ce PDF n’a pas pu être extrait. Le fichier peut être endommagé ou utiliser un '
     . 'encodage non pris en charge. Essayez de le réexporter en PDF avec une couche de texte.';
 $string['pluginadministration'] = 'Administration du Coach IA';
@@ -380,11 +391,11 @@ $string['retrycoaching'] = 'Réessayer l’analyse de ma réponse';
 $string['savedobjectives'] = 'Objectifs enregistrés :';
 $string['savesources'] = 'Enregistrer et prévisualiser la source d’information';
 $string['scaffoldnotice'] = 'Préparez les sources et les objectifs, puis ouvrez le dialogue socratique. La progression peut être constante, du facile au difficile ou adaptative.';
-$string['selectionhelp'] = 'Sélectionnez jusqu’à 20 sources. Dépliez un Dossier pour choisir ses PDF. '
-    . 'Chaque PDF coché compte pour une source. Limites par PDF : '
-    . '5 Mio et 100 pages. Les PDF scannés nécessitent une reconnaissance de texte (OCR) '
-    . 'préalable.';
-$string['selectsources'] = 'Sélectionnez au moins une Page, un Livre, une Zone texte et média ou un PDF local.';
+$string['selectionhelp'] = 'Sélectionnez jusqu’à 20 sources. Chaque entrée de glossaire et chaque PDF coché dans un '
+    . 'dossier compte pour une source. Pour une ressource Fichier, choisissez un PDF, un Word (DOCX) '
+    . 'ou un PowerPoint (PPTX). Les PDF sont limités à 5 Mio et 100 pages. Un PDF scanné nécessite '
+    . 'un traitement OCR.';
+$string['selectsources'] = 'Sélectionnez au moins une source de cours disponible.';
 $string['sendanswer'] = 'Envoyer ma réponse';
 $string['sessionbusy'] = 'Une opération est déjà en cours pour votre coach. Patientez, puis rechargez la page.';
 $string['sessionchanged'] = 'Les sources, leurs accès ou les paramètres ont changé. Terminez cette tentative puis '
@@ -406,6 +417,7 @@ $string['sourceexcerpt'] = 'Extrait {$a}';
 $string['sourcehtmltoolarge'] = 'Cette source dépasse la limite de lecture de {$a} octets de HTML. Répartissez son texte entre plusieurs ressources.';
 $string['sourceinventory'] = 'Inventaire des sources du cours';
 $string['sourcequotation'] = 'Citation vérifiée dans la source';
+$string['sourcestealth'] = 'Disponible mais non affiché sur la page de cours';
 $string['sourcetoolarge'] = 'Le contenu dépasse un plafond de préparation des sources. Réduisez la sélection ou consultez '
     . 'les réglages du plugin.';
 $string['sourceunavailable'] = 'Une source sélectionnée n’est pas prise en charge, est inaccessible ou n’appartient '
