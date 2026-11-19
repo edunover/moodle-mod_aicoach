@@ -219,7 +219,7 @@ Dans la préparation, dépliez le Glossaire et cochez les entrées approuvées �
 
 Pour Word et PowerPoint, déposez le document comme ressource **Fichier**. Le coach lit le texte et les tableaux du DOCX dans l’ordre du document. Pour un PPTX, la référence indique le numéro et le titre éventuel de la diapositive. Les notes du présentateur et les diapositives masquées sont exclues. La prévisualisation signale les diapositives visibles uniquement graphiques.
 
-Une activité disponible par lien direct peut être sélectionnée, même si elle ne figure pas sur la page du cours. Le coach revérifie les droits de l’apprenant à chaque lecture. Pour une Zone texte et média disponible par lien direct, la citation ouvre le texte dans AI Coach.
+La page de sélection indique « Disponible mais non affiché sur la page de cours » à côté des activités accessibles par lien direct. Le coach revérifie les droits de l’apprenant à chaque lecture. Pour une Zone texte et média disponible par lien direct, la citation ouvre le texte dans AI Coach.
 
 ## PDF locaux
 

@@ -91,6 +91,18 @@ final class office_source_test extends \advanced_testcase {
         $form = new \mod_aicoach\form\sources(null, [
             'cmid' => $coach->cmid, 'catalog' => $catalog, 'sectionnames' => [0 => 'General'],
         ]);
+        $dom = new \DOMDocument();
+        $dom->loadHTML($form->render(), LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+        $xpath = new \DOMXPath($dom);
+        $marker = get_string('sourcestealth', 'mod_aicoach');
+        $summary = $xpath->query('//details[@id="aicoach-glossary-' . $glossary->cmid . '"]/summary')->item(0);
+        $this->assertStringContainsString($marker, $summary->textContent);
+        foreach ([$word, $slides] as $filemodule) {
+            $checkbox = '//input[@type="checkbox" and @name="sources[' . $filemodule->cmid . ']"]';
+            $row = $xpath->query($checkbox . '/ancestor::div[contains(concat(" ", @class, " "), " fitem ")][1]')->item(0);
+            $this->assertNotNull($row);
+            $this->assertStringContainsString($marker, $row->textContent);
+        }
         $data = $form->get_data();
         $this->assertNotNull($data);
         source_selection::save($coach->cmid, array_keys(array_filter($data->sources)), $data->objectives);
@@ -107,6 +119,15 @@ final class office_source_test extends \advanced_testcase {
         $this->assertStringEndsWith(get_string('officeslide', 'mod_aicoach', 1) . ' — Évaporation', $slide['title']);
         $this->assertSame('2', $slide['emptyslides']);
         $this->assertStringEndsWith('/mod/resource/view.php?id=' . $slides->cmid, $slide['url']);
+        foreach ($sources as $id => $passage) {
+            $response = json_encode([
+                'question' => 'Quel terme figure dans cette source ?', 'answer' => $passage['text'],
+                'sourceid' => $id, 'quote' => $passage['text'],
+            ]);
+            $citation = question_preview::parse($response, $sources);
+            $this->assertSame($passage['url'], $citation['url']);
+            $this->assertSame($passage['title'], $citation['title']);
+        }
         $student = $g->create_user();
         $g->enrol_user($student->id, $course->id, 'student');
         $this->setUser($student);

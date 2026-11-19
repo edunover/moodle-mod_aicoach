@@ -412,7 +412,7 @@ $string['sourceexcerpt'] = 'Fragment {$a}';
 $string['sourcehtmltoolarge'] = 'Deze bron overschrijdt de leeslimiet van {$a} bytes HTML. Verdeel de tekst over meerdere cursusbronnen.';
 $string['sourceinventory'] = 'Overzicht van cursusbronnen';
 $string['sourcequotation'] = 'Geverifieerd citaat uit de bron';
-$string['sourcestealth'] = 'Beschikbaar via een rechtstreekse link';
+$string['sourcestealth'] = 'Beschikbaar maar niet getoond op de cursuspagina';
 $string['sourcetoolarge'] = 'De inhoud overschrijdt een limiet voor bronvoorbereiding. Selecteer minder bronnen of '
     . 'controleer de plugininstellingen.';
 $string['sourceunavailable'] = 'Een geselecteerde bron wordt niet ondersteund, is ontoegankelijk of behoort niet meer '

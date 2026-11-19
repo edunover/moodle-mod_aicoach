@@ -388,7 +388,7 @@ $string['sourceexcerpt'] = 'Excerpt {$a}';
 $string['sourcehtmltoolarge'] = 'This source exceeds the reading limit of {$a} bytes of HTML. Split its text across several course resources.';
 $string['sourceinventory'] = 'Course source inventory';
 $string['sourcequotation'] = 'Verified source quotation';
-$string['sourcestealth'] = 'Available by direct link';
+$string['sourcestealth'] = 'Available but not shown on the course page';
 $string['sourcetoolarge'] = 'The content exceeds a source preparation limit. Select fewer sources or check the plugin '
     . 'settings.';
 $string['sourceunavailable'] = 'A selected source is unsupported, inaccessible or no longer belongs to this course. '

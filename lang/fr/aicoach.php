@@ -417,7 +417,7 @@ $string['sourceexcerpt'] = 'Extrait {$a}';
 $string['sourcehtmltoolarge'] = 'Cette source dépasse la limite de lecture de {$a} octets de HTML. Répartissez son texte entre plusieurs ressources.';
 $string['sourceinventory'] = 'Inventaire des sources du cours';
 $string['sourcequotation'] = 'Citation vérifiée dans la source';
-$string['sourcestealth'] = 'Disponible par lien direct';
+$string['sourcestealth'] = 'Disponible mais non affiché sur la page de cours';
 $string['sourcetoolarge'] = 'Le contenu dépasse un plafond de préparation des sources. Réduisez la sélection ou consultez '
     . 'les réglages du plugin.';
 $string['sourceunavailable'] = 'Une source sélectionnée n’est pas prise en charge, est inaccessible ou n’appartient '

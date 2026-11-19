@@ -142,3 +142,10 @@ Vérification locale : syntaxe PHP et JavaScript. La vérification visuelle sur 
 2. Dans la préparation du coach, sélectionner la première zone. Vérifier le texte extrait, générer une question et suivre le lien de la citation. Moodle doit ouvrir le cours à l’emplacement de la zone.
 3. Sélectionner uniquement la zone contenant l’image. La prévisualisation doit signaler que la source ne contient aucun texte exploitable. Une transcription rédigée dans la zone peut servir de source.
 4. Sélectionner de nouveau la première zone, puis la masquer. Avec un compte étudiant inscrit, vérifier que le coach signale la source indisponible. Réafficher la zone pour reprendre l’essai.
+
+## Essai combiné du Glossaire, de Word et de PowerPoint
+
+1. Créez un Glossaire avec deux définitions approuvées et une entrée en attente. Déposez un DOCX avec un tableau, puis un PPTX avec une diapositive de texte, une image et une note du présentateur.
+2. Pour le PPTX, choisissez « Rendre disponible mais non affiché sur la page de cours ». Dans la préparation du coach, cochez une définition, le DOCX et le PPTX.
+3. Vérifiez la prévisualisation. Elle doit contenir la seule définition cochée, le texte du tableau et la diapositive de texte avec son numéro. L’image seule doit être signalée. La note du présentateur doit être absente.
+4. Avec un compte étudiant, ouvrez le coach et suivez une citation du PPTX. Le lien doit ouvrir la ressource même si elle ne figure pas sur la page du cours. Masquez ensuite la ressource aux étudiants et vérifiez que le coach en bloque la lecture.

@@ -261,6 +261,9 @@ final class backup_restore_test extends \advanced_testcase {
         $this->assertStringContainsString('Fusion', implode(' ', array_column($parts, 'text')));
         [, $duplicate] = $this->roundtrip($course, $coach, (int) $course->id, true);
         $this->assertEqualsCanonicalizing($keys, source_selection::selected($duplicate->cmid));
+        [, $partial] = $this->roundtrip($course, $coach, null, false, ['glossary_' . $glossary->cmid . '_userinfo']);
+        $this->assertCount(2, source_selection::selected($partial->cmid));
+        $this->assertSame('glossary', source_restore::missing($partial)[0]['modname']);
     }
 
     /**

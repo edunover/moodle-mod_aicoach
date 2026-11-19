@@ -31,7 +31,7 @@ final class office_fixture {
      * Create a Word document or a reordered presentation with notes and an image-only slide.
      *
      * @param bool $word Generate Word when true.
-     * @param string $body Optional replacement document body or first displayed slide body.
+     * @param string|null $body Optional replacement document body or first displayed slide body.
      * @return string Package bytes.
      */
     public static function make(bool $word, ?string $body = null): string {

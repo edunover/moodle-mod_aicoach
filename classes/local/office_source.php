@@ -269,8 +269,7 @@ final class office_source {
                 . '[not(w:rPr/w:vanish[not(@w:val="0" or @w:val="false")])]';
             $nodes = $runs . '/*[self::w:t or self::w:tab or self::w:br or self::w:cr]';
         } else {
-            $visible .= '[not(ancestor::*[p:nvSpPr/p:cNvPr[@hidden="1" or @hidden="true"]'
-                . ' or p:nvGrpSpPr/p:cNvPr[@hidden="1" or @hidden="true"]])]';
+            $visible .= '[not(ancestor::*[p:*/p:cNvPr[@hidden="1" or @hidden="true"]])]';
             $nodes = './a:r/a:t | ./a:fld/a:t | ./a:br';
         }
         $lines = [];
