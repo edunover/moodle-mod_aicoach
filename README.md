@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.4.5-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.4.6-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et parcours socratique avec progression constante, croissante ou adaptative. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -25,8 +25,8 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Logo SVG au trait fin : robot simplifié dans une bulle de dialogue, dans le sélecteur d’activités et le chat ; visage et fond transparents pour rester lisibles après recoloration par Moodle.
 - Structure d'activité Moodle, table de configuration, capacités et interfaces FR/NL/EN.
 - Paramètres : tentatives, nombre de questions, difficulté, trois progressions actives (constante, du facile au difficile, adaptative), mode et durée de conservation. Les objectifs sont saisis dans la préparation des sources.
-- Sélection persistante des Pages, Livres, Fichiers PDF et PDF choisis individuellement dans les Dossiers, avec sections imbriquées dans le panneau de préparation.
-- Panneaux repliables de prévisualisation des sources et de la question, avec références aux Pages, chapitres et pages des PDF.
+- Sélection persistante des Pages, Livres, Zones texte et média, Fichiers PDF et PDF choisis individuellement dans les Dossiers, avec sections imbriquées dans le panneau de préparation.
+- Panneaux repliables de prévisualisation des sources et de la question, avec références aux Pages, aux Zones texte et média, aux chapitres et aux pages des PDF.
 - Une question IA de prévisualisation, ses éléments de réponse et une citation vérifiée dans la source.
 - Vérification des droits, refus des sources modifiées depuis la prévisualisation, protection contre les doubles soumissions et consentement IA natif.
 - Adaptateur `core_ai`, action native `generate_text`, injection de dépendance et contrôles d'identité, de capacité, de politique IA et de contexte.
@@ -38,7 +38,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 
 La sauvegarde native Moodle inclut les paramètres, les objectifs, la description et ses fichiers,
 ainsi que la sélection des sources. Pour transporter leur contenu, sélectionner aussi les Pages,
-Livres, Fichiers PDF et Dossiers dans la sauvegarde et la restauration du cours.
+Livres, Zones texte et média, Fichiers PDF et Dossiers dans la sauvegarde et la restauration du cours.
 
 Les sources restaurées sont réassociées avec leurs nouveaux identifiants. La duplication du coach
 seul dans le même cours conserve les sources existantes. Dans un autre cours, les sources absentes
@@ -124,7 +124,7 @@ La conversation ChatGPT ayant servi au développement n'est pas un fournisseur a
 2. Placer ce dépôt dans le répertoire `mod/aicoach` du code web Moodle : `mod/aicoach` jusqu'à Moodle 5.0, `public/mod/aicoach` avec la structure récente.
 3. Lancer la mise à niveau Moodle (interface d'administration ou CLI de la version installée).
 4. Ajouter l’activité **Coach IA** à un cours, puis ouvrir **Préparer les sources et prévisualiser une question**.
-5. Sélectionner des Pages/Livres/Fichiers PDF, renseigner les objectifs et enregistrer. Vérifier le texte affiché.
+5. Sélectionner les ressources à utiliser, renseigner les objectifs et enregistrer. Vérifier le texte affiché.
 6. Accepter la politique IA native si nécessaire, puis demander une question. Cet appel utilise le fournisseur Moodle et peut consommer du crédit.
 7. Choisir une progression (constante, du facile au difficile ou adaptative). Avec un compte étudiant inscrit, ouvrir **Ouvrir le coach**, puis démarrer une tentative.
    Voir le [scénario d’essai socratique](docs/LEARNER_SESSION.md) pour la reprise, les relances et le bilan.

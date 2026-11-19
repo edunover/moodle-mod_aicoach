@@ -29,20 +29,21 @@ final class source_material {
      *
      * @param int $courseid Course ID.
      * @param int $cmid Source course module ID.
-     * @return \cm_info Accessible Page, Book or PDF File resource.
+     * @return \cm_info Accessible source module.
      */
     public static function readable_module(int $courseid, int $cmid): \cm_info {
         course_access::require_access($courseid);
         $modules = get_fast_modinfo($courseid)->get_cms();
         $cm = $modules[$cmid] ?? null;
         if (
-            !$cm || $cm->deletioninprogress || !$cm->uservisible
+            !$cm || !source_catalog::visible_to_reader($cm)
             || !in_array($cm->modname, source_catalog::INITIAL_TYPES, true)
         ) {
             throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
         }
         $capability = [
-            'page' => 'mod/page:view', 'book' => 'mod/book:read', 'resource' => 'mod/resource:view', 'folder' => 'mod/folder:view',
+            'page' => 'mod/page:view', 'book' => 'mod/book:read', 'label' => 'mod/label:view',
+            'resource' => 'mod/resource:view', 'folder' => 'mod/folder:view',
         ][$cm->modname];
         if (!has_capability($capability, \context_module::instance($cmid))) {
             throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
@@ -78,13 +79,15 @@ final class source_material {
             $context = \context_module::instance($cm->id);
             $before = count($passages);
             $name = trim(html_to_text($cm->name, 0));
-            if ($cm->modname === 'page') {
-                $page = $DB->get_record('page', ['id' => $cm->instance], '*', MUST_EXIST);
-                $text = self::plain_text($page->content, $page->contentformat, $context);
+            if ($cm->modname === 'page' || $cm->modname === 'label') {
+                $islabel = $cm->modname === 'label';
+                $fields = $islabel ? 'intro AS content, introformat AS contentformat' : 'content, contentformat';
+                $source = $DB->get_record($cm->modname, ['id' => $cm->instance], $fields, MUST_EXIST);
+                $text = self::plain_text($source->content, $source->contentformat, $context, !$islabel);
                 if ($text !== '') {
                     self::append($passages, $bytes, 'cm' . $id, [
                         'title' => $name, 'text' => $text,
-                        'url' => (new \moodle_url('/mod/page/view.php', ['id' => $id]))->out(false),
+                        'url' => (new \moodle_url('/mod/' . $cm->modname . '/view.php', ['id' => $id]))->out(false),
                     ]);
                 }
             } else if ($cm->modname === 'resource' || $cm->modname === 'folder') {
@@ -145,9 +148,15 @@ final class source_material {
      * @param string $content Stored content.
      * @param int $format Moodle text format.
      * @param \context_module $context Source context.
+     * @param bool $includelinks Include link targets in addition to their visible wording.
      * @return string Plain extracted text.
      */
-    private static function plain_text(string $content, int $format, \context_module $context): string {
+    private static function plain_text(
+        string $content,
+        int $format,
+        \context_module $context,
+        bool $includelinks = true
+    ): string {
         if (strlen($content) > 1000000) {
             throw new \moodle_exception('sourcehtmltoolarge', 'mod_aicoach', '', 1000000);
         }
@@ -164,6 +173,6 @@ final class source_material {
                 $node->parentNode->removeChild($node);
             }
         }
-        return trim(html_to_text($dom->saveHTML(), 0));
+        return trim(html_to_text($dom->saveHTML(), 0, $includelinks));
     }
 }

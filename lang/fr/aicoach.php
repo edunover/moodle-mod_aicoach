@@ -252,16 +252,14 @@ $string['maxquestions_help'] = 'Nombre de questions initiales. Chaque question p
     . 'limite réglée ci-dessus. Le tuteur pose une seule question à la fois et attend la '
     . 'réponse avant de choisir la suite.';
 $string['maxsourcepassages'] = 'Nombre maximal de passages préparés';
-$string['maxsourcepassages_desc'] = 'Plafond après découpage des Pages, chapitres de Livre et pages PDF en extraits. Il concerne '
-    . 'la sélection complète, pas le nombre de questions.';
+$string['maxsourcepassages_desc'] = 'Nombre maximal d’extraits obtenus à partir de l’ensemble des ressources sélectionnées.';
 $string['medium'] = 'Intermédiaire';
 $string['messageprovider:generationincident'] = 'Incidents de génération du Coach IA';
 $string['missingsources'] = 'Certaines sources enregistrées ne sont plus disponibles. L’enregistrement d’une nouvelle '
     . 'sélection supprime leurs références.';
 $string['modulename'] = 'Coach IA';
-$string['modulename_help'] = 'Activité de coaching formatif. L’enseignant sélectionne des Pages, Livres et Fichiers '
-    . 'PDF, vérifie leur texte et prépare les objectifs. Le coach accompagne ensuite '
-    . 'l’apprenant par des questions socratiques, une à la fois.';
+$string['modulename_help'] = 'Activité de coaching formatif. L’enseignant sélectionne les ressources du cours, vérifie le texte extrait '
+    . 'et définit les objectifs. Le coach pose ensuite une question socratique à la fois à l’apprenant.';
 $string['modulenameplural'] = 'Coachs IA';
 $string['newattempt'] = 'Nouvelle tentative';
 $string['newattempthelp'] = 'Cette action clôture la tentative en cours et utilise une nouvelle tentative. Si la '
@@ -386,7 +384,7 @@ $string['selectionhelp'] = 'Sélectionnez jusqu’à 20 sources. Dépliez un Dos
     . 'Chaque PDF coché compte pour une source. Limites par PDF : '
     . '5 Mio et 100 pages. Les PDF scannés nécessitent une reconnaissance de texte (OCR) '
     . 'préalable.';
-$string['selectsources'] = 'Sélectionnez au moins une Page, un Livre ou un PDF local.';
+$string['selectsources'] = 'Sélectionnez au moins une Page, un Livre, une Zone texte et média ou un PDF local.';
 $string['sendanswer'] = 'Envoyer ma réponse';
 $string['sessionbusy'] = 'Une opération est déjà en cours pour votre coach. Patientez, puis rechargez la page.';
 $string['sessionchanged'] = 'Les sources, leurs accès ou les paramètres ont changé. Terminez cette tentative puis '
@@ -405,8 +403,7 @@ $string['sourcecontextnotice'] = 'Les sources restent complètes. Pour chaque qu
 $string['sourcecontexttoolarge'] = 'Un extrait ne tient pas dans le volume autorisé pour une question. Demandez à '
     . 'l’administrateur de vérifier les réglages des sources.';
 $string['sourceexcerpt'] = 'Extrait {$a}';
-$string['sourcehtmltoolarge'] = 'Cette Page ou ce chapitre dépasse la limite de lecture de {$a} octets de contenu HTML. '
-    . 'Répartissez le contenu entre plusieurs pages ou chapitres.';
+$string['sourcehtmltoolarge'] = 'Cette source dépasse la limite de lecture de {$a} octets de HTML. Répartissez son texte entre plusieurs ressources.';
 $string['sourceinventory'] = 'Inventaire des sources du cours';
 $string['sourcequotation'] = 'Citation vérifiée dans la source';
 $string['sourcetoolarge'] = 'Le contenu dépasse un plafond de préparation des sources. Réduisez la sélection ou consultez '
