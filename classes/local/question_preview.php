@@ -46,7 +46,7 @@ final class question_preview {
             ),
             'progression' => $activity->progression, 'language' => current_language(),
             'languagelevel' => (int) ($activity->languagelevel ?? configuration::DEFAULT_LANGUAGE_LEVEL),
-            'passages' => source_material::extract($activity->course, source_selection::selected($cmid)),
+            'passages' => source_material::extract($activity->course, source_selection::selected($cmid), $cmid),
         ];
         $data['fingerprint'] = hash('sha256', json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         return $data;

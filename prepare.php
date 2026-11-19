@@ -122,8 +122,8 @@ foreach ($catalog as $source) {
     if (!$source['supported']) {
         continue;
     }
-    if ($source['type'] === 'folder') {
-        foreach (array_keys($source['files']) as $key) {
+    if (isset($source['files']) || isset($source['entries'])) {
+        foreach (array_keys($source['files'] ?? $source['entries']) as $key) {
             $available[] = source_selection::key($source['cmid'], $key);
         }
     } else {
@@ -165,6 +165,12 @@ if ($snapshot) {
     )));
     if (array_filter($snapshot['passages'], static fn(array $passage): bool => !empty($passage['pdftextrepaired']))) {
         echo $OUTPUT->notification(get_string('pdftextrepaired', 'mod_aicoach'), 'warning');
+    }
+    foreach ($snapshot['passages'] as $passage) {
+        if (isset($passage['emptyslides'])) {
+            $warning = get_string('officeemptyslides', 'mod_aicoach', $passage['emptyslides']);
+            echo $OUTPUT->notification(s($passage['title'] . ' — ' . $warning), 'warning');
+        }
     }
     echo html_writer::tag('p', s(get_string('savedobjectives', 'mod_aicoach')) . ' ' . s($snapshot['objectives']));
     echo html_writer::tag('p', s(get_string('difficulty', 'mod_aicoach')) . ' : '

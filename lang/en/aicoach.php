@@ -151,6 +151,8 @@ $string['generationnotice'] = 'Generation sends the saved objectives and the sel
     . 'configured in Moodle. Other passages remain available for subsequent questions.';
 $string['generationunavailable'] = 'The session cannot start at the moment. No attempt has been deducted from your '
     . 'allowance.';
+$string['glossarynoentries'] = 'No approved entries are available in this glossary.';
+$string['glossaryunavailable'] = 'A selected glossary entry is unavailable. Check that it still exists and is approved.';
 $string['hard'] = 'Hard';
 $string['history_full'] = 'Full dialogue and report in the activity';
 $string['history_none'] = 'No dialogue or report in the activity';
@@ -251,6 +253,13 @@ $string['nextquestion'] = 'Go to the next question';
 $string['nosavedsummary'] = 'No summary is retained for this attempt, according to the retention mode or elapsed '
     . 'time.';
 $string['objectives'] = 'Learning objectives';
+$string['officeemptyslides'] = 'Slides without readable text were skipped: {$a}.';
+$string['officenotext'] = 'This file contains no readable text. Add text to the document or to a visible slide.';
+$string['officeslide'] = 'slide {$a}';
+$string['officetoolarge'] = 'This Office file exceeds a reading limit (20 MiB per file, 4 MiB per XML part, 16 MiB of XML '
+    . 'in total or 10,000 archive entries).';
+$string['officeunreadable'] = 'This Word or PowerPoint file could not be read. Save an unencrypted copy as DOCX or PPTX and '
+    . 'upload it again.';
 $string['opensource'] = 'Open the source';
 $string['outcome_assisted'] = 'Understanding demonstrated with coaching support.';
 $string['outcome_independent'] = 'Understanding demonstrated without a follow-up.';
@@ -269,8 +278,8 @@ $string['pdftextrepaired'] = 'A few PDF characters could not be decoded. The aff
     . 'version of the document.';
 $string['pdftoolarge'] = 'This PDF exceeds a reading limit: 5 MiB, 100 pages or excessive internal complexity. Split '
     . 'or simplify the document and try again. No partial text has been accepted.';
-$string['pdfunavailable'] = 'The main file of this resource must be a PDF stored locally in Moodle. External file '
-    . 'links and aliases are not supported.';
+$string['pdfunavailable'] = 'Choose a local PDF, DOCX or PPTX as the main file of this resource. External file aliases are '
+    . 'not supported.';
 $string['pdfunreadable'] = 'The text could not be extracted from this PDF. It may be damaged or use an unsupported '
     . 'encoding. Try exporting it again as a PDF with a text layer.';
 $string['pluginadministration'] = 'AI Coach administration';
@@ -355,10 +364,10 @@ $string['retrycoaching'] = 'Retry analysis of my answer';
 $string['savedobjectives'] = 'Saved objectives:';
 $string['savesources'] = 'Save and preview the information source';
 $string['scaffoldnotice'] = 'Prepare sources and objectives, then open the Socratic dialogue. Progression can be constant, easy to difficult or adaptive.';
-$string['selectionhelp'] = 'Select up to 20 sources. Expand a Folder to choose individual PDFs. Each selected PDF '
-    . 'counts as one source. Each PDF is limited to 5 MiB and 100 pages. '
-    . 'Scanned PDFs require prior optical character recognition (OCR).';
-$string['selectsources'] = 'Select at least one Page, Book, Text and media area or local PDF.';
+$string['selectionhelp'] = 'Select up to 20 sources. Each glossary entry and each PDF selected inside a folder counts as '
+    . 'one source. Local File resources support PDF, Word (DOCX) and PowerPoint (PPTX). PDFs are '
+    . 'limited to 5 MiB and 100 pages. Scanned PDFs require OCR.';
+$string['selectsources'] = 'Select at least one available course source.';
 $string['sendanswer'] = 'Send my answer';
 $string['sessionbusy'] = 'An operation is already running for your coach. Wait, then reload the page.';
 $string['sessionchanged'] = 'Sources, access or settings have changed. Finish this attempt, then start again using '
@@ -379,6 +388,7 @@ $string['sourceexcerpt'] = 'Excerpt {$a}';
 $string['sourcehtmltoolarge'] = 'This source exceeds the reading limit of {$a} bytes of HTML. Split its text across several course resources.';
 $string['sourceinventory'] = 'Course source inventory';
 $string['sourcequotation'] = 'Verified source quotation';
+$string['sourcestealth'] = 'Available by direct link';
 $string['sourcetoolarge'] = 'The content exceeds a source preparation limit. Select fewer sources or check the plugin '
     . 'settings.';
 $string['sourceunavailable'] = 'A selected source is unsupported, inaccessible or no longer belongs to this course. '

@@ -25,7 +25,7 @@ namespace mod_aicoach\local;
  */
 final class source_catalog {
     /** @var string[] Supported text source types. */
-    public const INITIAL_TYPES = ['page', 'book', 'resource', 'folder', 'label'];
+    public const INITIAL_TYPES = ['page', 'book', 'resource', 'folder', 'label', 'glossary'];
 
     /**
      * Check visibility for this reader, including the course location of inline content.
@@ -34,10 +34,8 @@ final class source_catalog {
      * @return bool Whether its content can be reached.
      */
     public static function visible_to_reader(\cm_info $cm): bool {
-        if ($cm->deletioninprogress || !$cm->uservisible) {
-            return false;
-        }
-        return $cm->modname !== 'label' || ($cm->is_visible_on_course_page() && $cm->get_section_info()?->uservisible);
+        // Moodle keeps a stealth activity accessible by direct link, including inside a hidden section.
+        return !$cm->deletioninprogress && $cm->uservisible;
     }
 
     /**
@@ -47,6 +45,7 @@ final class source_catalog {
      * @return array Entries keyed by course module ID.
      */
     public static function list_for_teacher(int $courseid): array {
+        global $DB;
         require_capability('moodle/course:manageactivities', \context_course::instance($courseid));
         $items = [];
         foreach (get_fast_modinfo($courseid)->get_cms() as $cm) {
@@ -58,9 +57,23 @@ final class source_catalog {
                 'name' => format_string($cm->name, true, ['context' => \context_module::instance($cm->id)]),
                 'type' => $cm->modname,
                 'section' => $cm->sectionnum,
+                'stealth' => $cm->is_stealth(),
                 'supported' => in_array($cm->modname, self::INITIAL_TYPES, true)
-                    && ($cm->modname !== 'resource' || pdf_source::main_file($cm) !== null),
+                    && ($cm->modname !== 'resource' || resource_file::main_file($cm) !== null),
             ];
+            if ($cm->modname === 'glossary') {
+                $entries = [];
+                if (has_capability('mod/glossary:view', $cm->context)) {
+                    $concepts = $DB->get_records_menu('glossary_entries', [
+                        'glossaryid' => $cm->instance, 'approved' => 1,
+                    ], 'concept, id', 'id, concept');
+                    foreach ($concepts as $entryid => $concept) {
+                        $entries['e' . $entryid] = $concept;
+                    }
+                }
+                $items[$cm->id]['entries'] = $entries;
+                $items[$cm->id]['supported'] = !empty($entries);
+            }
             if ($cm->modname === 'folder') {
                 $files = [];
                 if (has_capability('mod/folder:view', \context_module::instance($cm->id))) {

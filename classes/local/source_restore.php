@@ -81,8 +81,9 @@ final class source_restore {
      * @param int $activityid Restored activity ID.
      * @param callable $mapping Function returning a new course module ID for an old ID, or zero.
      * @param bool $samecourse Whether source site and course are exactly the destination site and course.
+     * @param callable|null $entrymapping Restored glossary entry ID for an original ID.
      */
-    public static function resolve(int $activityid, callable $mapping, bool $samecourse): void {
+    public static function resolve(int $activityid, callable $mapping, bool $samecourse, ?callable $entrymapping = null): void {
         global $DB;
         $activity = $DB->get_record('aicoach', ['id' => $activityid], '*', MUST_EXIST);
         if (empty($activity->restorepending)) {
@@ -112,11 +113,23 @@ final class source_restore {
             $valid = $cm && !$cm->deletioninprogress
                 && in_array($cm->modname, source_catalog::INITIAL_TYPES, true)
                 && $cm->modname === ($source['modname'] ?? '')
-                && ($cm->modname !== 'resource' || pdf_source::main_file($cm) !== null);
+                && ($cm->modname !== 'resource' || resource_file::main_file($cm) !== null);
             $filekey = $source['filekey'] ?? source_selection::WHOLE_MODULE;
             if ($valid && $cm->modname === 'folder') {
                 $folders[$newid] ??= pdf_source::folder_files($cm);
                 $valid = is_string($filekey) && isset($folders[$newid][$filekey]);
+            } else if ($valid && $cm->modname === 'glossary') {
+                $entryid = 0;
+                if (is_string($filekey) && preg_match('/^e([1-9][0-9]{0,18})$/D', $filekey, $match)) {
+                    $entryid = $entrymapping ? (int) $entrymapping((int) $match[1]) : 0;
+                    if (!$entryid && $samecourse && $newid === $oldid) {
+                        $entryid = (int) $match[1];
+                    }
+                }
+                $valid = $entryid && $DB->record_exists('glossary_entries', [
+                    'id' => $entryid, 'glossaryid' => $cm->instance, 'approved' => 1,
+                ]);
+                $filekey = 'e' . $entryid;
             } else if ($filekey !== source_selection::WHOLE_MODULE) {
                 $valid = false;
             }

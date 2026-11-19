@@ -79,7 +79,7 @@ final class learner_access {
             'questioncount' => (int) $activity->maxquestions,
             'historymode' => $activity->historymode,
             'retentiondays' => (int) ($activity->retentiondays ?? 30),
-            'passages' => source_material::extract($activity->course, $ids),
+            'passages' => source_material::extract($activity->course, $ids, $cmid),
         ];
         $snapshot['fingerprint'] = hash('sha256', json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         // Keep the 0.3.0 fingerprint stable; this new setting is compared separately on resume.

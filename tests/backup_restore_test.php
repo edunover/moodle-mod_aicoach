@@ -229,6 +229,41 @@ final class backup_restore_test extends \advanced_testcase {
     }
 
     /**
+     * A course backup remaps selected entry IDs and retains the two Office main files.
+     */
+    public function test_restored_glossary_and_office_sources(): void {
+        require_once(__DIR__ . '/fixtures/office_fixture.php');
+        [$course, $coach] = $this->fixture();
+        $g = $this->getDataGenerator();
+        $glossary = $g->create_module('glossary', ['course' => $course->id]);
+        $gg = $g->get_plugin_generator('mod_glossary');
+        $entry = $gg->create_content($glossary, ['concept' => 'Fusion', 'approved' => 1]);
+        $gg->create_content($glossary, ['concept' => 'Glace', 'approved' => 1]);
+        $keys = [source_selection::key($glossary->cmid, 'e' . $entry->id)];
+        foreach ([true, false] as $word) {
+            $file = $g->create_module('resource', ['course' => $course->id]);
+            $keys[] = $file->cmid;
+            $context = \context_module::instance($file->cmid);
+            $fs = get_file_storage();
+            $fs->delete_area_files($context->id, 'mod_resource', 'content');
+            $fs->create_file_from_string([
+                'contextid' => $context->id, 'component' => 'mod_resource', 'filearea' => 'content', 'itemid' => 0,
+                'filepath' => '/', 'filename' => $word ? 'source.docx' : 'source.pptx', 'sortorder' => 1,
+                'mimetype' => $word ? \mod_aicoach\local\resource_file::DOCX : \mod_aicoach\local\resource_file::PPTX,
+            ], \mod_aicoach\tests\office_fixture::make($word));
+        }
+        source_selection::save($coach->cmid, $keys, 'Les états de la matière');
+        [, $copy] = $this->roundtrip($course, $coach);
+        $this->assertNull($copy->restorepending);
+        $parts = question_preview::snapshot($copy->cmid)['passages'];
+        $this->assertCount(3, $parts);
+        $this->assertEmpty(array_intersect(array_keys($parts), array_keys(question_preview::snapshot($coach->cmid)['passages'])));
+        $this->assertStringContainsString('Fusion', implode(' ', array_column($parts, 'text')));
+        [, $duplicate] = $this->roundtrip($course, $coach, (int) $course->id, true);
+        $this->assertEqualsCanonicalizing($keys, source_selection::selected($duplicate->cmid));
+    }
+
+    /**
      * Full-course restoration maps later sources, PDF files, configuration, intro files and native completion rules.
      */
     public function test_full_course_restores_configuration_and_later_sources(): void {

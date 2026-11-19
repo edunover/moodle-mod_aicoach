@@ -38,13 +38,8 @@ final class pdf_source {
      * @return \stored_file|null Local PDF main file, or null for an unsupported resource.
      */
     public static function main_file(\cm_info $cm): ?\stored_file {
-        $context = \context_module::instance($cm->id);
-        $files = get_file_storage()->get_area_files($context->id, 'mod_resource', 'content', 0, 'sortorder DESC, id ASC', false);
-        $file = $files ? reset($files) : null;
-        if (!$file || $file->is_external_file() || $file->get_mimetype() !== 'application/pdf') {
-            return null;
-        }
-        return $file;
+        $file = resource_file::main_file($cm);
+        return $file && $file->get_mimetype() === 'application/pdf' ? $file : null;
     }
 
     /**

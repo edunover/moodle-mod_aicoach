@@ -139,7 +139,10 @@ final class source_material_test extends \advanced_testcase {
         $this->setUser($student);
         $readable = \mod_aicoach\local\source_material::extract($courseid, [$visible->cmid]);
         $this->assertStringContainsString('Règle de tri.', $readable['cm' . $visible->cmid]['text']);
-        foreach ([$hidden, $restricted, $insection, $denied] as $module) {
+        // Moodle exposes a visible activity in a hidden section by direct link.
+        $stealth = \mod_aicoach\local\source_material::extract($courseid, [$insection->cmid], $coach->cmid);
+        $this->assertStringContainsString('/mod/aicoach/source.php?', reset($stealth)['url']);
+        foreach ([$hidden, $restricted, $denied] as $module) {
             try {
                 \mod_aicoach\local\source_material::extract($courseid, [$module->cmid]);
                 $this->fail('Unexpected access to label ' . $module->cmid);
