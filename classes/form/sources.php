@@ -119,6 +119,7 @@ final class sources extends \moodleform {
             $reason = match ($source['type']) {
                 'folder' => 'foldernopdfs',
                 'glossary' => 'glossarynoentries',
+                'lesson', 'wiki', 'data' => 'no' . $source['type'] . 'sources',
                 'resource' => 'pdfunavailable',
                 default => 'unsupported',
             };
@@ -143,10 +144,41 @@ final class sources extends \moodleform {
         $mform->addElement('html', \html_writer::start_tag('details', [
             'id' => 'aicoach-' . $source['type'] . '-' . $source['cmid'], 'class' => 'aicoach-source-group',
         ]) . \html_writer::tag('summary', $label) . \html_writer::start_div('aicoach-source-children'));
-        foreach ($children as $key => $name) {
-            $this->add_checkbox(\mod_aicoach\local\source_selection::key($source['cmid'], $key), s($name));
+        if (isset($source['records'])) {
+            foreach ($source['records'] as $recordid => $fields) {
+                $mform->addElement('html', \html_writer::start_tag('details', [
+                    'id' => 'aicoach-data-' . $source['cmid'] . '-record-' . $recordid,
+                ]) . \html_writer::tag('summary', s(get_string('sourcerecord', 'mod_aicoach', $recordid))));
+                $this->add_items($source['cmid'], $fields, 'selectrecordfields');
+                $mform->addElement('html', '</details>');
+            }
+        } else {
+            $bulklabel = ['folder' => 'selectfolderpdfs', 'glossary' => 'selectglossaryentries'][$source['type']] ?? null;
+            $this->add_items($source['cmid'], $children, $bulklabel);
         }
         $mform->addElement('html', '</div></details>');
+    }
+
+    /**
+     * Add a group of checkboxes with an optional client-side toggle for this group only.
+     *
+     * @param int $cmid Source course module ID.
+     * @param array $items Labels keyed by the selection key component.
+     * @param string|null $bulklabel Language key for the group's toggle.
+     */
+    private function add_items(int $cmid, array $items, ?string $bulklabel): void {
+        $mform = $this->_form;
+        if ($bulklabel !== null) {
+            $toggle = \html_writer::empty_tag('input', ['type' => 'checkbox', 'data-aicoach-select-all' => '']);
+            $mform->addElement('html', \html_writer::start_tag('div', ['data-aicoach-selection-group' => ''])
+                . \html_writer::tag('label', $toggle . ' ' . s(get_string($bulklabel, 'mod_aicoach')), ['hidden' => 'hidden']));
+        }
+        foreach ($items as $key => $name) {
+            $this->add_checkbox(\mod_aicoach\local\source_selection::key($cmid, $key), s($name));
+        }
+        if ($bulklabel !== null) {
+            $mform->addElement('html', '</div>');
+        }
     }
 
     /**

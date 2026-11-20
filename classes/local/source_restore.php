@@ -65,7 +65,7 @@ final class source_restore {
         $result = [];
         foreach ($sources as $source) {
             $cm = $modules[$source->cmid] ?? null;
-            $valid = $cm && !$cm->deletioninprogress && in_array($cm->modname, source_catalog::INITIAL_TYPES, true);
+            $valid = $cm && !$cm->deletioninprogress && isset(source_catalog::VIEW_CAPABILITIES[$cm->modname]);
             $result[] = [
                 'id' => (int) $source->id, 'cmid' => (int) $source->cmid,
                 'name' => $valid ? $cm->name : '', 'modname' => $valid ? $cm->modname : '',
@@ -81,7 +81,7 @@ final class source_restore {
      * @param int $activityid Restored activity ID.
      * @param callable $mapping Function returning a new course module ID for an old ID, or zero.
      * @param bool $samecourse Whether source site and course are exactly the destination site and course.
-     * @param callable|null $entrymapping Restored glossary entry ID for an original ID.
+     * @param callable|null $entrymapping Native item mapping by original ID and mapping name.
      */
     public static function resolve(int $activityid, callable $mapping, bool $samecourse, ?callable $entrymapping = null): void {
         global $DB;
@@ -111,25 +111,24 @@ final class source_restore {
             }
             $cm = $modules[$newid] ?? null;
             $valid = $cm && !$cm->deletioninprogress
-                && in_array($cm->modname, source_catalog::INITIAL_TYPES, true)
+                && isset(source_catalog::VIEW_CAPABILITIES[$cm->modname])
                 && $cm->modname === ($source['modname'] ?? '')
                 && ($cm->modname !== 'resource' || resource_file::main_file($cm) !== null);
             $filekey = $source['filekey'] ?? source_selection::WHOLE_MODULE;
             if ($valid && $cm->modname === 'folder') {
                 $folders[$newid] ??= pdf_source::folder_files($cm);
                 $valid = is_string($filekey) && isset($folders[$newid][$filekey]);
-            } else if ($valid && $cm->modname === 'glossary') {
-                $entryid = 0;
-                if (is_string($filekey) && preg_match('/^e([1-9][0-9]{0,18})$/D', $filekey, $match)) {
-                    $entryid = $entrymapping ? (int) $entrymapping((int) $match[1]) : 0;
-                    if (!$entryid && $samecourse && $newid === $oldid) {
-                        $entryid = (int) $match[1];
+            } else if ($valid && ($cm->modname === 'glossary' || isset(activity_source::TYPES[$cm->modname]))) {
+                [$prefix, $type] = activity_source::TYPES[$cm->modname] ?? ['e', 'glossary_entry'];
+                $itemid = 0;
+                if (is_string($filekey) && preg_match('/^' . $prefix . '([1-9][0-9]{0,18})$/D', $filekey, $match)) {
+                    $itemid = $entrymapping ? (int) $entrymapping((int) $match[1], $type) : 0;
+                    if (!$itemid && $samecourse && $newid === $oldid) {
+                        $itemid = (int) $match[1];
                     }
                 }
-                $valid = $entryid && $DB->record_exists('glossary_entries', [
-                    'id' => $entryid, 'glossaryid' => $cm->instance, 'approved' => 1,
-                ]);
-                $filekey = 'e' . $entryid;
+                $valid = $itemid && self::contains_item($cm, $itemid);
+                $filekey = $prefix . $itemid;
             } else if ($filekey !== source_selection::WHOLE_MODULE) {
                 $valid = false;
             }
@@ -151,5 +150,37 @@ final class source_restore {
         $review = $missing || count($selected) > source_selection::MAX_SOURCES;
         $DB->set_field('aicoach', 'restorepending', $review ? json_encode(['missing' => $missing]) : null, ['id' => $activityid]);
         $transaction->allow_commit();
+    }
+
+    /**
+     * Verify mapped items belong to the restored activity, independently of the restore user's role.
+     *
+     * @param \cm_info $cm Restored source module.
+     * @param int $id Mapped page, entry or cell.
+     * @return bool Whether the item can represent the original selection.
+     */
+    private static function contains_item(\cm_info $cm, int $id): bool {
+        global $CFG, $DB;
+        switch ($cm->modname) {
+            case 'lesson':
+                require_once($CFG->dirroot . '/mod/lesson/locallib.php');
+                require_once($CFG->dirroot . '/mod/lesson/pagetypes/branchtable.php');
+                return $DB->record_exists('lesson_pages', [
+                    'lessonid' => $cm->instance, 'id' => $id, 'qtype' => LESSON_PAGE_BRANCHTABLE,
+                ]);
+            case 'wiki':
+                return $DB->record_exists_sql("SELECT 1
+                                                 FROM {wiki_pages} p JOIN {wiki_subwikis} s ON s.id = p.subwikiid
+                                                WHERE p.id = ? AND s.wikiid = ?", [$id, $cm->instance]);
+            case 'data':
+                return $DB->record_exists_sql("SELECT 1
+                                                 FROM {data_content} c JOIN {data_records} r ON r.id = c.recordid
+                                                 JOIN {data_fields} f ON f.id = c.fieldid AND f.dataid = r.dataid
+                                                 JOIN {data} d ON d.id = r.dataid
+                                                WHERE c.id = ? AND d.id = ? AND f.type IN ('text', 'textarea')
+                                                  AND (d.approval = 0 OR r.approved = 1)", [$id, $cm->instance]);
+            default:
+                return $DB->record_exists('glossary_entries', ['id' => $id, 'glossaryid' => $cm->instance, 'approved' => 1]);
+        }
     }
 }

@@ -78,8 +78,8 @@ class restore_aicoach_activity_task extends restore_activity_task {
             (int) $this->get_activityid(),
             $mapping,
             $this->is_samesite() && (int) $this->get_old_courseid() === (int) $this->get_courseid(),
-            static function (int $oldid) use ($restoreid): int {
-                $record = restore_dbops::get_backup_ids_record($restoreid, 'glossary_entry', $oldid);
+            static function (int $oldid, string $type) use ($restoreid): int {
+                $record = restore_dbops::get_backup_ids_record($restoreid, $type, $oldid);
                 return $record ? (int) $record->newitemid : 0;
             }
         );

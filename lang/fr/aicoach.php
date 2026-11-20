@@ -268,8 +268,11 @@ $string['newattempt'] = 'Nouvelle tentative';
 $string['newattempthelp'] = 'Cette action clôture la tentative en cours et utilise une nouvelle tentative. Si la '
     . 'première question ne peut pas être générée, la tentative en cours est conservée.';
 $string['nextquestion'] = 'Passer à la question suivante';
+$string['nodatasources'] = 'Aucun champ texte disponible dans les fiches accessibles.';
+$string['nolessonsources'] = 'Aucune page de contenu accessible dans cette leçon.';
 $string['nosavedsummary'] = 'Aucun bilan n’est conservé pour cette tentative, selon le mode de conservation ou la '
     . 'durée écoulée.';
+$string['nowikisources'] = 'Aucune page de wiki accessible.';
 $string['objectives'] = 'Objectifs pédagogiques';
 $string['officeemptyslides'] = 'Diapositives écartées faute de texte lisible : {$a}.';
 $string['officenotext'] = 'Ce fichier ne contient aucun texte lisible. Ajoutez du texte au document ou à une diapositive '
@@ -391,10 +394,12 @@ $string['retrycoaching'] = 'Réessayer l’analyse de ma réponse';
 $string['savedobjectives'] = 'Objectifs enregistrés :';
 $string['savesources'] = 'Enregistrer et prévisualiser la source d’information';
 $string['scaffoldnotice'] = 'Préparez les sources et les objectifs, puis ouvrez le dialogue socratique. La progression peut être constante, du facile au difficile ou adaptative.';
-$string['selectionhelp'] = 'Sélectionnez jusqu’à 20 sources. Chaque entrée de glossaire et chaque PDF coché dans un '
-    . 'dossier compte pour une source. Pour une ressource Fichier, choisissez un PDF, un Word (DOCX) '
-    . 'ou un PowerPoint (PPTX). Les PDF sont limités à 5 Mio et 100 pages. Un PDF scanné nécessite '
-    . 'un traitement OCR.';
+$string['selectfolderpdfs'] = 'Sélectionner tous les PDF de ce dossier';
+$string['selectglossaryentries'] = 'Sélectionner toutes les entrées de ce glossaire';
+$string['selectionhelp'] = 'Sélectionnez jusqu’à 20 sources. Chaque case cochée compte pour une source. Les '
+    . 'ressources Fichier acceptent les PDF, DOCX et PPTX. Un PDF est limité à 5 Mio et 100 '
+    . 'pages. Un PDF scanné nécessite un traitement OCR.';
+$string['selectrecordfields'] = 'Sélectionner tous les champs textuels de cette fiche';
 $string['selectsources'] = 'Sélectionnez au moins une source de cours disponible.';
 $string['sendanswer'] = 'Envoyer ma réponse';
 $string['sessionbusy'] = 'Une opération est déjà en cours pour votre coach. Patientez, puis rechargez la page.';
@@ -417,6 +422,7 @@ $string['sourceexcerpt'] = 'Extrait {$a}';
 $string['sourcehtmltoolarge'] = 'Cette source dépasse la limite de lecture de {$a} octets de HTML. Répartissez son texte entre plusieurs ressources.';
 $string['sourceinventory'] = 'Inventaire des sources du cours';
 $string['sourcequotation'] = 'Citation vérifiée dans la source';
+$string['sourcerecord'] = 'Fiche {$a}';
 $string['sourcestealth'] = 'Disponible mais non affiché sur la page de cours';
 $string['sourcetoolarge'] = 'Le contenu dépasse un plafond de préparation des sources. Réduisez la sélection ou consultez '
     . 'les réglages du plugin.';

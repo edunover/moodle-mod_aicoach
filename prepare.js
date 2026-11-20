@@ -29,6 +29,24 @@
         if (!root) {
             return;
         }
+        root.querySelectorAll('[data-aicoach-selection-group]').forEach(group => {
+            const toggle = group.querySelector('[data-aicoach-select-all]');
+            const items = Array.from(group.querySelectorAll('input[type="checkbox"][name^="sources["]:enabled'));
+            const sync = () => {
+                const count = items.filter(item => item.checked).length;
+                toggle.checked = count > 0 && count === items.length;
+                toggle.indeterminate = count > 0 && count < items.length;
+            };
+            group.addEventListener('change', event => {
+                if (event.target === toggle) {
+                    items.forEach(item => { item.checked = toggle.checked; });
+                }
+                sync();
+            });
+            toggle.parentElement.hidden = false;
+            sync();
+            window.addEventListener('pageshow', sync);
+        });
         const key = location.pathname + ':' + root.dataset.stateKey;
         const main = document.getElementById('id_objectivesheadercontainer');
         const header = root.querySelector('#id_objectivesheader .fheader');

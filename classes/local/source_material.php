@@ -37,14 +37,11 @@ final class source_material {
         $cm = $modules[$cmid] ?? null;
         if (
             !$cm || !source_catalog::visible_to_reader($cm)
-            || !in_array($cm->modname, source_catalog::INITIAL_TYPES, true)
+            || !isset(source_catalog::VIEW_CAPABILITIES[$cm->modname])
         ) {
             throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
         }
-        $capability = [
-            'page' => 'mod/page:view', 'book' => 'mod/book:read', 'label' => 'mod/label:view',
-            'resource' => 'mod/resource:view', 'folder' => 'mod/folder:view', 'glossary' => 'mod/glossary:view',
-        ][$cm->modname];
+        $capability = source_catalog::VIEW_CAPABILITIES[$cm->modname];
         if (!has_capability($capability, \context_module::instance($cmid))) {
             throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
         }
@@ -74,7 +71,8 @@ final class source_material {
         foreach (array_unique($ids) as $key) {
             [$id, $filekey] = source_selection::decode($key);
             $cm = self::readable_module($courseid, (int) $id);
-            if (in_array($cm->modname, ['folder', 'glossary'], true) !== ($filekey !== source_selection::WHOLE_MODULE)) {
+            $haschildren = in_array($cm->modname, ['folder', 'glossary'], true) || isset(activity_source::TYPES[$cm->modname]);
+            if ($haschildren !== ($filekey !== source_selection::WHOLE_MODULE)) {
                 throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
             }
             $context = \context_module::instance($cm->id);
@@ -93,6 +91,8 @@ final class source_material {
                         'title' => $name, 'text' => $text, 'url' => $url->out(false),
                     ]);
                 }
+            } else if (isset(activity_source::TYPES[$cm->modname])) {
+                self::append($passages, $bytes, 'cm' . $id . $filekey, activity_source::passage($cm, $filekey));
             } else if ($cm->modname === 'glossary') {
                 $entry = preg_match('/^e([1-9][0-9]*)$/D', $filekey, $match) ? $DB->get_record('glossary_entries', [
                     'id' => (int) $match[1], 'glossaryid' => $cm->instance, 'approved' => 1,
@@ -171,7 +171,7 @@ final class source_material {
      * @param bool $includelinks Include link targets in addition to their visible wording.
      * @return string Plain extracted text.
      */
-    private static function plain_text(
+    public static function plain_text(
         string $content,
         int $format,
         \context_module $context,
