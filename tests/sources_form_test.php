@@ -97,6 +97,8 @@ final class sources_form_test extends \advanced_testcase {
         $topic = $g->create_course_section(['course' => $course->id, 'section' => 1]);
         $book = $g->create_module('book', ['course' => $course->id, 'name' => 'Hidden book', 'visible' => 0, 'section' => 1]);
         $forum = $g->create_module('forum', ['course' => $course->id, 'name' => 'Peer discussion']);
+        // Subsections are optional on Moodle 4.5 sites.
+        \core\plugininfo\mod::enable_plugin('subsection', 1);
         $sub = $g->create_module('subsection', ['course' => $course->id, 'name' => 'Case study']);
         $subsection = get_fast_modinfo($course)->get_cm($sub->cmid)->get_delegated_section_info();
         $child = $g->create_module('page', ['course' => $course->id, 'name' => 'Case notes', 'section' => $subsection->section]);
