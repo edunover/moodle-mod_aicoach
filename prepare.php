@@ -70,7 +70,7 @@ if ($action !== '' && data_submitted()) {
 $catalog = source_catalog::list_for_teacher($course->id);
 $sectionnames = [];
 foreach ($catalog as $source) {
-    $sectionnames[$source['section']] = get_section_name($course, $source['section']);
+    $sectionnames[$source['section']] ??= get_section_name($course, $source['section']);
 }
 $form = new \mod_aicoach\form\sources($url, ['cmid' => $id, 'catalog' => $catalog, 'sectionnames' => $sectionnames]);
 if ($form->is_cancelled()) {

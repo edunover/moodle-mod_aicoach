@@ -54,6 +54,7 @@ final class source_catalog {
             }
             $items[$cm->id] = [
                 'cmid' => (int) $cm->id,
+                'cm' => $cm,
                 'name' => format_string($cm->name, true, ['context' => \context_module::instance($cm->id)]),
                 'type' => $cm->modname,
                 'section' => $cm->sectionnum,
