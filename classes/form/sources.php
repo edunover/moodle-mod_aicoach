@@ -40,51 +40,135 @@ final class sources extends \moodleform {
         $mform->setType('objectives', PARAM_TEXT);
         $mform->addRule('objectives', null, 'required', null, 'client');
         $mform->addElement('static', 'sourcestatus', '', get_string('selectionhelp', 'mod_aicoach'));
-        $section = null;
+        $sections = [];
+        $delegated = [];
         foreach ($this->_customdata['catalog'] as $source) {
-            if ($section !== $source['section']) {
-                if ($section !== null) {
-                    $mform->addElement('html', '</div></details>');
-                }
-                $section = $source['section'];
-                $mform->addElement('html', \html_writer::start_tag('details', [
-                    'id' => 'aicoach-section-' . $section,
-                    'class' => 'aicoach-source-section mb-3', 'open' => 'open',
-                ]) . \html_writer::tag('summary', $this->_customdata['sectionnames'][$section])
-                    . \html_writer::start_div('pt-2'));
-            }
-            $label = $source['name'] . ' (' . get_string('modulename', 'mod_' . $source['type']) . ')';
-            if (!empty($source['stealth'])) {
-                $label .= ' — ' . get_string('sourcestealth', 'mod_aicoach');
-            }
-            if ($source['supported'] && (isset($source['files']) || isset($source['entries']))) {
-                $mform->addElement('html', \html_writer::start_tag('details', [
-                    'id' => 'aicoach-' . $source['type'] . '-' . $source['cmid'], 'class' => 'mb-3',
-                ]) . \html_writer::tag('summary', $label));
-                foreach (($source['files'] ?? $source['entries']) as $key => $path) {
-                    $name = 'sources[' . \mod_aicoach\local\source_selection::key($source['cmid'], $key) . ']';
-                    $mform->addElement('advcheckbox', $name, '', s($path));
-                    $mform->setType($name, PARAM_BOOL);
-                }
-                $mform->addElement('html', '</details>');
-            } else if ($source['supported']) {
-                $name = 'sources[' . $source['cmid'] . ']';
-                $mform->addElement('advcheckbox', $name, '', $label);
-                $mform->setType($name, PARAM_BOOL);
-            } else {
-                $reason = match ($source['type']) {
-                    'folder' => 'foldernopdfs',
-                    'glossary' => 'glossarynoentries',
-                    'resource' => 'pdfunavailable',
-                    default => 'unsupported',
-                };
-                $mform->addElement('static', 'unsupported_' . $source['cmid'], $label, get_string($reason, 'mod_aicoach'));
+            $sections[$source['section']][] = $source;
+            if ($source['type'] === 'subsection' && ($subsection = $source['cm']->get_delegated_section_info())) {
+                $delegated[$subsection->section] = true;
             }
         }
-        if ($section !== null) {
-            $mform->addElement('html', '</div></details>');
+        if ($sections) {
+            $mform->addElement('html', \html_writer::start_div('aicoach-source-tree'));
+            foreach ($sections as $number => $items) {
+                if (!isset($delegated[$number])) {
+                    $this->add_section(
+                        $number,
+                        $this->_customdata['sectionnames'][$number],
+                        !$items[0]['cm']->get_section_info()->visible,
+                        $sections
+                    );
+                }
+            }
+            $mform->addElement('html', \html_writer::end_div());
         }
         $this->add_action_buttons(true, get_string('savesources', 'mod_aicoach'));
+    }
+
+    /**
+     * Render a course section, keeping delegated subsections in their parent's activity sequence.
+     *
+     * @param int $number Section number.
+     * @param string $name Moodle-formatted section name.
+     * @param bool $hidden Whether Moodle hides the section from students.
+     * @param array $sections Course items grouped by section number.
+     * @param int $level Heading level in the course outline.
+     */
+    private function add_section(int $number, string $name, bool $hidden, array $sections, int $level = 3): void {
+        $mform = $this->_form;
+        $heading = \html_writer::span($name, 'aicoach-source-name') . self::visibility_badge($hidden, false);
+        $mform->addElement('html', \html_writer::start_tag('details', [
+            'id' => 'aicoach-section-' . $number, 'class' => 'aicoach-source-section', 'open' => 'open',
+        ]) . \html_writer::tag('summary', \html_writer::tag('h' . min($level, 6), $heading, [
+            'class' => 'aicoach-section-title' . ($hidden ? ' aicoach-source-muted' : ''),
+        ])) . \html_writer::start_div('aicoach-section-items'));
+        foreach ($sections[$number] ?? [] as $source) {
+            $cm = $source['cm'];
+            if ($source['type'] === 'subsection' && ($subsection = $cm->get_delegated_section_info())) {
+                $this->add_section(
+                    $subsection->section,
+                    $source['name'],
+                    !$cm->visible || !$subsection->visible,
+                    $sections,
+                    $level + 1
+                );
+            } else {
+                $this->add_source($source);
+            }
+        }
+        $mform->addElement('html', '</div></details>');
+    }
+
+    /**
+     * Show one course activity with its Moodle icon, current visibility and selection controls.
+     *
+     * @param array $source Teacher-visible catalogue entry.
+     */
+    private function add_source(array $source): void {
+        $mform = $this->_form;
+        $cm = $source['cm'];
+        $type = get_string('modulename', 'mod_' . $source['type']);
+        $icon = \html_writer::empty_tag('img', [
+            'class' => 'aicoach-source-icon', 'src' => $cm->get_icon_url(), 'alt' => $type, 'title' => $type,
+            'width' => 20, 'height' => 20,
+        ]);
+        $hidden = !$cm->visible;
+        $title = \html_writer::span($source['name'], 'aicoach-source-name');
+        $caption = $icon . \html_writer::span($title . self::visibility_badge($hidden, $source['stealth']), 'aicoach-source-caption');
+        $label = \html_writer::span($caption, 'aicoach-source-label' . ($hidden ? ' aicoach-source-muted' : ''));
+        if (!$source['supported']) {
+            $reason = match ($source['type']) {
+                'folder' => 'foldernopdfs',
+                'glossary' => 'glossarynoentries',
+                'resource' => 'pdfunavailable',
+                default => 'unsupported',
+            };
+            $disabled = \html_writer::empty_tag('input', ['type' => 'checkbox', 'disabled' => 'disabled']);
+            $note = \html_writer::span(get_string($reason, 'mod_aicoach'), 'aicoach-source-reason');
+            $mform->addElement('html', \html_writer::tag('label', $disabled . $label . $note, [
+                'class' => 'aicoach-source-unavailable aicoach-source-muted',
+            ]));
+            return;
+        }
+        $children = $source['files'] ?? $source['entries'] ?? null;
+        if ($children === null) {
+            $this->add_checkbox($source['cmid'], $label);
+            return;
+        }
+        $mform->addElement('html', \html_writer::start_tag('details', [
+            'id' => 'aicoach-' . $source['type'] . '-' . $source['cmid'], 'class' => 'aicoach-source-group',
+        ]) . \html_writer::tag('summary', $label) . \html_writer::start_div('aicoach-source-children'));
+        foreach ($children as $key => $name) {
+            $this->add_checkbox(\mod_aicoach\local\source_selection::key($source['cmid'], $key), s($name));
+        }
+        $mform->addElement('html', '</div></details>');
+    }
+
+    /**
+     * Register a native form control with a clickable, keyboard-accessible label.
+     *
+     * @param int|string $key Selection key accepted by the source service.
+     * @param string $label Formatted label.
+     */
+    private function add_checkbox(int|string $key, string $label): void {
+        $name = 'sources[' . $key . ']';
+        $this->_form->addElement('advcheckbox', $name, $label);
+        $this->_form->setType($name, PARAM_BOOL);
+    }
+
+    /**
+     * Expose Moodle visibility in text beside a section or activity name.
+     *
+     * @param bool $hidden Hidden from students.
+     * @param bool $stealth Available through a direct link.
+     * @return string Visibility badge or an empty string.
+     */
+    private static function visibility_badge(bool $hidden, bool $stealth): string {
+        if (!$hidden && !$stealth) {
+            return '';
+        }
+        $status = $hidden ? get_string('hiddenfromstudents') : get_string('sourcestealth', 'mod_aicoach');
+        return ' ' . \html_writer::span($status, 'aicoach-visibility-badge');
     }
 
     /**

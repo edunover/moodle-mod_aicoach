@@ -86,6 +86,57 @@ final class sources_form_test extends \advanced_testcase {
     }
 
     /**
+     * Follow the course sequence, use each module's real icon and expose visibility in its label.
+     */
+    public function test_course_outline_and_visibility_badges(): void {
+        global $DB;
+        [$custom, $pageid] = $this->fixture();
+        $page = get_coursemodule_from_id('page', $pageid);
+        $course = get_course($page->course);
+        $g = $this->getDataGenerator();
+        $topic = $g->create_course_section(['course' => $course->id, 'section' => 1]);
+        $book = $g->create_module('book', ['course' => $course->id, 'name' => 'Hidden book', 'visible' => 0, 'section' => 1]);
+        $forum = $g->create_module('forum', ['course' => $course->id, 'name' => 'Peer discussion']);
+        $sub = $g->create_module('subsection', ['course' => $course->id, 'name' => 'Case study']);
+        $subsection = get_fast_modinfo($course)->get_cm($sub->cmid)->get_delegated_section_info();
+        $child = $g->create_module('page', ['course' => $course->id, 'name' => 'Case notes', 'section' => $subsection->section]);
+        $last = $g->create_module('page', ['course' => $course->id, 'name' => 'Final reading']);
+        $DB->set_field('course_sections', 'visible', 0, ['id' => $topic->id]);
+        rebuild_course_cache($course->id, true);
+        $custom['catalog'] = \mod_aicoach\local\source_catalog::list_for_teacher($course->id);
+        $custom['sectionnames'][1] = 'Hidden topic';
+        $form = new \mod_aicoach\form\sources(null, $custom);
+        $form->set_data(['sources' => [$child->cmid => 1]]);
+        $dom = new \DOMDocument();
+        $dom->loadHTML($form->render(), LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+        $xpath = new \DOMXPath($dom);
+        $section = '//details[@id="aicoach-section-0"]';
+        $labels = $xpath->query($section . '//input[@type="checkbox" and @name]');
+        $this->assertSame(
+            ['sources[' . $pageid . ']', 'sources[' . $child->cmid . ']', 'sources[' . $last->cmid . ']'],
+            array_map(static fn($node) => $node->getAttribute('name'), iterator_to_array($labels))
+        );
+        $childbox = $labels->item(1);
+        $this->assertTrue($childbox->hasAttribute('checked'));
+        $parent = $xpath->query('ancestor::details[1]', $childbox)->item(0);
+        $this->assertSame('aicoach-section-' . $subsection->section, $parent->getAttribute('id'));
+        $this->assertSame(1, $xpath->query('//details[@id="aicoach-section-' . $subsection->section . '"]')->length);
+        $label = $xpath->query('//label[@for="' . $childbox->getAttribute('id') . '"]')->item(0);
+        $this->assertStringContainsString('Case notes', $label->textContent);
+        $icon = $xpath->query('.//img', $label)->item(0);
+        $this->assertSame(get_fast_modinfo($course)->get_cm($child->cmid)->get_icon_url()->out(false), $icon->getAttribute('src'));
+        $this->assertSame(get_string('modulename', 'mod_page'), $icon->getAttribute('alt'));
+        $heading = $xpath->query('//details[@id="aicoach-section-1"]/summary')->item(0);
+        $this->assertStringContainsString(get_string('hiddenfromstudents'), $heading->textContent);
+        $bookbox = $xpath->query('//input[@type="checkbox" and @name="sources[' . $book->cmid . ']"]')->item(0);
+        $booklabel = $xpath->query('//label[@for="' . $bookbox->getAttribute('id') . '"]')->item(0);
+        $this->assertStringContainsString(get_string('hiddenfromstudents'), $booklabel->textContent);
+        $unsupported = $xpath->query($section . '//label[input[@disabled] and contains(., "Peer discussion")]')->item(0);
+        $this->assertStringContainsString(get_string('unsupported', 'mod_aicoach'), $unsupported->textContent);
+        $this->assertSame(0, $xpath->query('//input[@name="sources[' . $forum->cmid . ']"]')->length);
+    }
+
+    /**
      * No source selection must produce a form error.
      */
     public function test_empty_selection(): void {

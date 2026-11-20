@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.4.7-dev` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.4.8-dev` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et parcours socratique avec progression constante, croissante ou adaptative. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -25,7 +25,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Logo SVG au trait fin : robot simplifié dans une bulle de dialogue, dans le sélecteur d’activités et le chat ; visage et fond transparents pour rester lisibles après recoloration par Moodle.
 - Structure d'activité Moodle, table de configuration, capacités et interfaces FR/NL/EN.
 - Paramètres : tentatives, nombre de questions, difficulté, trois progressions actives (constante, du facile au difficile, adaptative), mode et durée de conservation. Les objectifs sont saisis dans la préparation des sources.
-- Sélection persistante des Pages, Livres, Zones texte et média, entrées approuvées de Glossaire, Fichiers PDF, DOCX ou PPTX et PDF choisis individuellement dans les Dossiers, avec sections imbriquées dans le panneau de préparation.
+- Sélection persistante des Pages, Livres, Zones texte et média, entrées approuvées de Glossaire, Fichiers PDF, DOCX ou PPTX et PDF choisis individuellement dans les Dossiers, avec les icônes natives de Moodle et les états de visibilité. Les sections et sous-sections suivent l’ordre du cours.
 - Panneaux repliables de prévisualisation des sources et de la question, avec références aux Pages, aux Zones texte et média, aux entrées du Glossaire, aux documents Word, aux diapositives, aux chapitres et aux pages des PDF.
 - Une question IA de prévisualisation, ses éléments de réponse et une citation vérifiée dans la source.
 - Vérification des droits, refus des sources modifiées depuis la prévisualisation, protection contre les doubles soumissions et consentement IA natif.

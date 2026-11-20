@@ -3,14 +3,160 @@
     overflow-wrap: anywhere;
 }
 
-.aicoach-source-section > summary,
 .aicoach-panel > summary {
     cursor: pointer;
     padding: .5rem;
     border-bottom: 1px solid #dee2e6;
 }
-.aicoach-source-section {
-    margin-left: 1rem;
+/* Course outline inside the preparation form. */
+.aicoach-source-tree {
+    --aicoach-line: var(--bs-border-color, #d9dce0);
+    --aicoach-muted: var(--bs-secondary-color, #545b62);
+    border: 1px solid var(--aicoach-line);
+    border-radius: .5rem;
+    padding: clamp(.75rem, 2vw, 1.25rem);
+    margin-block: .75rem 1rem;
+}
+.aicoach-source-section + .aicoach-source-section {
+    margin-block-start: 1rem;
+}
+.aicoach-source-section > summary,
+.aicoach-source-group > summary {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    cursor: pointer;
+    list-style: none;
+    border-radius: .25rem;
+}
+.aicoach-source-tree summary::-webkit-details-marker {
+    display: none;
+}
+.aicoach-source-tree summary:focus-visible,
+.aicoach-source-tree input:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+.aicoach-section-title {
+    margin: 0;
+    padding-block: .35rem;
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 1.4;
+}
+.aicoach-source-section > summary::after,
+.aicoach-source-group > summary::before {
+    content: "";
+    flex: 0 0 auto;
+    width: .48rem;
+    height: .48rem;
+    border-inline-end: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+}
+.aicoach-source-section > summary::after {
+    margin-inline: auto .3rem;
+}
+.aicoach-source-group > summary::before {
+    margin-inline: .15rem .18rem;
+}
+[dir="rtl"] .aicoach-source-tree details:not([open]) > summary::after,
+[dir="rtl"] .aicoach-source-tree details:not([open]) > summary::before {
+    transform: rotate(45deg);
+}
+.aicoach-source-section[open] > summary::after,
+.aicoach-source-group[open] > summary::before {
+    transform: rotate(45deg);
+}
+.aicoach-section-items > .aicoach-source-section,
+.aicoach-source-children {
+    margin-inline-start: 1.55rem;
+    padding-inline-start: .7rem;
+    border-inline-start: 1px solid var(--aicoach-line);
+}
+.aicoach-source-tree .fitem {
+    margin: 0 !important;
+}
+.aicoach-source-tree .fitem > .col-form-label {
+    display: none;
+}
+.aicoach-source-tree .fitem > .checkbox {
+    flex: 1 1 100%;
+    max-width: 100%;
+    padding: 0;
+}
+.aicoach-source-tree .form-check,
+.aicoach-source-group > summary,
+.aicoach-source-unavailable {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-height: 2.15rem;
+    padding: .22rem 0;
+    margin: 0;
+}
+.aicoach-source-tree input[type="checkbox"] {
+    position: static;
+    float: none;
+    flex: 0 0 auto;
+    margin: 0;
+    width: 1rem;
+    height: 1rem;
+}
+.aicoach-source-tree .form-check label {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.aicoach-source-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    min-width: 0;
+    max-width: 100%;
+    vertical-align: middle;
+}
+.aicoach-source-icon {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    object-fit: contain;
+}
+.aicoach-source-name,
+.aicoach-source-caption {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.aicoach-source-muted,
+.aicoach-source-reason {
+    color: var(--aicoach-muted);
+}
+.aicoach-visibility-badge {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: middle;
+    margin-inline-start: .2rem;
+    padding: .12rem .45rem;
+    border-radius: .75rem;
+    background: var(--bs-secondary-bg, #e9ecef);
+    color: var(--bs-body-color, #343a40);
+    font-size: .77rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.aicoach-source-unavailable {
+    flex-wrap: wrap;
+    column-gap: .6rem;
+    row-gap: 0;
+}
+.aicoach-source-unavailable .aicoach-source-label {
+    max-width: calc(100% - 1.6rem);
+}
+.aicoach-source-reason {
+    font-size: .875rem;
+    overflow-wrap: anywhere;
 }
 
 /* Familiar messaging layout, scoped to the learner conversation. */
