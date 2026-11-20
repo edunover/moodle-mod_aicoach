@@ -124,7 +124,8 @@ final class sources_form_test extends \advanced_testcase {
         $label = $xpath->query('//label[@for="' . $childbox->getAttribute('id') . '"]')->item(0);
         $this->assertStringContainsString('Case notes', $label->textContent);
         $icon = $xpath->query('.//img', $label)->item(0);
-        $this->assertSame(get_fast_modinfo($course)->get_cm($child->cmid)->get_icon_url()->out(false), $icon->getAttribute('src'));
+        $expectedicon = get_fast_modinfo($course)->get_cm($child->cmid)->get_icon_url()->out(false);
+        $this->assertSame($expectedicon, $icon->getAttribute('src'));
         $this->assertSame(get_string('modulename', 'mod_page'), $icon->getAttribute('alt'));
         $heading = $xpath->query('//details[@id="aicoach-section-1"]/summary')->item(0);
         $this->assertStringContainsString(get_string('hiddenfromstudents'), $heading->textContent);

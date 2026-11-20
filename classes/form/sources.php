@@ -114,8 +114,7 @@ final class sources extends \moodleform {
         ]);
         $hidden = !$cm->visible;
         $title = \html_writer::span($source['name'], 'aicoach-source-name');
-        $caption = $icon . \html_writer::span($title . self::visibility_badge($hidden, $source['stealth']), 'aicoach-source-caption');
-        $label = \html_writer::span($caption, 'aicoach-source-label' . ($hidden ? ' aicoach-source-muted' : ''));
+        $caption = $title . self::visibility_badge($hidden, $source['stealth']);
         if (!$source['supported']) {
             $reason = match ($source['type']) {
                 'folder' => 'foldernopdfs',
@@ -123,10 +122,15 @@ final class sources extends \moodleform {
                 'resource' => 'pdfunavailable',
                 default => 'unsupported',
             };
+            $caption .= ' ' . \html_writer::span(get_string($reason, 'mod_aicoach'), 'aicoach-source-reason');
+        }
+        $caption = $icon . \html_writer::span($caption, 'aicoach-source-caption');
+        $muted = $hidden || !$source['supported'];
+        $label = \html_writer::span($caption, 'aicoach-source-label' . ($muted ? ' aicoach-source-muted' : ''));
+        if (!$source['supported']) {
             $disabled = \html_writer::empty_tag('input', ['type' => 'checkbox', 'disabled' => 'disabled']);
-            $note = \html_writer::span(get_string($reason, 'mod_aicoach'), 'aicoach-source-reason');
-            $mform->addElement('html', \html_writer::tag('label', $disabled . $label . $note, [
-                'class' => 'aicoach-source-unavailable aicoach-source-muted',
+            $mform->addElement('html', \html_writer::tag('label', $disabled . $label, [
+                'class' => 'aicoach-source-unavailable',
             ]));
             return;
         }
