@@ -122,7 +122,8 @@ final class sources extends \moodleform {
                 'resource' => 'pdfunavailable',
                 default => 'unsupported',
             };
-            $caption .= ' ' . \html_writer::span(get_string($reason, 'mod_aicoach'), 'aicoach-source-reason');
+            $reasonclass = $reason === 'unsupported' ? 'aicoach-source-badge aicoach-unsupported-badge' : 'aicoach-source-reason';
+            $caption .= ' ' . \html_writer::span(get_string($reason, 'mod_aicoach'), $reasonclass);
         }
         $caption = $icon . \html_writer::span($caption, 'aicoach-source-caption');
         $muted = $hidden || !$source['supported'];
@@ -172,7 +173,7 @@ final class sources extends \moodleform {
             return '';
         }
         $status = $hidden ? get_string('hiddenfromstudents') : get_string('sourcestealth', 'mod_aicoach');
-        return ' ' . \html_writer::span($status, 'aicoach-visibility-badge');
+        return ' ' . \html_writer::span($status, 'aicoach-source-badge');
     }
 
     /**
