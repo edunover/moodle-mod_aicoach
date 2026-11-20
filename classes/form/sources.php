@@ -145,6 +145,7 @@ final class sources extends \moodleform {
             'id' => 'aicoach-' . $source['type'] . '-' . $source['cmid'], 'class' => 'aicoach-source-group',
         ]) . \html_writer::tag('summary', $label) . \html_writer::start_div('aicoach-source-children'));
         if (isset($source['records'])) {
+            $this->start_selection_group(get_string('selectall'));
             foreach ($source['records'] as $recordid => $fields) {
                 $mform->addElement('html', \html_writer::start_tag('details', [
                     'id' => 'aicoach-data-' . $source['cmid'] . '-record-' . $recordid,
@@ -152,6 +153,7 @@ final class sources extends \moodleform {
                 $this->add_items($source['cmid'], $fields, 'selectrecordfields');
                 $mform->addElement('html', '</details>');
             }
+            $mform->addElement('html', '</div>');
         } else {
             $bulklabel = match ($source['type']) {
                 'folder' => 'selectfolderpdfs',
@@ -174,13 +176,7 @@ final class sources extends \moodleform {
     private function add_items(int $cmid, array $items, ?string $bulklabel): void {
         $mform = $this->_form;
         if ($bulklabel !== null) {
-            $toggleid = \html_writer::random_id('aicoach-select-all-');
-            $toggle = \html_writer::empty_tag('input', [
-                'type' => 'checkbox', 'id' => $toggleid, 'class' => 'form-check-input', 'data-aicoach-select-all' => '',
-            ]);
-            $label = \html_writer::tag('label', s(get_string($bulklabel, 'mod_aicoach')), ['for' => $toggleid]);
-            $mform->addElement('html', \html_writer::start_tag('div', ['data-aicoach-selection-group' => ''])
-                . \html_writer::tag('div', $toggle . $label, ['class' => 'form-check', 'hidden' => 'hidden']));
+            $this->start_selection_group(get_string($bulklabel, 'mod_aicoach'));
         }
         foreach ($items as $key => $name) {
             $this->add_checkbox(\mod_aicoach\local\source_selection::key($cmid, $key), s($name));
@@ -188,6 +184,21 @@ final class sources extends \moodleform {
         if ($bulklabel !== null) {
             $mform->addElement('html', '</div>');
         }
+    }
+
+    /**
+     * Open a selection group with a toggle that applies to all enabled fields below it.
+     *
+     * @param string $caption Localised toggle label.
+     */
+    private function start_selection_group(string $caption): void {
+        $toggleid = \html_writer::random_id('aicoach-select-all-');
+        $toggle = \html_writer::empty_tag('input', [
+            'type' => 'checkbox', 'id' => $toggleid, 'class' => 'form-check-input', 'data-aicoach-select-all' => '',
+        ]);
+        $label = \html_writer::tag('label', s($caption), ['for' => $toggleid]);
+        $this->_form->addElement('html', \html_writer::start_tag('div', ['data-aicoach-selection-group' => ''])
+            . \html_writer::tag('div', $toggle . $label, ['class' => 'form-check', 'hidden' => 'hidden']));
     }
 
     /**
@@ -226,7 +237,8 @@ final class sources extends \moodleform {
      */
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
-        $count = count(array_filter($data['sources'] ?? []));
+        $keys = array_keys(array_filter($data['sources'] ?? []));
+        $count = count(\mod_aicoach\local\source_selection::group_keys($keys));
         if (!$count) {
             $errors['sourcestatus'] = get_string('selectsources', 'mod_aicoach');
         } else if ($count > \mod_aicoach\local\source_selection::MAX_SOURCES) {

@@ -87,6 +87,14 @@ final class activity_source_test extends \advanced_testcase {
         $label = $xpath->query($lessonrow . '//label[@for="' . $toggle->getAttribute('id') . '"]')->item(0);
         $this->assertSame(get_string('selectlessonpages', 'mod_aicoach'), $label->textContent);
         $this->assertSame(1, $xpath->query($lessonrow . '//input[@type="checkbox" and @name]')->length);
+        $dbrow = '//details[@id="aicoach-data-' . $data->cmid . '"]';
+        $master = $xpath->query($dbrow . '//input[@data-aicoach-select-all and not(@name)]')->item(0);
+        $this->assertNotNull($master);
+        $this->assertSame(1, $xpath->query('ancestor::details[1][@id="aicoach-data-' . $data->cmid . '"]', $master)->length);
+        $firstrecord = $xpath->query('following::details[1]', $master)->item(0);
+        $this->assertSame('aicoach-data-' . $data->cmid . '-record-' . $rid, $firstrecord->getAttribute('id'));
+        $label = $xpath->query($dbrow . '//label[@for="' . $master->getAttribute('id') . '"]')->item(0);
+        $this->assertSame(get_string('selectall'), $label->textContent);
         $row = '//details[@id="aicoach-data-' . $data->cmid . '-record-' . $rid . '"]';
         $this->assertSame(1, $xpath->query($row . '//input[@data-aicoach-select-all and not(@name)]')->length);
         $this->assertSame(2, $xpath->query($row . '//input[@type="checkbox" and @name]')->length);
@@ -113,6 +121,59 @@ final class activity_source_test extends \advanced_testcase {
         $this->assert_unavailable($course->id, $keys[2]);
         $DB->set_field('lesson', 'available', time() + DAYSECS, ['id' => $lesson->id]);
         $this->assert_unavailable($course->id, $keys[0]);
+    }
+
+    /**
+     * Submit ten five-field records, then verify saved cells, citations and independent deselection.
+     */
+    public function test_select_all_fifty_database_fields(): void {
+        global $PAGE;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $g = $this->getDataGenerator();
+        $course = $g->create_course();
+        $coach = $g->create_module('aicoach', ['course' => $course->id]);
+        $data = $g->create_module('data', ['course' => $course->id]);
+        $dg = $g->get_plugin_generator('mod_data');
+        $fields = [];
+        foreach (['Feature', 'Type', 'Description', 'Example', 'Tip'] as $name) {
+            $fieldid = $dg->create_field((object) ['type' => 'text', 'name' => $name], $data)->field->id;
+            $fields[$fieldid] = $name;
+        }
+        $expected = [];
+        for ($i = 1; $i <= 10; $i++) {
+            $values = array_map(static fn($name) => "$name $i", $fields);
+            $dg->create_entry($data, $values);
+            array_push($expected, ...array_values($values));
+        }
+        $catalog = source_catalog::list_for_teacher($course->id);
+        $keys = array_map(
+            static fn($key) => source_selection::key($data->cmid, $key),
+            array_keys($catalog[$data->cmid]['entries'])
+        );
+        $this->assertCount(50, $keys);
+        $this->assertCount(1, source_selection::group_keys($keys));
+        $PAGE->set_context(\context_module::instance($coach->cmid));
+        $PAGE->set_url('/mod/aicoach/prepare.php', ['id' => $coach->cmid]);
+        \mod_aicoach\form\sources::mock_submit([
+            'id' => $coach->cmid, 'objectives' => 'Read the records.', 'sources' => array_fill_keys($keys, 1),
+        ]);
+        $form = new \mod_aicoach\form\sources(null, [
+            'cmid' => $coach->cmid, 'catalog' => $catalog, 'sectionnames' => [0 => 'General'],
+        ]);
+        $submitted = $form->get_data();
+        $this->assertNotNull($submitted);
+        source_selection::save($coach->cmid, array_keys(array_filter($submitted->sources)), $submitted->objectives);
+        $this->assertEqualsCanonicalizing($keys, source_selection::selected($coach->cmid));
+        $dg->create_entry($data, $fields);
+        $passages = question_preview::snapshot($coach->cmid)['passages'];
+        $this->assertEqualsCanonicalizing($expected, array_column($passages, 'text'));
+        $removed = array_pop($keys);
+        source_selection::save($coach->cmid, $keys, $submitted->objectives);
+        $remaining = question_preview::snapshot($coach->cmid)['passages'];
+        [, $itemkey] = source_selection::decode($removed);
+        $this->assertCount(49, $remaining);
+        $this->assertArrayNotHasKey('cm' . $data->cmid . $itemkey, $remaining);
     }
 
     /**

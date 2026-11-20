@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.4.9-dev.2` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.4.9-dev.3` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et parcours socratique avec progression constante, croissante ou adaptative. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -223,7 +223,9 @@ Dans **Préparer les sources**, dépliez l’activité et cochez les éléments 
 | Wiki | Une page du wiki. Les droits du lecteur sur le wiki individuel ou de groupe s’appliquent à chaque lecture. | Version actuelle de la page |
 | Base de données | Un champ Texte ou Zone de texte d’une fiche précise. Si l’approbation est activée, seules les fiches approuvées sont proposées. | Fiche et nom du champ |
 
-La case de sélection groupée porte sur les champs textuels d’une seule fiche, les PDF d’un Dossier, les entrées approuvées d’un Glossaire ou les pages de contenu d’une Leçon. Chaque élément peut ensuite être coché ou décoché individuellement. La limite existante de 20 éléments cochés s’applique aussi à ces sélections.
+Dans une Base de données, **Tout sélectionner** coche les champs textuels de toutes les fiches disponibles, même repliées. On peut ensuite décocher une fiche entière ou un champ précis. La sélection enregistrée porte sur les champs présents au moment du choix. Les champs cochés dans une même Base de données comptent ensemble pour une source sur les 20 autorisées.
+
+La sélection groupée est aussi disponible pour les PDF d’un Dossier, les entrées d’un Glossaire et les pages de contenu d’une Leçon. Dans ces activités, chaque élément coché compte individuellement.
 
 Une leçon protégée exige que l’apprenant ait déjà saisi le mot de passe dans Moodle. Une leçon chronométrée nécessite une tentative active. Pour une base de données, les dates de consultation, les groupes et le seuil de fiches à déposer avant de consulter celles des autres s’appliquent.
 

@@ -284,13 +284,15 @@ final class backup_restore_test extends \advanced_testcase {
         $data = $g->create_module('data', $args);
         $dg = $g->get_plugin_generator('mod_data');
         $field = $dg->create_field((object) ['type' => 'text', 'name' => 'Definition'], $data)->field->id;
-        $entry = $dg->create_entry($data, [$field => 'Example definition']);
-        $cell = $DB->get_field('data_content', 'id', ['recordid' => $entry, 'fieldid' => $field], MUST_EXIST);
         $keys = [
             source_selection::key($lesson->cmid, 'l' . $lp->id),
             source_selection::key($wiki->cmid, 'w' . $wp->id),
-            source_selection::key($data->cmid, 'd' . $cell),
         ];
+        for ($i = 1; $i <= 21; $i++) {
+            $entry = $dg->create_entry($data, [$field => 'Definition ' . $i]);
+            $cell = $DB->get_field('data_content', 'id', ['recordid' => $entry, 'fieldid' => $field], MUST_EXIST);
+            $keys[] = source_selection::key($data->cmid, 'd' . $cell);
+        }
         source_selection::save($coach->cmid, $keys, 'Explain these examples.');
         $before = question_preview::snapshot($coach->cmid)['passages'];
         [, $copy] = $this->roundtrip($course, $coach);

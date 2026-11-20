@@ -29,24 +29,40 @@
         if (!root) {
             return;
         }
-        root.querySelectorAll('[data-aicoach-selection-group]').forEach(group => {
-            const toggle = group.querySelector('[data-aicoach-select-all]');
-            const items = Array.from(group.querySelectorAll('input[type="checkbox"][name^="sources["]:enabled'));
-            const sync = () => {
-                const count = items.filter(item => item.checked).length;
-                toggle.checked = count > 0 && count === items.length;
-                toggle.indeterminate = count > 0 && count < items.length;
-            };
-            group.addEventListener('change', event => {
-                if (event.target === toggle) {
-                    items.forEach(item => { item.checked = toggle.checked; });
-                }
-                sync();
-            });
-            toggle.parentElement.hidden = false;
-            sync();
-            window.addEventListener('pageshow', sync);
+        const groupSelector = '[data-aicoach-selection-group]';
+        const toggleSelector = '[data-aicoach-select-all]';
+        const fieldSelector = 'input[type="checkbox"][name^="sources["]:enabled';
+        const groups = Array.from(root.querySelectorAll(groupSelector), element => ({
+            element,
+            toggle: element.querySelector(toggleSelector),
+            fields: Array.from(element.querySelectorAll(fieldSelector))
+        }));
+        const sync = ({toggle, fields}) => {
+            const checked = fields.filter(field => field.checked).length;
+            toggle.checked = checked > 0 && checked === fields.length;
+            toggle.indeterminate = checked > 0 && checked < fields.length;
+        };
+        groups.forEach(group => {
+            group.toggle.parentElement.hidden = false;
+            sync(group);
         });
+        root.addEventListener('change', event => {
+            const owner = event.target.closest(groupSelector);
+            if (!owner) {
+                return;
+            }
+            const bulk = event.target.matches(toggleSelector);
+            if (bulk) {
+                const group = groups.find(item => item.element === owner);
+                group.fields.forEach(field => { field.checked = group.toggle.checked; });
+            }
+            groups.forEach(group => {
+                if (group.element.contains(owner) || (bulk && owner.contains(group.element))) {
+                    sync(group);
+                }
+            });
+        });
+        window.addEventListener('pageshow', () => groups.forEach(sync));
         const key = location.pathname + ':' + root.dataset.stateKey;
         const main = document.getElementById('id_objectivesheadercontainer');
         const header = root.querySelector('#id_objectivesheader .fheader');

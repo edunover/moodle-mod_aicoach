@@ -60,6 +60,27 @@ final class source_selection {
     }
 
     /**
+     * Group cells of a Database activity into one source while preserving explicit child selections.
+     *
+     * @param array $keys Submitted or stored selection keys.
+     * @return array Each group contains a course module ID and its selected item keys.
+     */
+    public static function group_keys(array $keys): array {
+        $groups = [];
+        foreach ($keys as $key) {
+            [$cmid, $item] = self::decode($key);
+            if (preg_match('/^d[1-9][0-9]{0,18}$/D', $item)) {
+                $group = 'data' . $cmid;
+                $groups[$group] ??= [$cmid, []];
+                $groups[$group][1][] = $item;
+            } else {
+                $groups[] = [$cmid, [$item]];
+            }
+        }
+        return $groups;
+    }
+
+    /**
      * Load the current activity and enforce teacher access.
      *
      * @param int $cmid Coach course module ID.
@@ -118,17 +139,18 @@ final class source_selection {
         if ($objectives === '' || strlen($objectives) > 4000) {
             throw new \moodle_exception('invalidobjectives', 'mod_aicoach');
         }
-        if (count($ids) > self::MAX_SOURCES) {
+        if (count(self::group_keys($ids)) > self::MAX_SOURCES) {
             throw new \moodle_exception('toomanysources', 'mod_aicoach');
         }
         $catalog = source_catalog::list_for_teacher($activity->course);
         $valid = [];
+        $modules = [];
         foreach ($ids as $key) {
             [$id, $filekey] = self::decode($key);
             if (empty($catalog[$id]['supported'])) {
                 throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
             }
-            $cm = source_material::readable_module($activity->course, $id);
+            $cm = $modules[$id] ??= source_material::readable_module($activity->course, $id);
             $selectable = match ($cm->modname) {
                 'folder' => isset($catalog[$id]['files'][$filekey]),
                 'glossary', 'lesson', 'wiki', 'data' => isset($catalog[$id]['entries'][$filekey]),

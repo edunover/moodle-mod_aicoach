@@ -396,7 +396,8 @@ $string['savesources'] = 'Enregistrer et prévisualiser la source d’informatio
 $string['scaffoldnotice'] = 'Préparez les sources et les objectifs, puis ouvrez le dialogue socratique. La progression peut être constante, du facile au difficile ou adaptative.';
 $string['selectfolderpdfs'] = 'Sélectionner tous les PDF de ce dossier';
 $string['selectglossaryentries'] = 'Sélectionner toutes les entrées de ce glossaire';
-$string['selectionhelp'] = 'Sélectionnez jusqu’à 20 sources. Chaque case cochée compte pour une source. Les '
+$string['selectionhelp'] = 'Sélectionnez jusqu’à 20 sources. Les champs cochés dans une même Base de données comptent '
+    . 'ensemble pour une source. Chaque autre élément coché compte individuellement. Les '
     . 'ressources Fichier acceptent les PDF, DOCX et PPTX. Un PDF est limité à 5 Mio et 100 '
     . 'pages. Un PDF scanné nécessite un traitement OCR.';
 $string['selectlessonpages'] = 'Sélectionner toutes les pages de contenu de cette leçon';

@@ -147,7 +147,7 @@ final class source_restore {
             $DB->insert_record('aicoach_sources', $row);
         }
         // A pending coach may only be reopened through the authorised source-selection form.
-        $review = $missing || count($selected) > source_selection::MAX_SOURCES;
+        $review = $missing || count(source_selection::group_keys(array_keys($selected))) > source_selection::MAX_SOURCES;
         $DB->set_field('aicoach', 'restorepending', $review ? json_encode(['missing' => $missing]) : null, ['id' => $activityid]);
         $transaction->allow_commit();
     }

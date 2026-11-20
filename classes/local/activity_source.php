@@ -68,10 +68,56 @@ final class activity_source {
         if (!isset($items[$id])) {
             throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
         }
-        $item = $items[$id];
+        $passage = self::format_passage($cm, $items[$id]);
+        if ($passage === null) {
+            throw new \moodle_exception('emptysource', 'mod_aicoach');
+        }
+        return $passage;
+    }
+
+    /**
+     * Read only explicitly selected cells, in bounded batches and in the original citation order.
+     *
+     * @param \cm_info $cm Authorised Database activity.
+     * @param array $keys Selected cell keys in this activity.
+     * @return \Generator Nonempty passages by cell key.
+     */
+    public static function database_passages(\cm_info $cm, array $keys): \Generator {
+        if ($cm->modname !== 'data' || !has_capability(source_catalog::VIEW_CAPABILITIES['data'], $cm->context)) {
+            throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
+        }
+        foreach (array_chunk(array_unique($keys), 32) as $batch) {
+            $ids = [];
+            foreach ($batch as $key) {
+                if (!preg_match('/^d([1-9][0-9]{0,18})$/D', $key, $match)) {
+                    throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
+                }
+                $ids[$key] = (int) $match[1];
+            }
+            $items = self::database($cm, array_values($ids));
+            foreach ($ids as $key => $id) {
+                if (!isset($items[$id])) {
+                    throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
+                }
+                $passage = self::format_passage($cm, $items[$id]);
+                if ($passage !== null) {
+                    yield $key => $passage;
+                }
+            }
+        }
+    }
+
+    /**
+     * Convert an authorised item into a cited passage when its field contains readable text.
+     *
+     * @param \cm_info $cm Source module.
+     * @param array $item Authorised source item.
+     * @return array|null Plain text and citation, or null for an empty field.
+     */
+    private static function format_passage(\cm_info $cm, array $item): ?array {
         $text = source_material::plain_text($item['content'], $item['format'], $cm->context, false);
         if ($text === '') {
-            throw new \moodle_exception('emptysource', 'mod_aicoach');
+            return null;
         }
         return [
             'title' => trim(html_to_text($cm->name, 0)) . ' — ' . $item['title'],
@@ -93,7 +139,7 @@ final class activity_source {
         return match ($cm->modname) {
             'lesson' => self::lesson($cm, $id),
             'wiki' => self::wiki($cm, $id),
-            'data' => self::database($cm, $id),
+            'data' => self::database($cm, $id === null ? null : [$id]),
         };
     }
 
@@ -203,10 +249,10 @@ final class activity_source {
      * Read only text and textarea cells of accessible entries. Each cell is selected independently.
      *
      * @param \cm_info $cm Database module.
-     * @param int|null $id Selected data_content ID.
+     * @param array|null $ids Selected data_content IDs, or null to list available labels.
      * @return array Readable text fields by cell ID.
      */
-    private static function database(\cm_info $cm, ?int $id): array {
+    private static function database(\cm_info $cm, ?array $ids): array {
         global $CFG, $DB, $USER;
         require_once($CFG->dirroot . '/mod/data/lib.php');
         require_once($CFG->dirroot . '/mod/data/locallib.php');
@@ -217,7 +263,7 @@ final class activity_source {
             return [];
         }
         $needsentries = $data->requiredentriestoview && data_get_entries_left_to_view($data, data_numentries($data), $manage);
-        $columns = $id === null ? '' : ', c.content, c.content1';
+        $columns = $ids === null ? '' : ', c.content, c.content1';
         $sql = "SELECT c.id, r.id AS recordid, r.userid, r.groupid, r.timemodified, f.name, f.type $columns
                   FROM {data_records} r
                   JOIN {data_content} c ON c.recordid = r.id
@@ -231,9 +277,10 @@ final class activity_source {
             $sql .= " AND r.userid = ?";
             $params[] = $USER->id;
         }
-        if ($id !== null) {
-            $sql .= " AND c.id = ?";
-            $params[] = $id;
+        if ($ids !== null) {
+            [$insql, $cellparams] = $DB->get_in_or_equal($ids);
+            $sql .= " AND c.id $insql";
+            $params = array_merge($params, $cellparams);
         }
         $items = [];
         $groups = [0 => true];
@@ -244,8 +291,8 @@ final class activity_source {
             }
             $title = get_string('sourcerecord', 'mod_aicoach', $cell->recordid) . ' — ' . $cell->name;
             $items[$cell->id] = ['title' => $title, 'recordid' => $cell->recordid, 'fieldname' => $cell->name];
-            if ($id !== null) {
-                $items[$id] += [
+            if ($ids !== null) {
+                $items[$cell->id] += [
                     'content' => (string) $cell->content,
                     'format' => $cell->type === 'textarea' ? (int) $cell->content1 : FORMAT_PLAIN,
                     'url' => new \moodle_url('/mod/data/view.php', ['d' => $data->id, 'rid' => $cell->recordid]),

@@ -61,15 +61,16 @@ final class source_material {
         if (!$ids) {
             throw new \moodle_exception('selectsources', 'mod_aicoach');
         }
-        if (count($ids) > source_selection::MAX_SOURCES) {
+        sort($ids, SORT_NATURAL);
+        $groups = source_selection::group_keys($ids);
+        if (count($groups) > source_selection::MAX_SOURCES) {
             throw new \moodle_exception('toomanysources', 'mod_aicoach');
         }
-        sort($ids, SORT_NATURAL);
         $passages = [];
         $folders = [];
         $bytes = 2;
-        foreach (array_unique($ids) as $key) {
-            [$id, $filekey] = source_selection::decode($key);
+        foreach (array_unique($groups, SORT_REGULAR) as [$id, $filekeys]) {
+            $filekey = $filekeys[0];
             $cm = self::readable_module($courseid, (int) $id);
             $haschildren = in_array($cm->modname, ['folder', 'glossary'], true) || isset(activity_source::TYPES[$cm->modname]);
             if ($haschildren !== ($filekey !== source_selection::WHOLE_MODULE)) {
@@ -90,6 +91,10 @@ final class source_material {
                     self::append($passages, $bytes, 'cm' . $id, [
                         'title' => $name, 'text' => $text, 'url' => $url->out(false),
                     ]);
+                }
+            } else if ($cm->modname === 'data') {
+                foreach (activity_source::database_passages($cm, $filekeys) as $key => $passage) {
+                    self::append($passages, $bytes, 'cm' . $id . $key, $passage);
                 }
             } else if (isset(activity_source::TYPES[$cm->modname])) {
                 self::append($passages, $bytes, 'cm' . $id . $filekey, activity_source::passage($cm, $filekey));
