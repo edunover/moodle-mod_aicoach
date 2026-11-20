@@ -4,16 +4,19 @@ const path = require('node:path');
 test('bulk choice is scoped, keyboard accessible and reflects saved and partial selections', async ({page}) => {
     const group = (id, saved) => `
         <div data-aicoach-selection-group id="${id}">
-            <label hidden><input type="checkbox" data-aicoach-select-all> All</label>
+            <div class="form-check" hidden>
+                <input type="checkbox" id="all-${id}" class="form-check-input" data-aicoach-select-all>
+                <label for="all-${id}">All</label>
+            </div>
             <input type="checkbox" name="sources[${id}1]" ${saved ? 'checked' : ''}>
             <input type="checkbox" name="sources[${id}2]">
             <input type="checkbox" name="sources[${id}3]" disabled>
         </div>`;
     await page.setContent(`<main id="aicoach-preparation"><form>
-        ${group('record1', true)}${group('record2', false)}${group('folder', false)}${group('glossary', false)}
+        ${group('record1', true)}${group('record2', false)}${group('folder', false)}${group('glossary', false)}${group('lesson', false)}
         </form></main>`);
     await page.addScriptTag({path: path.join(__dirname, '../../prepare.js')});
-    for (const id of ['record1', 'record2', 'folder', 'glossary']) {
+    for (const id of ['record1', 'record2', 'folder', 'glossary', 'lesson']) {
         const box = page.locator('#' + id);
         const toggle = box.getByRole('checkbox', {name: 'All'});
         const items = box.locator('input[name]:enabled');

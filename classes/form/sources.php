@@ -153,7 +153,12 @@ final class sources extends \moodleform {
                 $mform->addElement('html', '</details>');
             }
         } else {
-            $bulklabel = ['folder' => 'selectfolderpdfs', 'glossary' => 'selectglossaryentries'][$source['type']] ?? null;
+            $bulklabel = match ($source['type']) {
+                'folder' => 'selectfolderpdfs',
+                'glossary' => 'selectglossaryentries',
+                'lesson' => 'selectlessonpages',
+                default => null,
+            };
             $this->add_items($source['cmid'], $children, $bulklabel);
         }
         $mform->addElement('html', '</div></details>');
@@ -169,9 +174,13 @@ final class sources extends \moodleform {
     private function add_items(int $cmid, array $items, ?string $bulklabel): void {
         $mform = $this->_form;
         if ($bulklabel !== null) {
-            $toggle = \html_writer::empty_tag('input', ['type' => 'checkbox', 'data-aicoach-select-all' => '']);
+            $toggleid = \html_writer::random_id('aicoach-select-all-');
+            $toggle = \html_writer::empty_tag('input', [
+                'type' => 'checkbox', 'id' => $toggleid, 'class' => 'form-check-input', 'data-aicoach-select-all' => '',
+            ]);
+            $label = \html_writer::tag('label', s(get_string($bulklabel, 'mod_aicoach')), ['for' => $toggleid]);
             $mform->addElement('html', \html_writer::start_tag('div', ['data-aicoach-selection-group' => ''])
-                . \html_writer::tag('label', $toggle . ' ' . s(get_string($bulklabel, 'mod_aicoach')), ['hidden' => 'hidden']));
+                . \html_writer::tag('div', $toggle . $label, ['class' => 'form-check', 'hidden' => 'hidden']));
         }
         foreach ($items as $key => $name) {
             $this->add_checkbox(\mod_aicoach\local\source_selection::key($cmid, $key), s($name));

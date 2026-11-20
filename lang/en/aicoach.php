@@ -371,6 +371,7 @@ $string['selectfolderpdfs'] = 'Select all PDFs in this folder';
 $string['selectglossaryentries'] = 'Select all entries in this glossary';
 $string['selectionhelp'] = 'Select up to 20 sources. Each checkbox counts as one source. File resources support PDF, '
     . 'DOCX and PPTX. PDFs are limited to 5 MiB and 100 pages. Scanned PDFs require OCR.';
+$string['selectlessonpages'] = 'Select all content pages in this lesson';
 $string['selectrecordfields'] = 'Select all text fields in this entry';
 $string['selectsources'] = 'Select at least one available course source.';
 $string['sendanswer'] = 'Send my answer';

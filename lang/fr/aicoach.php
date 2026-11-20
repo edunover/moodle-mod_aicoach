@@ -399,6 +399,7 @@ $string['selectglossaryentries'] = 'Sélectionner toutes les entrées de ce glos
 $string['selectionhelp'] = 'Sélectionnez jusqu’à 20 sources. Chaque case cochée compte pour une source. Les '
     . 'ressources Fichier acceptent les PDF, DOCX et PPTX. Un PDF est limité à 5 Mio et 100 '
     . 'pages. Un PDF scanné nécessite un traitement OCR.';
+$string['selectlessonpages'] = 'Sélectionner toutes les pages de contenu de cette leçon';
 $string['selectrecordfields'] = 'Sélectionner tous les champs textuels de cette fiche';
 $string['selectsources'] = 'Sélectionnez au moins une source de cours disponible.';
 $string['sendanswer'] = 'Envoyer ma réponse';

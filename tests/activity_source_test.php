@@ -81,6 +81,12 @@ final class activity_source_test extends \advanced_testcase {
         $doc = new \DOMDocument();
         $doc->loadHTML($form->render(), LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
         $xpath = new \DOMXPath($doc);
+        $lessonrow = '//details[@id="aicoach-lesson-' . $lesson->cmid . '"]';
+        $toggle = $xpath->query($lessonrow . '//input[@data-aicoach-select-all and not(@name)]')->item(0);
+        $this->assertNotNull($toggle);
+        $label = $xpath->query($lessonrow . '//label[@for="' . $toggle->getAttribute('id') . '"]')->item(0);
+        $this->assertSame(get_string('selectlessonpages', 'mod_aicoach'), $label->textContent);
+        $this->assertSame(1, $xpath->query($lessonrow . '//input[@type="checkbox" and @name]')->length);
         $row = '//details[@id="aicoach-data-' . $data->cmid . '-record-' . $rid . '"]';
         $this->assertSame(1, $xpath->query($row . '//input[@data-aicoach-select-all and not(@name)]')->length);
         $this->assertSame(2, $xpath->query($row . '//input[@type="checkbox" and @name]')->length);

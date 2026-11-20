@@ -394,6 +394,7 @@ $string['selectglossaryentries'] = 'Alle items in deze woordenlijst selecteren';
 $string['selectionhelp'] = 'Selecteer maximaal 20 bronnen. Elk aangevinkt vakje telt als één bron. Bestandsbronnen '
     . 'ondersteunen PDF, DOCX en PPTX. Een PDF mag maximaal 5 MiB en 100 pagina’s tellen. Voor '
     . 'gescande PDF’s is OCR nodig.';
+$string['selectlessonpages'] = 'Alle inhoudspagina’s van deze les selecteren';
 $string['selectrecordfields'] = 'Alle tekstvelden van dit record selecteren';
 $string['selectsources'] = 'Selecteer ten minste één beschikbare cursusbron.';
 $string['sendanswer'] = 'Mijn antwoord verzenden';

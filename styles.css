@@ -95,6 +95,9 @@
     padding: .22rem 0;
     margin: 0;
 }
+.aicoach-source-tree .form-check[hidden] {
+    display: none;
+}
 .aicoach-source-tree input[type="checkbox"] {
     position: static;
     float: none;
