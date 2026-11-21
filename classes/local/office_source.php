@@ -48,22 +48,36 @@ final class office_source {
         if (!$path) {
             throw new \moodle_exception('officeunreadable', 'mod_aicoach');
         }
-        $zip = new \ZipArchive();
         try {
-            if ($zip->open($path, \ZipArchive::RDONLY) !== true) {
-                throw new \moodle_exception('officeunreadable', 'mod_aicoach');
-            }
-            try {
-                $parts = self::read($zip, $file->get_mimetype() === resource_file::DOCX, $skipped);
-            } finally {
-                $zip->close();
-            }
+            $url = (new \moodle_url('/mod/resource/view.php', ['id' => $cm->id]))->out(false);
+            return self::from_path($cm, $path, $file->get_mimetype() === resource_file::DOCX, $url, $file->get_contenthash());
         } finally {
             unlink($path);
         }
+    }
+
+    /**
+     * Read a bounded local copy of an Office document, retaining the original citation.
+     *
+     * @param \cm_info $cm Authorised source module.
+     * @param string $path Temporary package owned by the caller.
+     * @param bool $word Whether the package is a Word document.
+     * @param string $url Citation URL.
+     * @param string $revision Content fingerprint.
+     * @return array Cited passages.
+     */
+    public static function from_path(\cm_info $cm, string $path, bool $word, string $url, string $revision): array {
+        $zip = new \ZipArchive();
+        if (filesize($path) > self::MAX_FILE || $zip->open($path, \ZipArchive::RDONLY) !== true) {
+            throw new \moodle_exception('officeunreadable', 'mod_aicoach');
+        }
+        try {
+            $parts = self::read($zip, $word, $skipped);
+        } finally {
+            $zip->close();
+        }
         $name = trim(html_to_text($cm->name, 0));
         $passages = [];
-        $url = (new \moodle_url('/mod/resource/view.php', ['id' => $cm->id]))->out(false);
         foreach ($parts as $number => $part) {
             $title = $name;
             if ($number) {
@@ -73,7 +87,7 @@ final class office_source {
                 }
             }
             $key = 'cm' . $cm->id . ($number ? 's' . $number : 'w');
-            $passages[$key] = ['title' => $title, 'text' => $part['text'], 'url' => $url, 'revision' => $file->get_contenthash()];
+            $passages[$key] = ['title' => $title, 'text' => $part['text'], 'url' => $url, 'revision' => $revision];
         }
         if ($skipped) {
             $passages[array_key_first($passages)]['emptyslides'] = implode(', ', $skipped);

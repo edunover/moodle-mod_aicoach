@@ -161,6 +161,8 @@ $string['generationunavailable'] = 'De sessie kan momenteel niet starten. Er is 
 $string['glossarynoentries'] = 'Deze woordenlijst bevat geen beschikbare goedgekeurde items.';
 $string['glossaryunavailable'] = 'Een geselecteerd woordenlijstitem is niet beschikbaar. Controleer of het nog bestaat en is '
     . 'goedgekeurd.';
+$string['h5pblock'] = 'Blok {$a}';
+$string['h5ppage'] = 'Pagina {$a}';
 $string['hard'] = 'Moeilijk';
 $string['history_full'] = 'Volledig gesprek en verslag in de activiteit';
 $string['history_none'] = 'Geen gesprek of verslag in de activiteit';
@@ -263,9 +265,12 @@ $string['newattempthelp'] = 'Dit sluit uw huidige poging af en gebruikt een nieu
     . 'kan worden gegenereerd, blijft uw huidige poging behouden.';
 $string['nextquestion'] = 'Naar de volgende vraag';
 $string['nodatasources'] = 'Er zijn geen tekstvelden beschikbaar in de records die je kunt lezen.';
+$string['noforumsources'] = 'Dit forum heeft geen toegankelijke openbare berichten.';
+$string['noh5pactivitysources'] = 'Deze H5P-activiteit bevat geen ondersteunde leertekst.';
 $string['nolessonsources'] = 'Deze les heeft geen toegankelijke inhoudspagina’s.';
 $string['nosavedsummary'] = 'Voor deze poging wordt geen overzicht bewaard, vanwege de bewaarmodus of de verstreken '
     . 'tijd.';
+$string['nourlsources'] = 'Kies een statische, openbare HTTP- of HTTPS-URL.';
 $string['nowikisources'] = 'Deze wiki heeft geen toegankelijke pagina’s.';
 $string['objectives'] = 'Leerdoelen';
 $string['officeemptyslides'] = 'Overgeslagen dia’s zonder leesbare tekst: {$a}.';
@@ -452,6 +457,7 @@ $string['teachingquestion'] = 'Moeilijkheid: {$a->difficulty} · Taal: {$a->lang
 $string['toomanysources'] = 'Selecteer maximaal 20 bronnen.';
 $string['type'] = 'Type';
 $string['unsupported'] = 'Deze inhoud wordt niet ondersteund';
+$string['urlunavailable'] = 'AI Coach kan op dit adres geen openbare HTML-pagina of PDF-, DOCX- of PPTX-document lezen.';
 $string['workingretention'] = 'Uitwisselingen die nodig zijn om te hervatten worden tijdelijk bewaard, tot maximaal '
     . '{$a} dagen zonder uitwisseling. Na afloop geldt de bewaarmodus van de activiteit. '
     . 'Aanvragen aan de provider en logboeken vallen onder het AI-beleid van Moodle.';

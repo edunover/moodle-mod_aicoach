@@ -99,6 +99,7 @@ final class source_restore {
         $modules = get_fast_modinfo($activity->course)->get_cms();
         $selected = [];
         $folders = [];
+        $h5punits = [];
         foreach ($data['pending'] as $source) {
             if (!is_array($source)) {
                 $missing[] = ['name' => '', 'modname' => ''];
@@ -118,6 +119,9 @@ final class source_restore {
             if ($valid && $cm->modname === 'folder') {
                 $folders[$newid] ??= pdf_source::folder_files($cm);
                 $valid = is_string($filekey) && isset($folders[$newid][$filekey]);
+            } else if ($valid && $cm->modname === 'h5pactivity') {
+                $h5punits[$newid] ??= h5p_source::units($cm);
+                $valid = is_string($filekey) && isset($h5punits[$newid][$filekey]);
             } else if ($valid && ($cm->modname === 'glossary' || isset(activity_source::TYPES[$cm->modname]))) {
                 [$prefix, $type] = activity_source::TYPES[$cm->modname] ?? ['e', 'glossary_entry'];
                 $itemid = 0;
@@ -172,6 +176,11 @@ final class source_restore {
                 return $DB->record_exists_sql("SELECT 1
                                                  FROM {wiki_pages} p JOIN {wiki_subwikis} s ON s.id = p.subwikiid
                                                 WHERE p.id = ? AND s.wikiid = ?", [$id, $cm->instance]);
+            case 'forum':
+                return $DB->record_exists_sql("SELECT 1
+                                                 FROM {forum_posts} p JOIN {forum_discussions} d ON d.id = p.discussion
+                                                WHERE p.id = ? AND d.forum = ? AND p.privatereplyto = 0 AND p.deleted = 0",
+                        [$id, $cm->instance]);
             case 'data':
                 return $DB->record_exists_sql("SELECT 1
                                                  FROM {data_content} c JOIN {data_records} r ON r.id = c.recordid

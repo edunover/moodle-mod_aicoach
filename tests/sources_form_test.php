@@ -135,7 +135,7 @@ final class sources_form_test extends \advanced_testcase {
         $booklabel = $xpath->query('//label[@for="' . $bookbox->getAttribute('id') . '"]')->item(0);
         $this->assertStringContainsString(get_string('hiddenfromstudents'), $booklabel->textContent);
         $unsupported = $xpath->query($section . '//label[input[@disabled] and contains(., "Peer discussion")]')->item(0);
-        $this->assertStringContainsString(get_string('unsupported', 'mod_aicoach'), $unsupported->textContent);
+        $this->assertStringContainsString(get_string('noforumsources', 'mod_aicoach'), $unsupported->textContent);
         $this->assertSame(0, $xpath->query('//input[@name="sources[' . $forum->cmid . ']"]')->length);
     }
 

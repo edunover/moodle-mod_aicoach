@@ -182,7 +182,8 @@ if ($snapshot) {
             echo $OUTPUT->notification(get_string('pdfpagerepaired', 'mod_aicoach'), 'warning');
         }
         echo html_writer::tag('pre', s($passage['text']), ['class' => 'aicoach-source-text']);
-        echo html_writer::link(new moodle_url($passage['url']), get_string('opensource', 'mod_aicoach'));
+        $linklabel = empty($passage['externalurl']) ? get_string('opensource', 'mod_aicoach') : s($passage['url']);
+        echo html_writer::link(new moodle_url($passage['url']), $linklabel);
         echo html_writer::end_tag('details');
     }
     echo html_writer::end_div();

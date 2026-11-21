@@ -28,6 +28,7 @@ final class activity_source {
     public const TYPES = [
         'lesson' => ['l', 'lesson_page'],
         'wiki' => ['w', 'wiki_page'],
+        'forum' => ['p', 'forum_post'],
         'data' => ['d', 'data_content'],
     ];
 
@@ -45,6 +46,10 @@ final class activity_source {
         foreach ($items as $id => $item) {
             $key = self::TYPES[$cm->modname][0] . $id;
             $entries[$key] = $item['title'];
+            if (isset($item['discussionid'])) {
+                $records[$item['discussionid']]['name'] = $item['discussion'];
+                $records[$item['discussionid']]['items'][$key] = $item['subject'];
+            }
             if (isset($item['recordid'])) {
                 $records[$item['recordid']][$key] = $item['fieldname'];
             }
@@ -139,6 +144,7 @@ final class activity_source {
         return match ($cm->modname) {
             'lesson' => self::lesson($cm, $id),
             'wiki' => self::wiki($cm, $id),
+            'forum' => self::forum($cm, $id),
             'data' => self::database($cm, $id === null ? null : [$id]),
         };
     }
@@ -189,6 +195,54 @@ final class activity_source {
             'revision' => $page->timemodified,
             'url' => new \moodle_url('/mod/lesson/view.php', ['id' => $cm->id, 'pageid' => $id]),
         ]] : [];
+    }
+
+    /**
+     * Read selected public posts through the native per-reader visibility checks.
+     *
+     * @param \cm_info $cm Forum course module.
+     * @param int|null $id Post to read, or null to list selectable subjects.
+     * @return array Accessible messages keyed by post ID.
+     */
+    private static function forum(\cm_info $cm, ?int $id): array {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/mod/forum/lib.php');
+        $forum = $DB->get_record('forum', ['id' => $cm->instance], '*', MUST_EXIST);
+        $columns = $id === null ? '' : ', p.message, p.messageformat';
+        $sql = "SELECT p.id, p.discussion, p.parent, p.userid, p.subject, p.modified, p.privatereplyto, p.deleted $columns
+                  FROM {forum_posts} p JOIN {forum_discussions} d ON d.id = p.discussion
+                 WHERE d.forum = ? AND p.deleted = 0 AND p.privatereplyto = 0";
+        $params = [$forum->id];
+        if ($id !== null) {
+            $sql .= " AND p.id = ?";
+            $params[] = $id;
+        }
+        $items = [];
+        $discussion = null;
+        $posts = $DB->get_recordset_sql($sql . ' ORDER BY d.id, p.created, p.id', $params);
+        try {
+            foreach ($posts as $post) {
+                if (!$discussion || $discussion->id != $post->discussion) {
+                    $discussion = $DB->get_record('forum_discussions', ['id' => $post->discussion, 'forum' => $forum->id]);
+                }
+                if (!$discussion || !forum_user_can_see_post($forum, $discussion, $post, null, $cm)) {
+                    continue;
+                }
+                $items[$post->id] = [
+                    'title' => $discussion->name . ' — ' . $post->subject,
+                    'discussionid' => $discussion->id, 'discussion' => $discussion->name, 'subject' => $post->subject,
+                ];
+                if ($id !== null) {
+                    $items[$id] += [
+                        'content' => $post->message, 'format' => (int) $post->messageformat, 'revision' => $post->modified,
+                        'url' => new \moodle_url('/mod/forum/discuss.php', ['d' => $discussion->id], 'p' . $id),
+                    ];
+                }
+            }
+        } finally {
+            $posts->close();
+        }
+        return $items;
     }
 
     /**

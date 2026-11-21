@@ -119,7 +119,7 @@ final class sources extends \moodleform {
             $reason = match ($source['type']) {
                 'folder' => 'foldernopdfs',
                 'glossary' => 'glossarynoentries',
-                'lesson', 'wiki', 'data' => 'no' . $source['type'] . 'sources',
+                'lesson', 'wiki', 'data', 'forum', 'h5pactivity', 'url' => 'no' . $source['type'] . 'sources',
                 'resource' => 'pdfunavailable',
                 default => 'unsupported',
             };
@@ -145,14 +145,21 @@ final class sources extends \moodleform {
         $mform->addElement('html', \html_writer::start_tag('details', ['id' => $id, 'class' => 'aicoach-source-group'])
             . \html_writer::tag('summary', $label, ['id' => $id . '-title']) . \html_writer::start_div('aicoach-source-children'));
         $this->start_selection_group($id . '-title');
+        $groups = $source['discussions'] ?? null;
         if (isset($source['records'])) {
+            $groups = [];
             foreach ($source['records'] as $recordid => $fields) {
+                $groups[$recordid] = ['name' => get_string('sourcerecord', 'mod_aicoach', $recordid), 'items' => $fields];
+            }
+        }
+        if ($groups !== null) {
+            foreach ($groups as $recordid => $group) {
                 $recordgroup = $id . '-record-' . $recordid;
-                $recordtitle = s(get_string('sourcerecord', 'mod_aicoach', $recordid));
+                $recordtitle = s($group['name']);
                 $mform->addElement('html', \html_writer::start_tag('details', ['id' => $recordgroup])
                     . \html_writer::tag('summary', $recordtitle, ['id' => $recordgroup . '-title']));
                 $this->start_selection_group($recordgroup . '-title');
-                $this->add_items($source['cmid'], $fields);
+                $this->add_items($source['cmid'], $group['items']);
                 $mform->addElement('html', '</div></details>');
             }
         } else {

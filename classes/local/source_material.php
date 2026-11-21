@@ -49,7 +49,7 @@ final class source_material {
     }
 
     /**
-     * Extract text passages from Moodle content without fetching external content.
+     * Extract selected passages with the current reader’s access.
      *
      * @param int $courseid Course ID.
      * @param array $ids Selected module and file keys.
@@ -68,11 +68,13 @@ final class source_material {
         }
         $passages = [];
         $folders = [];
+        $h5punits = [];
         $bytes = 2;
         foreach (array_unique($groups, SORT_REGULAR) as [$id, $filekeys]) {
             $filekey = $filekeys[0];
             $cm = self::readable_module($courseid, (int) $id);
-            $haschildren = in_array($cm->modname, ['folder', 'glossary'], true) || isset(activity_source::TYPES[$cm->modname]);
+            $haschildren = in_array($cm->modname, ['folder', 'glossary', 'h5pactivity'], true)
+                || isset(activity_source::TYPES[$cm->modname]);
             if ($haschildren !== ($filekey !== source_selection::WHOLE_MODULE)) {
                 throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
             }
@@ -92,6 +94,19 @@ final class source_material {
                         'title' => $name, 'text' => $text, 'url' => $url->out(false),
                     ]);
                 }
+            } else if ($cm->modname === 'url') {
+                foreach (url_source::extract($cm) as $key => $passage) {
+                    $passage['externalurl'] = true;
+                    self::append($passages, $bytes, $key, $passage);
+                }
+            } else if ($cm->modname === 'h5pactivity') {
+                $h5punits[$id] ??= h5p_source::units($cm);
+                $passage = $h5punits[$id][$filekey] ?? null;
+                if (!$passage) {
+                    throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
+                }
+                unset($passage['label']);
+                self::append($passages, $bytes, 'cm' . $id . 'h' . substr($filekey, 0, 32), $passage);
             } else if ($cm->modname === 'data') {
                 foreach (activity_source::database_passages($cm, $filekeys) as $key => $passage) {
                     self::append($passages, $bytes, 'cm' . $id . $key, $passage);
