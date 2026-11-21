@@ -137,10 +137,12 @@ final class sources_form_test extends \advanced_testcase {
         $booklabel = $xpath->query('//label[@for="' . $bookbox->getAttribute('id') . '"]')->item(0);
         $this->assertStringContainsString(get_string('hiddenfromstudents'), $booklabel->textContent);
         $unsupported = $xpath->query($section . '//label[input[@disabled] and contains(., "Peer discussion")]')->item(0);
-        $this->assertStringContainsString(get_string('noforumsources', 'mod_aicoach'), $unsupported->textContent);
+        $forumbadge = $xpath->query('.//span[contains(@class, "aicoach-empty-source-badge")]', $unsupported);
+        $this->assertSame(1, $forumbadge->length);
+        $this->assertSame(get_string('noforumsources', 'mod_aicoach'), $forumbadge->item(0)->textContent);
         $this->assertSame(0, $xpath->query('//input[@name="sources[' . $forum->cmid . ']"]')->length);
         $h5pbadge = $xpath->query($section . '//label[input[@disabled] and contains(., "Empty H5P")]'
-            . '//span[contains(@class, "aicoach-h5p-empty-badge")]');
+            . '//span[contains(@class, "aicoach-empty-source-badge")]');
         $this->assertSame(1, $h5pbadge->length);
         $this->assertSame(get_string('noh5pactivitysources', 'mod_aicoach'), $h5pbadge->item(0)->textContent);
     }

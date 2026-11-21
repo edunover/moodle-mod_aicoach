@@ -97,19 +97,30 @@
     margin: 0;
 }
 .aicoach-selection-group {
-    position: relative;
+    display: grid;
+    grid-template-columns: var(--aicoach-arrow-space) var(--aicoach-toggle-space) minmax(0, 1fr);
+    grid-template-rows: auto auto;
     --aicoach-arrow-space: 1.15rem;
     --aicoach-toggle-space: 1.8rem;
     --aicoach-row-height: 2.15rem;
 }
-.aicoach-bulk-check {
-    position: absolute;
-    z-index: 1;
-    inset-block-start: 0;
-    inset-inline-start: var(--aicoach-arrow-space);
-    width: var(--aicoach-toggle-space);
-    height: var(--aicoach-row-height);
+/* The checkbox shares the summary row, even when the title wraps or the details are open. */
+.aicoach-selection-group > .aicoach-source-group {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 1 / span 2;
+    grid-template-rows: subgrid;
+    min-width: 0;
     margin: 0;
+    padding: 0;
+}
+.aicoach-selection-group > .aicoach-bulk-check {
+    z-index: 1;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: stretch;
+    margin: 0;
+    padding: 0;
     cursor: pointer;
 }
 .aicoach-bulk-check:not([hidden]) {
@@ -119,16 +130,29 @@
 .aicoach-bulk-check[hidden] {
     display: none;
 }
+@supports not (grid-template-rows: subgrid) {
+    .aicoach-selection-group {
+        position: relative;
+    }
+    .aicoach-selection-group,
+    .aicoach-selection-group > .aicoach-source-group {
+        display: block;
+    }
+    .aicoach-selection-group > .aicoach-bulk-check {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: var(--aicoach-arrow-space);
+        width: var(--aicoach-toggle-space);
+        height: var(--aicoach-row-height);
+    }
+}
 .aicoach-source-group > summary {
     display: grid;
     grid-template-columns: var(--aicoach-arrow-space) minmax(0, 1fr);
-    align-items: start;
+    align-items: center;
 }
 .aicoach-bulk-check:not([hidden]) + details > summary {
     grid-template-columns: calc(var(--aicoach-arrow-space) + var(--aicoach-toggle-space)) minmax(0, 1fr);
-}
-.aicoach-source-group > summary::before {
-    margin-block-start: calc(var(--aicoach-row-height) / 2 - .24rem);
 }
 .aicoach-source-group > summary > .aicoach-source-label {
     min-height: var(--aicoach-row-height);
@@ -190,7 +214,7 @@
     background: var(--bs-warning-bg-subtle, #fff1ce);
     color: var(--bs-warning-text-emphasis, #674400);
 }
-.aicoach-h5p-empty-badge {
+.aicoach-empty-source-badge {
     background: #f8d7da;
     color: #70232b;
 }

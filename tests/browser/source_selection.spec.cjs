@@ -5,7 +5,7 @@ function group(id, title, contents) {
     return `<div class="aicoach-selection-group" data-aicoach-selection-group role="group" aria-labelledby="${id}-title">
         <label class="aicoach-bulk-check" hidden>
             <input type="checkbox" data-aicoach-select-all aria-labelledby="${id}-action ${id}-title">
-            <span id="${id}-action" class="accesshide">Tout sélectionner</span>
+            <span id="${id}-action" hidden>Tout sélectionner</span>
         </label>
         <details id="${id}" class="aicoach-source-group"><summary id="${id}-title">
             <span class="aicoach-source-label">${title}</span></summary>
@@ -16,8 +16,6 @@ function group(id, title, contents) {
 async function render(page, rows) {
     await page.setContent('<main id="aicoach-preparation"><form class="aicoach-source-tree">' + rows + '</form></main>');
     await page.addStyleTag({path: path.join(__dirname, '../../styles.css')});
-    // The Boost theme supplies the accesshide utility in Moodle.
-    await page.addStyleTag({content: '.accesshide {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);}'});
     await page.addScriptTag({path: path.join(__dirname, '../../prepare.js')});
 }
 
@@ -94,4 +92,36 @@ test('database master and collapsed record controls synchronise in both directio
     await expect(db.locator(':checked')).toHaveCount(0);
     await expect(master).toHaveJSProperty('indeterminate', false);
     await expect(page.locator('#other :checked')).toHaveCount(0);
+});
+
+test('bulk checkbox stays centred on the actual title row when lines wrap or children are expanded', async ({page}) => {
+    const title = 'Flatarchive H5P Test - Course presentation';
+    const icon = '<img alt="" class="aicoach-source-icon" width="20" height="20">';
+    const child = group('nested', 'Discussion', '<input type="checkbox" name="sources[n]">');
+    await render(page, group('row', icon + '<span class="aicoach-source-name">' + title + '</span>', child));
+    await page.addStyleTag({content: 'summary {padding-block:.45rem} .aicoach-source-name {line-height:1.5}'});
+    for (const width of [240, 768]) {
+        await page.setViewportSize({width, height: 600});
+        const panel = page.locator('#row');
+        for (const open of [false, true]) {
+            const metrics = await panel.evaluate((details, expanded) => {
+                details.open = expanded;
+                const box = details.parentElement.querySelector(':scope > label input').getBoundingClientRect();
+                const summary = details.querySelector('summary');
+                const icon = summary.querySelector('img').getBoundingClientRect();
+                const name = summary.querySelector('.aicoach-source-name').getBoundingClientRect();
+                const centre = rect => rect.top + rect.height / 2;
+                return {
+                    offset: Math.abs(centre(box) - centre(icon)),
+                    textOffset: Math.abs(centre(box) - centre(name)),
+                    beforeTitle: box.right <= icon.left,
+                    lines: name.height / parseFloat(getComputedStyle(summary.querySelector('.aicoach-source-name')).lineHeight)
+                };
+            }, open);
+            expect(metrics.offset).toBeLessThanOrEqual(1);
+            expect(metrics.textOffset).toBeLessThanOrEqual(1);
+            expect(metrics.beforeTitle).toBe(true);
+            expect(Math.round(metrics.lines) > 1).toBe(width === 240);
+        }
+    }
 });
