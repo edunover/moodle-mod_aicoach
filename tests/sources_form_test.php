@@ -97,7 +97,8 @@ final class sources_form_test extends \advanced_testcase {
         $topic = $g->create_course_section(['course' => $course->id, 'section' => 1]);
         $book = $g->create_module('book', ['course' => $course->id, 'name' => 'Hidden book', 'visible' => 0, 'section' => 1]);
         $forum = $g->create_module('forum', ['course' => $course->id, 'name' => 'Peer discussion']);
-        $g->create_module('h5pactivity', ['course' => $course->id, 'name' => 'Empty H5P']);
+        $h5p = $g->create_module('h5pactivity', ['course' => $course->id, 'name' => 'Empty H5P']);
+        get_file_storage()->delete_area_files(\context_module::instance($h5p->cmid)->id, 'mod_h5pactivity', 'package');
         // Subsections are optional on Moodle 4.5 sites.
         \core\plugininfo\mod::enable_plugin('subsection', 1);
         $sub = $g->create_module('subsection', ['course' => $course->id, 'name' => 'Case study']);
