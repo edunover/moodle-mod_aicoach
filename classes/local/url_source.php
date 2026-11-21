@@ -92,13 +92,19 @@ final class url_source {
                 },
             ]);
             $info = $http->get_info();
-            if ($http->get_errno() || $bytes > self::MAX_BYTES) {
+            if ($bytes > self::MAX_BYTES) {
+                throw new \moodle_exception('urltoolarge', 'mod_aicoach');
+            }
+            if ($http->get_errno()) {
                 break;
             }
             $status = (int) ($info['http_code'] ?? 0);
             if (in_array($status, [301, 302, 303, 307, 308], true)) {
                 $url = $info['redirect_url'] ?? '';
                 continue;
+            }
+            if ($status === 401 || $status === 403) {
+                throw new \moodle_exception('urlauthrequired', 'mod_aicoach');
             }
             if ($status !== 200) {
                 break;
@@ -125,7 +131,7 @@ final class url_source {
      */
     public static function document(\cm_info $cm, string $url, string $contenttype, string $body): array {
         if (strlen($body) > self::MAX_BYTES) {
-            throw new \moodle_exception('urlunavailable', 'mod_aicoach');
+            throw new \moodle_exception('urltoolarge', 'mod_aicoach');
         }
         $revision = hash('sha256', $body);
         $name = trim(html_to_text($cm->name, 0));
@@ -173,7 +179,7 @@ final class url_source {
         }
         $xpath = new \DOMXPath($dom);
         if ($xpath->query('//input[translate(@type,"PASSWORD","password")="password"]')->length) {
-            throw new \moodle_exception('urlunavailable', 'mod_aicoach');
+            throw new \moodle_exception('urlauthrequired', 'mod_aicoach');
         }
         $heading = trim($xpath->evaluate('string(//title[1])'));
         $remove = '//nav|//footer|//aside|//form|//script|//style|//template|//noscript|//iframe|//video|//audio|//svg'
@@ -194,6 +200,8 @@ final class url_source {
         if ($text === '') {
             throw new \moodle_exception('emptysource', 'mod_aicoach');
         }
-        return ['cm' . $cm->id => ['text' => $text, 'title' => $heading ?: $name, 'url' => $url, 'revision' => $revision]];
+        return ['cm' . $cm->id => [
+            'text' => $text, 'title' => $heading ?: $name, 'url' => $url, 'revision' => hash('sha256', $text),
+        ]];
     }
 }

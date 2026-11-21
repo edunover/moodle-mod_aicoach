@@ -457,6 +457,8 @@ $string['teachingquestion'] = 'Moeilijkheid: {$a->difficulty} · Taal: {$a->lang
 $string['toomanysources'] = 'Selecteer maximaal 20 bronnen.';
 $string['type'] = 'Type';
 $string['unsupported'] = 'Deze inhoud wordt niet ondersteund';
+$string['urlauthrequired'] = 'Deze pagina beperkt de toegang of vereist aanmelding.';
+$string['urltoolarge'] = 'De download via deze URL is groter dan 5 MiB.';
 $string['urlunavailable'] = 'AI Coach kan op dit adres geen openbare HTML-pagina of PDF-, DOCX- of PPTX-document lezen.';
 $string['workingretention'] = 'Uitwisselingen die nodig zijn om te hervatten worden tijdelijk bewaard, tot maximaal '
     . '{$a} dagen zonder uitwisseling. Na afloop geldt de bewaarmodus van de activiteit. '

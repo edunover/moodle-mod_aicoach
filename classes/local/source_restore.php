@@ -177,10 +177,10 @@ final class source_restore {
                                                  FROM {wiki_pages} p JOIN {wiki_subwikis} s ON s.id = p.subwikiid
                                                 WHERE p.id = ? AND s.wikiid = ?", [$id, $cm->instance]);
             case 'forum':
-                return $DB->record_exists_sql("SELECT 1
-                                                 FROM {forum_posts} p JOIN {forum_discussions} d ON d.id = p.discussion
-                                                WHERE p.id = ? AND d.forum = ? AND p.privatereplyto = 0 AND p.deleted = 0",
-                        [$id, $cm->instance]);
+                $sql = "SELECT 1
+                          FROM {forum_posts} p JOIN {forum_discussions} d ON d.id = p.discussion
+                         WHERE p.id = ? AND d.forum = ? AND p.privatereplyto = 0 AND p.deleted = 0";
+                return $DB->record_exists_sql($sql, [$id, $cm->instance]);
             case 'data':
                 return $DB->record_exists_sql("SELECT 1
                                                  FROM {data_content} c JOIN {data_records} r ON r.id = c.recordid

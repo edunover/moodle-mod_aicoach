@@ -432,6 +432,8 @@ $string['teachingquestion'] = 'Difficulty: {$a->difficulty} · Language: {$a->la
 $string['toomanysources'] = 'Select no more than 20 sources.';
 $string['type'] = 'Type';
 $string['unsupported'] = 'This content is not supported';
+$string['urlauthrequired'] = 'This page restricts access or requires sign-in.';
+$string['urltoolarge'] = 'The URL download exceeds 5 MiB.';
 $string['urlunavailable'] = 'AI Coach could not read a public HTML, PDF, DOCX or PPTX document at this URL.';
 $string['workingretention'] = 'Exchanges needed to resume are stored temporarily, for up to {$a} days without an '
     . 'exchange. After completion, the activity retention setting applies. Provider requests '

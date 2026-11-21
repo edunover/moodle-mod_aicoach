@@ -463,6 +463,8 @@ $string['teachingquestion'] = 'Difficulté : {$a->difficulty} · Langage : {$a->
 $string['toomanysources'] = 'Sélectionnez au maximum 20 sources.';
 $string['type'] = 'Type';
 $string['unsupported'] = 'Ce contenu n’est pas pris en charge';
+$string['urlauthrequired'] = 'Cette page limite l’accès ou demande une connexion.';
+$string['urltoolarge'] = 'Le téléchargement de cette URL dépasse 5 Mio.';
 $string['urlunavailable'] = 'AI Coach ne peut pas lire de page HTML ou de document public PDF, DOCX ou PPTX à cette adresse.';
 $string['workingretention'] = 'Les échanges nécessaires à la reprise sont conservés temporairement, au maximum {$a} '
     . 'jours sans échange. Après la fin, la conservation suit le réglage de l’activité. Les '

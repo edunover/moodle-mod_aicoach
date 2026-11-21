@@ -79,6 +79,55 @@ final class release_sources_test extends \advanced_testcase {
     }
 
     /**
+     * Losing group access, a future opening date and deletion each invalidate the originally saved post.
+     */
+    public function test_forum_group_time_and_deletion(): void {
+        global $CFG, $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $CFG->forum_enabletimedposts = 1;
+        $g = $this->getDataGenerator();
+        $course = $g->create_course();
+        $student = $g->create_user();
+        $g->enrol_user($student->id, $course->id, 'student');
+        $group = $g->create_group(['courseid' => $course->id]);
+        groups_add_member($group, $student);
+        $forum = $g->create_module('forum', ['course' => $course->id, 'type' => 'general', 'groupmode' => SEPARATEGROUPS]);
+        $gforum = $g->get_plugin_generator('mod_forum');
+        $discussion = $gforum->create_discussion([
+            'course' => $course->id, 'forum' => $forum->id, 'userid' => get_admin()->id, 'groupid' => $group->id,
+        ]);
+        $postid = $DB->get_field('forum_discussions', 'firstpost', ['id' => $discussion->id], MUST_EXIST);
+        $key = source_selection::key($forum->cmid, 'p' . $postid);
+        $this->setUser($student);
+        $this->assertCount(1, source_material::extract($course->id, [$key]));
+        $DB->set_field('forum_discussions', 'timestart', time() + DAYSECS, ['id' => $discussion->id]);
+        $this->assert_forum_unavailable($course->id, $key);
+        $DB->set_field('forum_discussions', 'timestart', 0, ['id' => $discussion->id]);
+        $DB->set_field('forum_posts', 'deleted', 1, ['id' => $postid]);
+        $this->assert_forum_unavailable($course->id, $key);
+        $DB->set_field('forum_posts', 'deleted', 0, ['id' => $postid]);
+        groups_remove_member($group, $student);
+        rebuild_course_cache($course->id, true);
+        $this->assert_forum_unavailable($course->id, $key);
+    }
+
+    /**
+     * Assert that a post key alone cannot grant access.
+     *
+     * @param int $courseid Source course.
+     * @param string $key Formerly selected post key.
+     */
+    private function assert_forum_unavailable(int $courseid, string $key): void {
+        try {
+            source_material::extract($courseid, [$key]);
+            $this->fail('The post should no longer be available');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('sourceunavailable', $e->errorcode);
+        }
+    }
+
+    /**
      * A mixed slide supplies teaching text without leaking quiz data, comments or a conditionally reached slide.
      */
     public function test_h5p_unit_selection_and_replacement(): void {
@@ -166,6 +215,9 @@ final class release_sources_test extends \advanced_testcase {
         $this->assertStringContainsString('Source text.', $passage['text']);
         $this->assertStringNotContainsString('Private menu', $passage['text']);
         $this->assertStringNotContainsString('not-fetched', $passage['text']);
+        $updated = url_source::document($cm, $target, 'text/html', '<title>Guide</title><nav>Other menu</nav>'
+            . '<main><p>Source text.</p><a href="https://example.org/another">Further reading</a></main>');
+        $this->assertSame($passage['revision'], reset($updated)['revision']);
         $pdf = url_source::document($cm, $target, 'application/pdf', pdf_fixture::make(['Remote PDF']));
         $this->assertSame('Remote PDF', reset($pdf)['text']);
         foreach ([true, false] as $word) {
