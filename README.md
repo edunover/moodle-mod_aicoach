@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.4.9-dev.4` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.4.10-dev.4` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et parcours socratique avec progression constante, croissante ou adaptative. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -28,6 +28,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Sélection persistante des Pages, Livres, Zones texte et média, entrées approuvées de Glossaire, pages de Leçon et de Wiki, champs de fiches de Base de données, Fichiers PDF, DOCX ou PPTX et PDF choisis individuellement dans les Dossiers, avec les icônes natives de Moodle et les états de visibilité. Les sections et sous-sections suivent l’ordre du cours.
 - Panneaux repliables de prévisualisation des sources et de la question, avec références aux Pages, aux Zones texte et média, aux entrées du Glossaire, aux documents Word, aux diapositives, aux chapitres et aux pages des PDF.
 - Une question IA de prévisualisation, ses éléments de réponse et une citation vérifiée dans la source.
+- Chaque nouvelle question doit nommer le sujet nécessaire à sa compréhension. Si le nom est lui-même la réponse attendue, le coach fournit les indices tirés de la source.
 - Vérification des droits, refus des sources modifiées depuis la prévisualisation, protection contre les doubles soumissions et consentement IA natif.
 - Adaptateur `core_ai`, action native `generate_text`, injection de dépendance et contrôles d'identité, de capacité, de politique IA et de contexte.
 - Politiques pures de progression et d'autorisation de tentative, testables indépendamment du fournisseur.
@@ -102,7 +103,7 @@ Voir [les essais du rapport](docs/TEACHER_REPORT.md).
 
 ## Pas encore implémenté
 
-Progression croissante/adaptative dans le parcours apprenant et sauvegarde des tentatives et dialogues. Les fichiers autres que les PDF, DOCX et PPTX locaux, les H5P, médias et pages externes ne sont pas extraits.
+Progression croissante/adaptative dans le parcours apprenant et sauvegarde des tentatives et dialogues. Les sources URL, H5P et Forum sont décrites ci-dessous.
 
 ## Dépendances
 
@@ -225,9 +226,21 @@ Dans **Préparer les sources**, dépliez l’activité et cochez les éléments 
 
 Dans une Base de données, **Tout sélectionner** coche les champs textuels de toutes les fiches disponibles, même repliées. On peut ensuite décocher une fiche entière ou un champ précis. La sélection enregistrée porte sur les champs présents au moment du choix. Les champs cochés dans une même Base de données comptent ensemble pour une source sur les 20 autorisées.
 
-La même case **Tout sélectionner** permet de cocher ou décocher les PDF d’un Dossier, les entrées d’un Glossaire, les pages de contenu d’une Leçon ou les pages accessibles d’un Wiki. Dans ces activités, chaque élément coché compte individuellement.
+La case située entre la flèche et le titre indique la sélection même lorsque l’activité, la discussion ou la fiche est repliée. Elle est vide si aucun élément n’est sélectionné, affiche un tiret pour une sélection partielle et une coche pour une sélection complète. Cliquer dessus sélectionne ou désélectionne tout le groupe. La flèche et le titre ouvrent ou referment la liste. Dans un Dossier, un Glossaire, une Leçon ou un Wiki, chaque élément coché compte individuellement.
 
 Une leçon protégée exige que l’apprenant ait déjà saisi le mot de passe dans Moodle. Une leçon chronométrée nécessite une tentative active. Pour une base de données, les dates de consultation, les groupes et le seuil de fiches à déposer avant de consulter celles des autres s’appliquent.
+
+## URL, H5P et Forum
+
+Ce lot réunit les cartes [URL #34](https://github.com/edunover/moodle-mod_aicoach/issues/34), [H5P #35](https://github.com/edunover/moodle-mod_aicoach/issues/35) et [Forum #38](https://github.com/edunover/moodle-mod_aicoach/issues/38).
+
+| Source | Sélection et limites | Référence affichée |
+|---|---|---|
+| URL | Page publique ou lien direct vers un PDF, DOCX ou PPTX. Profondeur zéro, trois redirections au maximum, 5 Mio au total. Le lecteur récupère la source à la lecture et applique la politique HTTP du site. | Titre et adresse finale |
+| H5P natif | Diapositives de Course Presentation en navigation libre, pages d’Interactive Book, blocs de Page/Column et panneaux d’Accordion. Le lecteur extrait les champs de texte explicatif reconnus. Quiz, corrigés, médias et tentatives sont exclus. | Activité Moodle et unité |
+| Forum | Messages choisis individuellement, par discussion ou avec « Tout sélectionner ». Le lecteur applique les droits Moodle, notamment les groupes, les discussions temporisées et le fonctionnement des forums questions-réponses. Réponses privées, messages supprimés et pièces jointes sont exclus. | Discussion et lien vers le message |
+
+Un nouveau message reste à sélectionner. Si une unité H5P change de contenu ou de position, il faut vérifier sa sélection. Lors d’une restauration sans les messages du Forum, le coach signale les références manquantes. La prévisualisation permet de relire le texte qui pourra être transmis au fournisseur IA, y compris les données personnelles que les auteurs auraient écrites dans leurs messages.
 
 ## Glossaire, Word et PowerPoint
 

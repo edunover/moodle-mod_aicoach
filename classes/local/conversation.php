@@ -43,6 +43,8 @@ final class conversation {
             $key = $stage === 'analysis' ? 'chatinvalidanalysis' : 'chatinvalidquestion';
         } else if ($exception->errorcode === 'ainogroundedquestion') {
             $key = 'chatnogroundedquestion';
+        } else if ($exception->errorcode === 'invalidaiquestioncontext') {
+            $key = 'chatinvalidquestion';
         }
         if ($key !== null) {
             $help = has_capability('moodle/site:config', \context_system::instance())

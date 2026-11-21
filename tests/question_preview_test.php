@@ -92,6 +92,7 @@ final class question_preview_test extends \advanced_testcase {
                         $this->assertSame($language, $data['language']);
                         $this->assertStringContainsString(\mod_aicoach\local\language_style::instruction($level), $prompt);
                         $this->assertStringContainsString('ne s’appliquent jamais aux citations', $prompt);
+                        $this->assertStringContainsString('Chaque nouvelle question doit se comprendre isolément', $prompt);
                         return true;
                     })
                 )->willReturn($this->response($snapshot));
@@ -489,6 +490,38 @@ final class question_preview_test extends \advanced_testcase {
             } catch (\moodle_exception $exception) {
                 $this->assertSame('invalidaiquote', $exception->errorcode);
             }
+        }
+    }
+
+    /**
+     * An initial question cannot depend on a role named only in the private source.
+     */
+    public function test_role_must_be_identifiable_in_the_question(): void {
+        $quote = 'Le rôle de Parent permet de consulter les notes de son enfant.';
+        $passages = ['p' => ['title' => 'Parent', 'text' => $quote, 'url' => 'https://example.org/parent']];
+        $response = ['answer' => 'Les notes de son enfant.', 'sourceid' => 'p', 'quote' => $quote];
+        $ambiguous = [
+            'Quelles informations un adulte référent peut-il consulter grâce à ce rôle ?',
+            'What information can a guardian see with this role?',
+            'Quelles ressources peut-on partager avec cet outil ?',
+            'Welke informatie kan een voogd bekijken met deze rol?',
+        ];
+        foreach ($ambiguous as $question) {
+            try {
+                \mod_aicoach\local\question_preview::parse(json_encode(['question' => $question] + $response), $passages);
+                $this->fail('A question with an unnamed role was accepted');
+            } catch (\mod_aicoach\local\diagnostic_exception $e) {
+                $this->assertSame('unnamed_subject', $e->reason());
+            }
+        }
+        $clear = [
+            'Quelles informations un adulte référent peut-il consulter grâce au rôle de Parent ?',
+            'Le rôle de Parent est attribué à un adulte référent. Que peut-il consulter grâce à ce rôle ?',
+            'Quel rôle permet à un adulte référent de consulter les notes de son enfant ?',
+        ];
+        foreach ($clear as $question) {
+            $result = \mod_aicoach\local\question_preview::parse(json_encode(['question' => $question] + $response), $passages);
+            $this->assertSame($question, $result['question']);
         }
     }
 

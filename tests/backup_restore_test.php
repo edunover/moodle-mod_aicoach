@@ -267,6 +267,31 @@ final class backup_restore_test extends \advanced_testcase {
     }
 
     /**
+     * A restored URL follows its native module. A forum selection follows its mapped post or requests review.
+     */
+    public function test_forum_and_url_restore(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $g = $this->getDataGenerator();
+        $course = $g->create_course();
+        $coach = $g->create_module('aicoach', ['course' => $course->id]);
+        $url = $g->create_module('url', ['course' => $course->id, 'externalurl' => 'https://example.org/guide']);
+        $forum = $g->create_module('forum', ['course' => $course->id]);
+        $discussion = $g->get_plugin_generator('mod_forum')->create_discussion([
+            'course' => $course->id, 'forum' => $forum->id, 'userid' => get_admin()->id, 'message' => 'Selected public post.',
+        ]);
+        $postid = $DB->get_field('forum_discussions', 'firstpost', ['id' => $discussion->id], MUST_EXIST);
+        source_selection::save($coach->cmid, [$url->cmid, source_selection::key($forum->cmid, 'p' . $postid)], 'Study this.');
+        [, $copy] = $this->roundtrip($course, $coach);
+        $this->assertEmpty($copy->restorepending);
+        $this->assertCount(2, source_selection::selected($copy->cmid));
+        [, $partial] = $this->roundtrip($course, $coach, null, false, ['forum_' . $forum->cmid . '_userinfo']);
+        $this->assertNotEmpty($partial->restorepending);
+        $this->assertCount(1, source_selection::selected($partial->cmid));
+    }
+
+    /**
      * Native page and cell mappings reconnect only the selected material after a full restore.
      */
     public function test_restored_lesson_wiki_and_database_items(): void {

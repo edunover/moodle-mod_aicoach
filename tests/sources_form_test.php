@@ -97,6 +97,8 @@ final class sources_form_test extends \advanced_testcase {
         $topic = $g->create_course_section(['course' => $course->id, 'section' => 1]);
         $book = $g->create_module('book', ['course' => $course->id, 'name' => 'Hidden book', 'visible' => 0, 'section' => 1]);
         $forum = $g->create_module('forum', ['course' => $course->id, 'name' => 'Peer discussion']);
+        $h5p = $g->create_module('h5pactivity', ['course' => $course->id, 'name' => 'Empty H5P']);
+        get_file_storage()->delete_area_files(\context_module::instance($h5p->cmid)->id, 'mod_h5pactivity', 'package');
         // Subsections are optional on Moodle 4.5 sites.
         \core\plugininfo\mod::enable_plugin('subsection', 1);
         $sub = $g->create_module('subsection', ['course' => $course->id, 'name' => 'Case study']);
@@ -135,8 +137,12 @@ final class sources_form_test extends \advanced_testcase {
         $booklabel = $xpath->query('//label[@for="' . $bookbox->getAttribute('id') . '"]')->item(0);
         $this->assertStringContainsString(get_string('hiddenfromstudents'), $booklabel->textContent);
         $unsupported = $xpath->query($section . '//label[input[@disabled] and contains(., "Peer discussion")]')->item(0);
-        $this->assertStringContainsString(get_string('unsupported', 'mod_aicoach'), $unsupported->textContent);
+        $this->assertStringContainsString(get_string('noforumsources', 'mod_aicoach'), $unsupported->textContent);
         $this->assertSame(0, $xpath->query('//input[@name="sources[' . $forum->cmid . ']"]')->length);
+        $h5pbadge = $xpath->query($section . '//label[input[@disabled] and contains(., "Empty H5P")]'
+            . '//span[contains(@class, "aicoach-h5p-empty-badge")]');
+        $this->assertSame(1, $h5pbadge->length);
+        $this->assertSame(get_string('noh5pactivitysources', 'mod_aicoach'), $h5pbadge->item(0)->textContent);
     }
 
     /**

@@ -28,6 +28,7 @@ final class source_catalog {
     public const VIEW_CAPABILITIES = [
         'page' => 'mod/page:view', 'book' => 'mod/book:read', 'label' => 'mod/label:view',
         'resource' => 'mod/resource:view', 'folder' => 'mod/folder:view', 'glossary' => 'mod/glossary:view',
+        'forum' => 'mod/forum:viewdiscussion', 'url' => 'mod/url:view', 'h5pactivity' => 'mod/h5pactivity:view',
         'lesson' => 'mod/lesson:view', 'wiki' => 'mod/wiki:viewpage', 'data' => 'mod/data:viewentry',
     ];
 
@@ -66,10 +67,23 @@ final class source_catalog {
                 'supported' => isset(self::VIEW_CAPABILITIES[$cm->modname])
                     && ($cm->modname !== 'resource' || resource_file::main_file($cm) !== null),
             ];
+            if ($cm->modname === 'url') {
+                $items[$cm->id]['supported'] = has_capability('mod/url:view', $cm->context) && url_source::target($cm) !== null;
+            }
+            if ($cm->modname === 'h5pactivity') {
+                try {
+                    $items[$cm->id]['entries'] = array_map(static fn($part) => $part['label'], h5p_source::units($cm));
+                } catch (\moodle_exception $e) {
+                    $items[$cm->id]['entries'] = [];
+                }
+                $items[$cm->id]['supported'] = !empty($items[$cm->id]['entries']);
+            }
             if (isset(activity_source::TYPES[$cm->modname])) {
                 $entries = activity_source::entries($cm, $records);
                 if ($cm->modname === 'data') {
                     $items[$cm->id]['records'] = $records;
+                } else if ($cm->modname === 'forum') {
+                    $items[$cm->id]['discussions'] = $records;
                 }
                 $items[$cm->id]['entries'] = $entries;
                 $items[$cm->id]['supported'] = !empty($entries);

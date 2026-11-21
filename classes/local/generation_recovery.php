@@ -37,6 +37,7 @@ final class generation_recovery {
      */
     public static function run(array $snapshot, string $stage, callable $generate): ?array {
         $rejections = 0;
+        $contextoffset = 0;
         $reason = '';
         $outcome = 'stopped';
         try {
@@ -49,7 +50,8 @@ final class generation_recovery {
                     throw new \moodle_exception('sessionchanged', 'mod_aicoach');
                 }
                 $current['replacement'] = $call > 0;
-                $current['contextoffset'] = $call;
+                $current['replacementreason'] = $reason;
+                $current['contextoffset'] = $contextoffset;
                 try {
                     $result = $generate($current);
                     $result['languagelevel'] = $current['languagelevel'];
@@ -58,13 +60,16 @@ final class generation_recovery {
                 } catch (\moodle_exception $exception) {
                     $codes = [
                         'invalidaiquote', 'invalidaiquoteshort', 'invalidaisource', 'invalidairesponse',
-                        'ainogroundedquestion', 'repeatedquestion',
+                        'ainogroundedquestion', 'repeatedquestion', 'invalidaiquestioncontext',
                     ];
                     if ($exception->module !== 'mod_aicoach' || !in_array($exception->errorcode, $codes, true)) {
                         throw $exception;
                     }
                     $rejections++;
                     $reason = $exception instanceof diagnostic_exception ? $exception->reason() : $exception->errorcode;
+                    if ($reason !== 'unnamed_subject') {
+                        $contextoffset++;
+                    }
                 }
             }
             $outcome = 'exhausted';

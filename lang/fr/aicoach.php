@@ -166,6 +166,8 @@ $string['generationunavailable'] = 'La séance ne peut pas démarrer pour le mom
 $string['glossarynoentries'] = 'Aucune entrée approuvée n’est disponible dans ce glossaire.';
 $string['glossaryunavailable'] = 'Une entrée sélectionnée du glossaire est indisponible. Vérifiez qu’elle existe encore et '
     . 'qu’elle est approuvée.';
+$string['h5pblock'] = 'Bloc {$a}';
+$string['h5ppage'] = 'Page {$a}';
 $string['hard'] = 'Difficile';
 $string['history_full'] = 'Dialogue complet et bilan dans l’activité';
 $string['history_none'] = 'Sans dialogue ni bilan dans l’activité';
@@ -191,6 +193,7 @@ $string['incidentstage_analysis'] = 'Analyse d’une réponse';
 $string['incidentstage_question'] = 'Préparation d’une question';
 $string['incidentsubject'] = 'Coach IA : génération refusée — {$a}';
 $string['invalidactor'] = 'La demande IA doit appartenir à l’utilisateur connecté.';
+$string['invalidaiquestioncontext'] = 'La question ne précise pas de quel sujet il s’agit. Générez une nouvelle question.';
 $string['invalidaiquote'] = 'L’extrait cité par l’IA ne correspond pas au texte de la source annoncée, même après '
     . 'uniformisation des espaces. Il peut avoir été traduit ou reformulé. Aucune question n’a '
     . 'été acceptée. Consultez le détail de la réponse dans le rapport d’utilisation IA de '
@@ -269,9 +272,12 @@ $string['newattempthelp'] = 'Cette action clôture la tentative en cours et util
     . 'première question ne peut pas être générée, la tentative en cours est conservée.';
 $string['nextquestion'] = 'Passer à la question suivante';
 $string['nodatasources'] = 'Aucun champ texte disponible dans les fiches accessibles.';
+$string['noforumsources'] = 'Aucun message public accessible dans ce forum.';
+$string['noh5pactivitysources'] = 'Aucun texte pédagogique pris en charge dans cette activité H5P.';
 $string['nolessonsources'] = 'Aucune page de contenu accessible dans cette leçon.';
 $string['nosavedsummary'] = 'Aucun bilan n’est conservé pour cette tentative, selon le mode de conservation ou la '
     . 'durée écoulée.';
+$string['nourlsources'] = 'Choisissez une URL HTTP ou HTTPS publique et statique.';
 $string['nowikisources'] = 'Aucune page de wiki accessible.';
 $string['objectives'] = 'Objectifs pédagogiques';
 $string['officeemptyslides'] = 'Diapositives écartées faute de texte lisible : {$a}.';
@@ -458,6 +464,9 @@ $string['teachingquestion'] = 'Difficulté : {$a->difficulty} · Langage : {$a->
 $string['toomanysources'] = 'Sélectionnez au maximum 20 sources.';
 $string['type'] = 'Type';
 $string['unsupported'] = 'Ce contenu n’est pas pris en charge';
+$string['urlauthrequired'] = 'Cette page limite l’accès ou demande une connexion.';
+$string['urltoolarge'] = 'Le téléchargement de cette URL dépasse 5 Mio.';
+$string['urlunavailable'] = 'AI Coach ne peut pas lire de page HTML ou de document public PDF, DOCX ou PPTX à cette adresse.';
 $string['workingretention'] = 'Les échanges nécessaires à la reprise sont conservés temporairement, au maximum {$a} '
     . 'jours sans échange. Après la fin, la conservation suit le réglage de l’activité. Les '
     . 'appels au fournisseur et ses journaux suivent la politique IA Moodle.';

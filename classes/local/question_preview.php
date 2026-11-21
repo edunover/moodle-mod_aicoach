@@ -242,9 +242,30 @@ final class question_preview {
             ]);
         }
         $data['quote'] = $quotation;
+        if (self::has_unintroduced_subject($data['question'])) {
+            throw new diagnostic_exception('invalidaiquestioncontext', 'unnamed_subject', $diagnostics);
+        }
         $data['url'] = $source['url'];
         $data['title'] = $source['title'];
         return $data;
+    }
+
+    /**
+     * Catch common bare demonstratives at the end of a question without introductory context.
+     *
+     * @param string $question Generated initial question in the dialogue language.
+     * @return bool Whether the question needs to identify its subject.
+     */
+    private static function has_unintroduced_subject(string $question): bool {
+        $reference = '/\b(ce rôle|cet outil|cette activité|cette méthode|this role|this tool|this activity|this method'
+            . '|deze rol|dit hulpmiddel|deze activiteit|deze methode)\s*\?\s*$/iu';
+        if (!preg_match($reference, $question, $match, PREG_OFFSET_CAPTURE)) {
+            return false;
+        }
+        // Leave questions with an introductory scenario or a previously mentioned subject to the wording instruction.
+        $before = \core_text::strtolower(substr($question, 0, $match[1][1]));
+        [, $noun] = explode(' ', \core_text::strtolower($match[1][0]), 2);
+        return !preg_match('/[.,;:«“"\n]/u', $before) && !str_contains($before, $noun);
     }
 
     /**

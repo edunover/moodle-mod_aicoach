@@ -1,88 +1,94 @@
 const {test, expect} = require('@playwright/test');
 const path = require('node:path');
 
-test('bulk choice is scoped, keyboard accessible and reflects saved and partial selections', async ({page}) => {
-    const group = (id, saved) => `
-        <div data-aicoach-selection-group id="${id}">
-            <div class="form-check" hidden>
-                <input type="checkbox" id="all-${id}" class="form-check-input" data-aicoach-select-all>
-                <label for="all-${id}">Tout sélectionner</label>
-            </div>
-            <input type="checkbox" name="sources[${id}1]" ${saved ? 'checked' : ''}>
-            <input type="checkbox" name="sources[${id}2]">
-            <input type="checkbox" name="sources[${id}3]" disabled>
-        </div>`;
-    const ids = ['record1', 'record2', 'folder', 'glossary', 'lesson', 'wiki1', 'wiki2'];
-    await page.setContent(`<main id="aicoach-preparation"><form>
-        ${ids.map(id => group(id, id === 'record1')).join('')}
-        </form></main>`);
+function group(id, title, contents) {
+    return `<div class="aicoach-selection-group" data-aicoach-selection-group role="group" aria-labelledby="${id}-title">
+        <label class="aicoach-bulk-check" hidden>
+            <input type="checkbox" data-aicoach-select-all aria-labelledby="${id}-action ${id}-title">
+            <span id="${id}-action" class="accesshide">Tout sélectionner</span>
+        </label>
+        <details id="${id}" class="aicoach-source-group"><summary id="${id}-title">
+            <span class="aicoach-source-label">${title}</span></summary>
+            <div class="aicoach-source-children">${contents}</div>
+        </details></div>`;
+}
+
+async function render(page, rows) {
+    await page.setContent('<main id="aicoach-preparation"><form class="aicoach-source-tree">' + rows + '</form></main>');
+    await page.addStyleTag({path: path.join(__dirname, '../../styles.css')});
+    // The Boost theme supplies the accesshide utility in Moodle.
+    await page.addStyleTag({content: '.accesshide {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);}'});
     await page.addScriptTag({path: path.join(__dirname, '../../prepare.js')});
-    for (const id of ids) {
-        const box = page.locator('#' + id);
-        const toggle = box.getByRole('checkbox', {name: 'Tout sélectionner', exact: true});
-        const items = box.locator('input[name]:enabled');
-        await expect(toggle).toHaveJSProperty('indeterminate', id === 'record1');
-        await toggle.focus();
-        await page.keyboard.press('Space');
-        await expect(toggle).toBeChecked();
-        await expect(items.nth(0)).toBeChecked();
-        await expect(items.nth(1)).toBeChecked();
-        await expect(box.locator(':disabled')).not.toBeChecked();
-        await expect(page.locator('input[name]:checked')).toHaveCount(2);
-        await expect(page.locator('[data-aicoach-select-all]:checked')).toHaveCount(1);
-        await items.nth(0).uncheck();
-        await expect(toggle).toHaveJSProperty('indeterminate', true);
-        await toggle.click();
-        await toggle.click();
-        await expect(items.nth(0)).not.toBeChecked();
-        await expect(items.nth(1)).not.toBeChecked();
+}
+
+test('collapsed rows show saved selections and keep bulk selection independent from disclosure', async ({page}) => {
+    const names = ['Forum', 'H5P', 'Dossier', 'Glossaire', 'Leçon', 'Wiki'];
+    const rows = names.map((name, i) => group('g' + i, name,
+        `<input type="checkbox" name="sources[${i}a]" ${i < 2 ? 'checked' : ''}>
+         <input type="checkbox" name="sources[${i}b]" ${i === 1 ? 'checked' : ''}>
+         <input type="checkbox" name="sources[${i}c]" disabled>`));
+    await render(page, rows.join(''));
+    for (const [i, name] of names.entries()) {
+        const details = page.locator('#g' + i);
+        const toggle = page.getByRole('checkbox', {name: 'Tout sélectionner ' + name, exact: true});
+        await expect(toggle).toBeVisible();
+        await expect(toggle).toHaveJSProperty('checked', i === 1);
+        await expect(toggle).toHaveJSProperty('indeterminate', i === 0);
+        await expect(details).toHaveJSProperty('open', false);
     }
+    const forum = page.locator('#g0');
+    const summary = forum.locator('summary');
+    const toggle = page.getByRole('checkbox', {name: 'Tout sélectionner Forum', exact: true});
+    await toggle.focus();
+    await page.keyboard.press('Space');
+    await expect(toggle).toBeChecked();
+    await expect(forum.locator('input[name]:checked')).toHaveCount(2);
+    await expect(forum.locator(':disabled')).not.toBeChecked();
+    await expect(forum).toHaveJSProperty('open', false);
+    await summary.click({position: {x: 4, y: 12}});
+    await expect(forum).toHaveJSProperty('open', true);
+    await expect(toggle).toBeChecked();
+    await forum.locator('input[name]').first().uncheck();
+    await summary.locator('span').click();
+    await expect(forum).toHaveJSProperty('open', false);
+    await expect(toggle).toHaveJSProperty('indeterminate', true);
+    await toggle.click();
+    await toggle.click();
+    await expect(forum.locator('input[name]:checked')).toHaveCount(0);
+    await expect(forum).toHaveJSProperty('open', false);
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await expect(forum).toHaveJSProperty('open', true);
+    await expect(page.locator('#g1 input[name]:checked')).toHaveCount(2);
 });
 
-test('database master selects all fifty fields across collapsed records in that activity', async ({page}) => {
-    const group = (id, contents) =>
-        '<div data-aicoach-selection-group id="' + id + '"><div hidden>' +
-        '<input type="checkbox" data-aicoach-select-all id="all-' + id + '">' +
-        '<label for="all-' + id + '">Tout sélectionner</label></div>' + contents + '</div>';
+test('database master and collapsed record controls synchronise in both directions', async ({page}) => {
     const database = (id, count) => {
         const records = Array.from({length: count}, (_, record) => {
             const key = id + '-' + record;
             const fields = Array.from({length: 5}, (_, field) =>
                 '<input type="checkbox" name="sources[' + key + '-' + field + ']"' +
                 (id === 'db' && record === 0 && field === 0 ? ' checked' : '') + '>');
-            return '<details><summary>Fiche ' + (record + 1) + '</summary>' +
-                group(key, fields.join('')) + '</details>';
+            return group(key, 'Fiche ' + (record + 1), fields.join(''));
         });
-        return group(id, records.join(''));
+        return group(id, id, records.join(''));
     };
-    await page.setContent('<main id="aicoach-preparation"><form>' + database('db', 10) +
-        database('other', 1) + '</form></main>');
-    await page.addScriptTag({path: path.join(__dirname, '../../prepare.js')});
+    await render(page, database('db', 10) + database('other', 1));
     const db = page.locator('#db');
-    const master = db.locator('#all-db');
-    const records = db.locator('details');
-    const first = records.first();
+    const master = page.getByRole('checkbox', {name: 'Tout sélectionner db', exact: true});
+    const record = db.getByRole('checkbox', {name: 'Tout sélectionner Fiche 1', exact: true});
     await expect(master).toHaveJSProperty('indeterminate', true);
-    await expect(first.locator('[data-aicoach-select-all]')).toHaveJSProperty('indeterminate', true);
-    await master.focus();
-    await page.keyboard.press('Space');
+    await master.click();
+    await expect(db).toHaveJSProperty('open', false);
     await expect(db.locator('input[name]:checked')).toHaveCount(50);
-    await expect(db.locator('details [data-aicoach-select-all]:checked')).toHaveCount(10);
+    expect(await page.locator('form').evaluate(form => [...new FormData(form).keys()])).toHaveLength(50);
+    await db.locator(':scope > summary').click();
     await expect(db.locator('details[open]')).toHaveCount(0);
-    await expect(page.locator('#other :checked')).toHaveCount(0);
-    await expect(master).toBeChecked();
-    expect(await page.locator('form').evaluate(form => Array.from(new FormData(form).keys()))).toHaveLength(50);
-    await first.locator('summary').click();
-    await first.locator('input[name]').first().uncheck();
-    const recordToggle = first.getByRole('checkbox', {name: 'Tout sélectionner', exact: true});
-    await expect(recordToggle).toHaveJSProperty('indeterminate', true);
-    await expect(master).toHaveJSProperty('indeterminate', true);
-    await expect(records.nth(1).locator('[data-aicoach-select-all]')).toBeChecked();
-    await recordToggle.click();
-    await expect(master).toBeChecked();
-    await recordToggle.click();
+    await expect(record).toBeChecked();
+    await record.click();
     await expect(db.locator('input[name]:checked')).toHaveCount(45);
     await expect(master).toHaveJSProperty('indeterminate', true);
+    await expect(db.locator('details[open]')).toHaveCount(0);
     await master.click();
     await master.click();
     await expect(db.locator(':checked')).toHaveCount(0);

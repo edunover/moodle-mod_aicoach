@@ -153,6 +153,8 @@ $string['generationunavailable'] = 'The session cannot start at the moment. No a
     . 'allowance.';
 $string['glossarynoentries'] = 'No approved entries are available in this glossary.';
 $string['glossaryunavailable'] = 'A selected glossary entry is unavailable. Check that it still exists and is approved.';
+$string['h5pblock'] = 'Block {$a}';
+$string['h5ppage'] = 'Page {$a}';
 $string['hard'] = 'Hard';
 $string['history_full'] = 'Full dialogue and report in the activity';
 $string['history_none'] = 'No dialogue or report in the activity';
@@ -177,6 +179,7 @@ $string['incidentstage_analysis'] = 'Answer analysis';
 $string['incidentstage_question'] = 'Question preparation';
 $string['incidentsubject'] = 'AI Coach: rejected generation — {$a}';
 $string['invalidactor'] = 'The AI request must belong to the authenticated user.';
+$string['invalidaiquestioncontext'] = 'The question does not identify what it is asking about. Generate a new question.';
 $string['invalidaiquote'] = 'The AI quotation does not match the cited source, even after normalising whitespace. It '
     . 'may have been translated or paraphrased. No question was accepted. Check the response '
     . 'details in the Moodle AI usage report.';
@@ -251,9 +254,12 @@ $string['newattempthelp'] = 'This closes your current attempt and uses a new att
     . 'generated, your current attempt is kept.';
 $string['nextquestion'] = 'Go to the next question';
 $string['nodatasources'] = 'No text fields are available in the entries you can read.';
+$string['noforumsources'] = 'No accessible public posts are available.';
+$string['noh5pactivitysources'] = 'No supported teaching text is available in this H5P activity.';
 $string['nolessonsources'] = 'No accessible content pages in this lesson.';
 $string['nosavedsummary'] = 'No summary is retained for this attempt, according to the retention mode or elapsed '
     . 'time.';
+$string['nourlsources'] = 'Choose a static public HTTP or HTTPS URL.';
 $string['nowikisources'] = 'No accessible wiki pages.';
 $string['objectives'] = 'Learning objectives';
 $string['officeemptyslides'] = 'Slides without readable text were skipped: {$a}.';
@@ -427,6 +433,9 @@ $string['teachingquestion'] = 'Difficulty: {$a->difficulty} · Language: {$a->la
 $string['toomanysources'] = 'Select no more than 20 sources.';
 $string['type'] = 'Type';
 $string['unsupported'] = 'This content is not supported';
+$string['urlauthrequired'] = 'This page restricts access or requires sign-in.';
+$string['urltoolarge'] = 'The URL download exceeds 5 MiB.';
+$string['urlunavailable'] = 'AI Coach could not read a public HTML, PDF, DOCX or PPTX document at this URL.';
 $string['workingretention'] = 'Exchanges needed to resume are stored temporarily, for up to {$a} days without an '
     . 'exchange. After completion, the activity retention setting applies. Provider requests '
     . 'and logs follow Moodle’s AI policy.';

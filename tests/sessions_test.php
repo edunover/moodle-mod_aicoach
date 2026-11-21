@@ -338,6 +338,37 @@ final class sessions_test extends \advanced_testcase {
     }
 
     /**
+     * An ambiguous initial question is reformulated using the same evidence before the learner sees it.
+     */
+    public function test_unnamed_subject_is_reformulated_before_display(): void {
+        global $DB;
+        [$activity, $page] = $this->fixture();
+        $text = 'Le rôle de Parent permet de consulter les notes de son enfant.';
+        $DB->set_field('page', 'content', $text, ['id' => $page->id]);
+        $clear = 'Quelles informations un adulte référent peut-il consulter grâce au rôle de Parent ?';
+        $targets = [];
+        $ai = $this->createMock(\mod_aicoach\local\ai\text_generator::class);
+        $ai->expects($this->exactly(2))->method('generate')->willReturnCallback(
+            function ($context, $userid, string $prompt) use (&$targets, $text, $clear): string {
+                $data = json_decode(explode('Données : ', $prompt, 2)[1], true);
+                $question = 'Quelles informations un adulte référent peut-il consulter grâce à ce rôle ?';
+                if ($targets) {
+                    $this->assertStringContainsString('La question précédente ne nommait pas son sujet', $prompt);
+                    $question = $clear;
+                }
+                $targets[] = $data['targetsourceid'];
+                return json_encode([
+                    'question' => $question, 'answer' => 'Les notes de son enfant.',
+                    'sourceid' => $data['targetsourceid'], 'quote' => $text,
+                ]);
+            }
+        );
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $ai);
+        $this->assertSame($targets[0], $targets[1]);
+        $this->assertSame($clear, sessions::view($activity->cmid, $id)['turn']['prompt']);
+    }
+
+    /**
      * A source change stops replacement calls before another prompt can be sent.
      */
     public function test_replacement_rechecks_sources(): void {
