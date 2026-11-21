@@ -86,15 +86,15 @@ final class activity_source_test extends \advanced_testcase {
         $xpath = new \DOMXPath($doc);
         foreach (['lesson' => [$lesson->cmid, 1], 'wiki' => [$wiki->cmid, 2]] as $type => [$cmid, $count]) {
             $groupid = 'aicoach-' . $type . '-' . $cmid;
-            $group = '//details[@id="' . $groupid . '"]';
-            $toggle = $xpath->query($group . '//input[@data-aicoach-select-all and not(@name)]')->item(0);
+            $grouppath = '//details[@id="' . $groupid . '"]';
+            $toggle = $xpath->query($grouppath . '//input[@data-aicoach-select-all and not(@name)]')->item(0);
             $this->assertNotNull($toggle);
-            $label = $xpath->query($group . '//label[@for="' . $toggle->getAttribute('id') . '"]')->item(0);
+            $label = $xpath->query($grouppath . '//label[@for="' . $toggle->getAttribute('id') . '"]')->item(0);
             $this->assertSame(get_string('selectall'), $label->textContent);
             $scope = $xpath->query('ancestor::*[@role="group"][1]', $toggle)->item(0);
-            $summary = $xpath->query($group . '/summary')->item(0);
+            $summary = $xpath->query($grouppath . '/summary')->item(0);
             $this->assertSame($summary->getAttribute('id'), $scope->getAttribute('aria-labelledby'));
-            $this->assertSame($count, $xpath->query($group . '//input[@type="checkbox" and @name]')->length);
+            $this->assertSame($count, $xpath->query($grouppath . '//input[@type="checkbox" and @name]')->length);
         }
         $dbrow = '//details[@id="aicoach-data-' . $data->cmid . '"]';
         $master = $xpath->query($dbrow . '//input[@data-aicoach-select-all and not(@name)]')->item(0);
