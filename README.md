@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.4.10-dev.3` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.4.10-dev.4` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et parcours socratique avec progression constante, croissante ou adaptative. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -28,6 +28,7 @@ L'enseignant sélectionne les contenus pertinents du cours et valide les objecti
 - Sélection persistante des Pages, Livres, Zones texte et média, entrées approuvées de Glossaire, pages de Leçon et de Wiki, champs de fiches de Base de données, Fichiers PDF, DOCX ou PPTX et PDF choisis individuellement dans les Dossiers, avec les icônes natives de Moodle et les états de visibilité. Les sections et sous-sections suivent l’ordre du cours.
 - Panneaux repliables de prévisualisation des sources et de la question, avec références aux Pages, aux Zones texte et média, aux entrées du Glossaire, aux documents Word, aux diapositives, aux chapitres et aux pages des PDF.
 - Une question IA de prévisualisation, ses éléments de réponse et une citation vérifiée dans la source.
+- Chaque nouvelle question doit nommer le sujet nécessaire à sa compréhension. Si le nom est lui-même la réponse attendue, le coach fournit les indices tirés de la source.
 - Vérification des droits, refus des sources modifiées depuis la prévisualisation, protection contre les doubles soumissions et consentement IA natif.
 - Adaptateur `core_ai`, action native `generate_text`, injection de dépendance et contrôles d'identité, de capacité, de politique IA et de contexte.
 - Politiques pures de progression et d'autorisation de tentative, testables indépendamment du fournisseur.

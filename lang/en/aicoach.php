@@ -179,6 +179,7 @@ $string['incidentstage_analysis'] = 'Answer analysis';
 $string['incidentstage_question'] = 'Question preparation';
 $string['incidentsubject'] = 'AI Coach: rejected generation — {$a}';
 $string['invalidactor'] = 'The AI request must belong to the authenticated user.';
+$string['invalidaiquestioncontext'] = 'The question does not identify what it is asking about. Generate a new question.';
 $string['invalidaiquote'] = 'The AI quotation does not match the cited source, even after normalising whitespace. It '
     . 'may have been translated or paraphrased. No question was accepted. Check the response '
     . 'details in the Moodle AI usage report.';

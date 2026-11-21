@@ -189,6 +189,7 @@ $string['incidentstage_analysis'] = 'Analyse van een antwoord';
 $string['incidentstage_question'] = 'Voorbereiding van een vraag';
 $string['incidentsubject'] = 'AI Coach: geweigerde generatie — {$a}';
 $string['invalidactor'] = 'De AI-aanvraag moet bij de ingelogde gebruiker horen.';
+$string['invalidaiquestioncontext'] = 'De vraag maakt niet duidelijk over welk onderwerp het gaat. Genereer een nieuwe vraag.';
 $string['invalidaiquote'] = 'Het AI-citaat komt niet overeen met de vermelde bron, ook niet na het normaliseren van '
     . 'witruimte. Het kan vertaald of geparafraseerd zijn. Er is geen vraag aanvaard. '
     . 'Controleer de antwoorddetails in het rapport over AI-gebruik in Moodle.';

@@ -193,6 +193,7 @@ $string['incidentstage_analysis'] = 'Analyse d’une réponse';
 $string['incidentstage_question'] = 'Préparation d’une question';
 $string['incidentsubject'] = 'Coach IA : génération refusée — {$a}';
 $string['invalidactor'] = 'La demande IA doit appartenir à l’utilisateur connecté.';
+$string['invalidaiquestioncontext'] = 'La question ne précise pas de quel sujet il s’agit. Générez une nouvelle question.';
 $string['invalidaiquote'] = 'L’extrait cité par l’IA ne correspond pas au texte de la source annoncée, même après '
     . 'uniformisation des espaces. Il peut avoir été traduit ou reformulé. Aucune question n’a '
     . 'été acceptée. Consultez le détail de la réponse dans le rapport d’utilisation IA de '
