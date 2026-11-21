@@ -34,7 +34,7 @@
         const fieldSelector = 'input[type="checkbox"][name^="sources["]:enabled';
         const groups = Array.from(root.querySelectorAll(groupSelector), element => ({
             element,
-            toggle: element.querySelector(':scope > label ' + toggleSelector),
+            toggle: element.querySelector(':scope > .aicoach-selection-heading ' + toggleSelector),
             fields: Array.from(element.querySelectorAll(fieldSelector))
         }));
         const sync = ({toggle, fields}) => {
@@ -43,7 +43,24 @@
             toggle.indeterminate = checked > 0 && checked < fields.length;
         };
         groups.forEach(group => {
-            group.toggle.parentElement.hidden = false;
+            const panel = group.element.querySelector(':scope > details');
+            const summary = panel.querySelector(':scope > summary');
+            const heading = group.element.querySelector(':scope > .aicoach-selection-heading');
+            const button = heading.querySelector('button');
+            const title = heading.querySelector('.aicoach-disclosure-title');
+            // Without JavaScript the native summary displays this same title and opens the group.
+            title.id = summary.id;
+            summary.removeAttribute('id');
+            title.append(...summary.childNodes);
+            summary.hidden = true;
+            heading.hidden = false;
+            const syncDisclosure = () => button.setAttribute('aria-expanded', String(panel.open));
+            button.addEventListener('click', () => {
+                panel.open = !panel.open;
+                syncDisclosure();
+            });
+            panel.addEventListener('toggle', syncDisclosure);
+            syncDisclosure();
             sync(group);
         });
         root.addEventListener('change', event => {

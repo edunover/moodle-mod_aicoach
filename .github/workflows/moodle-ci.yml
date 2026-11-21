@@ -123,6 +123,7 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
           MOODLE_BRANCH: ${{ matrix.moodle }}
+          AICOACH_TEST_FORM_HTML: ${{ matrix.php == '8.3' && (matrix.moodle == 'MOODLE_405_STABLE' || matrix.moodle == 'MOODLE_503_STABLE') && format('{0}/source-form.html', runner.temp) || '' }}
         run: |
           if [[ "$MOODLE_BRANCH" == "MOODLE_405_STABLE" ]]; then
             moodle-plugin-ci phpunit --fail-on-warning --fail-on-risky
@@ -132,3 +133,16 @@ jobs:
               --fail-on-warning --fail-on-risky --fail-on-notice --fail-on-deprecation \
               --display-notices --display-deprecations
           fi
+      - name: Measure the Moodle source form in Chromium with Boost
+        if: matrix.php == '8.3' && (matrix.moodle == 'MOODLE_405_STABLE' || matrix.moodle == 'MOODLE_503_STABLE')
+        env:
+          AICOACH_TEST_FORM_HTML: ${{ runner.temp }}/source-form.html
+          AICOACH_TEST_BROWSER_CHANNEL: chrome
+        run: |
+          test -s "$AICOACH_TEST_FORM_HTML"
+          core="$GITHUB_WORKSPACE/moodle"
+          if [[ -d "$core/public/theme" ]]; then core="$core/public"; fi
+          export AICOACH_TEST_BOOST_CSS="$core/theme/boost/style/moodle.css"
+          cd plugin/tests/browser
+          npm install --ignore-scripts --no-audit --no-fund
+          npx playwright test source_selection.spec.cjs --grep 'bulk checkbox aligns'
