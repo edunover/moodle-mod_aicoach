@@ -24,8 +24,12 @@ namespace mod_aicoach\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class source_catalog {
-    /** @var string[] Supported text source types. */
-    public const INITIAL_TYPES = ['page', 'book', 'resource', 'folder', 'label', 'glossary'];
+    /** @var array Required native read capability per source module. */
+    public const VIEW_CAPABILITIES = [
+        'page' => 'mod/page:view', 'book' => 'mod/book:read', 'label' => 'mod/label:view',
+        'resource' => 'mod/resource:view', 'folder' => 'mod/folder:view', 'glossary' => 'mod/glossary:view',
+        'lesson' => 'mod/lesson:view', 'wiki' => 'mod/wiki:viewpage', 'data' => 'mod/data:viewentry',
+    ];
 
     /**
      * Check visibility for this reader, including the course location of inline content.
@@ -59,9 +63,17 @@ final class source_catalog {
                 'type' => $cm->modname,
                 'section' => $cm->sectionnum,
                 'stealth' => $cm->is_stealth(),
-                'supported' => in_array($cm->modname, self::INITIAL_TYPES, true)
+                'supported' => isset(self::VIEW_CAPABILITIES[$cm->modname])
                     && ($cm->modname !== 'resource' || resource_file::main_file($cm) !== null),
             ];
+            if (isset(activity_source::TYPES[$cm->modname])) {
+                $entries = activity_source::entries($cm, $records);
+                if ($cm->modname === 'data') {
+                    $items[$cm->id]['records'] = $records;
+                }
+                $items[$cm->id]['entries'] = $entries;
+                $items[$cm->id]['supported'] = !empty($entries);
+            }
             if ($cm->modname === 'glossary') {
                 $entries = [];
                 if (has_capability('mod/glossary:view', $cm->context)) {

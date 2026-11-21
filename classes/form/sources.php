@@ -119,10 +119,12 @@ final class sources extends \moodleform {
             $reason = match ($source['type']) {
                 'folder' => 'foldernopdfs',
                 'glossary' => 'glossarynoentries',
+                'lesson', 'wiki', 'data' => 'no' . $source['type'] . 'sources',
                 'resource' => 'pdfunavailable',
                 default => 'unsupported',
             };
-            $caption .= ' ' . \html_writer::span(get_string($reason, 'mod_aicoach'), 'aicoach-source-reason');
+            $reasonclass = $reason === 'unsupported' ? 'aicoach-source-badge aicoach-unsupported-badge' : 'aicoach-source-reason';
+            $caption .= ' ' . \html_writer::span(get_string($reason, 'mod_aicoach'), $reasonclass);
         }
         $caption = $icon . \html_writer::span($caption, 'aicoach-source-caption');
         $muted = $hidden || !$source['supported'];
@@ -139,13 +141,52 @@ final class sources extends \moodleform {
             $this->add_checkbox($source['cmid'], $label);
             return;
         }
-        $mform->addElement('html', \html_writer::start_tag('details', [
-            'id' => 'aicoach-' . $source['type'] . '-' . $source['cmid'], 'class' => 'aicoach-source-group',
-        ]) . \html_writer::tag('summary', $label) . \html_writer::start_div('aicoach-source-children'));
-        foreach ($children as $key => $name) {
-            $this->add_checkbox(\mod_aicoach\local\source_selection::key($source['cmid'], $key), s($name));
+        $id = 'aicoach-' . $source['type'] . '-' . $source['cmid'];
+        $mform->addElement('html', \html_writer::start_tag('details', ['id' => $id, 'class' => 'aicoach-source-group'])
+            . \html_writer::tag('summary', $label, ['id' => $id . '-title']) . \html_writer::start_div('aicoach-source-children'));
+        $this->start_selection_group($id . '-title');
+        if (isset($source['records'])) {
+            foreach ($source['records'] as $recordid => $fields) {
+                $recordgroup = $id . '-record-' . $recordid;
+                $recordtitle = s(get_string('sourcerecord', 'mod_aicoach', $recordid));
+                $mform->addElement('html', \html_writer::start_tag('details', ['id' => $recordgroup])
+                    . \html_writer::tag('summary', $recordtitle, ['id' => $recordgroup . '-title']));
+                $this->start_selection_group($recordgroup . '-title');
+                $this->add_items($source['cmid'], $fields);
+                $mform->addElement('html', '</div></details>');
+            }
+        } else {
+            $this->add_items($source['cmid'], $children);
         }
-        $mform->addElement('html', '</div></details>');
+        $mform->addElement('html', '</div></div></details>');
+    }
+
+    /**
+     * Add the selectable source items in the current group.
+     *
+     * @param int $cmid Source course module ID.
+     * @param array $items Labels keyed by the selection key component.
+     */
+    private function add_items(int $cmid, array $items): void {
+        foreach ($items as $key => $name) {
+            $this->add_checkbox(\mod_aicoach\local\source_selection::key($cmid, $key), s($name));
+        }
+    }
+
+    /**
+     * Open a named group with the common toggle for its enabled checkboxes.
+     *
+     * @param string $titleid ID of the activity or record summary that names this group.
+     */
+    private function start_selection_group(string $titleid): void {
+        $toggleid = \html_writer::random_id('aicoach-select-all-');
+        $toggle = \html_writer::empty_tag('input', [
+            'type' => 'checkbox', 'id' => $toggleid, 'class' => 'form-check-input', 'data-aicoach-select-all' => '',
+        ]);
+        $label = \html_writer::tag('label', s(get_string('selectall')), ['for' => $toggleid]);
+        $this->_form->addElement('html', \html_writer::start_tag('div', [
+            'data-aicoach-selection-group' => '', 'role' => 'group', 'aria-labelledby' => $titleid,
+        ]) . \html_writer::tag('div', $toggle . $label, ['class' => 'form-check', 'hidden' => 'hidden']));
     }
 
     /**
@@ -172,7 +213,7 @@ final class sources extends \moodleform {
             return '';
         }
         $status = $hidden ? get_string('hiddenfromstudents') : get_string('sourcestealth', 'mod_aicoach');
-        return ' ' . \html_writer::span($status, 'aicoach-visibility-badge');
+        return ' ' . \html_writer::span($status, 'aicoach-source-badge');
     }
 
     /**
@@ -184,7 +225,8 @@ final class sources extends \moodleform {
      */
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
-        $count = count(array_filter($data['sources'] ?? []));
+        $keys = array_keys(array_filter($data['sources'] ?? []));
+        $count = count(\mod_aicoach\local\source_selection::group_keys($keys));
         if (!$count) {
             $errors['sourcestatus'] = get_string('selectsources', 'mod_aicoach');
         } else if ($count > \mod_aicoach\local\source_selection::MAX_SOURCES) {

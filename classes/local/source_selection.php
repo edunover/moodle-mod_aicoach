@@ -52,11 +52,32 @@ final class source_selection {
             if (preg_match('/^[1-9][0-9]*$/D', (string) $key)) {
                 return [(int) $key, self::WHOLE_MODULE];
             }
-            if (preg_match('/^f([1-9][0-9]*)_([0-9a-f]{64}|e[1-9][0-9]{0,18})$/D', (string) $key, $match)) {
+            if (preg_match('/^f([1-9][0-9]*)_([0-9a-f]{64}|[elwd][1-9][0-9]{0,18})$/D', (string) $key, $match)) {
                 return [(int) $match[1], $match[2]];
             }
         }
         throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
+    }
+
+    /**
+     * Group cells of a Database activity into one source while preserving explicit child selections.
+     *
+     * @param array $keys Submitted or stored selection keys.
+     * @return array Each group contains a course module ID and its selected item keys.
+     */
+    public static function group_keys(array $keys): array {
+        $groups = [];
+        foreach ($keys as $key) {
+            [$cmid, $item] = self::decode($key);
+            if (preg_match('/^d[1-9][0-9]{0,18}$/D', $item)) {
+                $group = 'data' . $cmid;
+                $groups[$group] ??= [$cmid, []];
+                $groups[$group][1][] = $item;
+            } else {
+                $groups[] = [$cmid, [$item]];
+            }
+        }
+        return $groups;
     }
 
     /**
@@ -118,20 +139,21 @@ final class source_selection {
         if ($objectives === '' || strlen($objectives) > 4000) {
             throw new \moodle_exception('invalidobjectives', 'mod_aicoach');
         }
-        if (count($ids) > self::MAX_SOURCES) {
+        if (count(self::group_keys($ids)) > self::MAX_SOURCES) {
             throw new \moodle_exception('toomanysources', 'mod_aicoach');
         }
         $catalog = source_catalog::list_for_teacher($activity->course);
         $valid = [];
+        $modules = [];
         foreach ($ids as $key) {
             [$id, $filekey] = self::decode($key);
             if (empty($catalog[$id]['supported'])) {
                 throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
             }
-            $cm = source_material::readable_module($activity->course, $id);
+            $cm = $modules[$id] ??= source_material::readable_module($activity->course, $id);
             $selectable = match ($cm->modname) {
                 'folder' => isset($catalog[$id]['files'][$filekey]),
-                'glossary' => isset($catalog[$id]['entries'][$filekey]),
+                'glossary', 'lesson', 'wiki', 'data' => isset($catalog[$id]['entries'][$filekey]),
                 default => $filekey === self::WHOLE_MODULE,
             };
             if (!$selectable) {

@@ -95,6 +95,9 @@
     padding: .22rem 0;
     margin: 0;
 }
+.aicoach-source-tree .form-check[hidden] {
+    display: none;
+}
 .aicoach-source-tree input[type="checkbox"] {
     position: static;
     float: none;
@@ -133,7 +136,7 @@
 .aicoach-source-reason {
     color: var(--aicoach-muted);
 }
-.aicoach-visibility-badge {
+.aicoach-source-badge {
     display: inline-block;
     max-width: 100%;
     vertical-align: middle;
@@ -145,6 +148,10 @@
     font-size: .77rem;
     font-weight: 600;
     line-height: 1.3;
+}
+.aicoach-unsupported-badge {
+    background: var(--bs-warning-bg-subtle, #fff1ce);
+    color: var(--bs-warning-text-emphasis, #674400);
 }
 .aicoach-source-reason {
     display: inline-block;

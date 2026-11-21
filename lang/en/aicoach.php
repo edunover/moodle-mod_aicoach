@@ -250,8 +250,11 @@ $string['newattempt'] = 'New attempt';
 $string['newattempthelp'] = 'This closes your current attempt and uses a new attempt. If the first question cannot be '
     . 'generated, your current attempt is kept.';
 $string['nextquestion'] = 'Go to the next question';
+$string['nodatasources'] = 'No text fields are available in the entries you can read.';
+$string['nolessonsources'] = 'No accessible content pages in this lesson.';
 $string['nosavedsummary'] = 'No summary is retained for this attempt, according to the retention mode or elapsed '
     . 'time.';
+$string['nowikisources'] = 'No accessible wiki pages.';
 $string['objectives'] = 'Learning objectives';
 $string['officeemptyslides'] = 'Slides without readable text were skipped: {$a}.';
 $string['officenotext'] = 'This file contains no readable text. Add text to the document or to a visible slide.';
@@ -364,9 +367,9 @@ $string['retrycoaching'] = 'Retry analysis of my answer';
 $string['savedobjectives'] = 'Saved objectives:';
 $string['savesources'] = 'Save and preview the information source';
 $string['scaffoldnotice'] = 'Prepare sources and objectives, then open the Socratic dialogue. Progression can be constant, easy to difficult or adaptive.';
-$string['selectionhelp'] = 'Select up to 20 sources. Each glossary entry and each PDF selected inside a folder counts as '
-    . 'one source. Local File resources support PDF, Word (DOCX) and PowerPoint (PPTX). PDFs are '
-    . 'limited to 5 MiB and 100 pages. Scanned PDFs require OCR.';
+$string['selectionhelp'] = 'Select up to 20 sources. Selected fields from the same Database count together as one source. '
+    . 'Each other selected item counts individually. File resources support PDF, '
+    . 'DOCX and PPTX. PDFs are limited to 5 MiB and 100 pages. Scanned PDFs require OCR.';
 $string['selectsources'] = 'Select at least one available course source.';
 $string['sendanswer'] = 'Send my answer';
 $string['sessionbusy'] = 'An operation is already running for your coach. Wait, then reload the page.';
@@ -388,6 +391,7 @@ $string['sourceexcerpt'] = 'Excerpt {$a}';
 $string['sourcehtmltoolarge'] = 'This source exceeds the reading limit of {$a} bytes of HTML. Split its text across several course resources.';
 $string['sourceinventory'] = 'Course source inventory';
 $string['sourcequotation'] = 'Verified source quotation';
+$string['sourcerecord'] = 'Entry {$a}';
 $string['sourcestealth'] = 'Available but not shown on the course page';
 $string['sourcetoolarge'] = 'The content exceeds a source preparation limit. Select fewer sources or check the plugin '
     . 'settings.';

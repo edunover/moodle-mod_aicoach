@@ -37,14 +37,11 @@ final class source_material {
         $cm = $modules[$cmid] ?? null;
         if (
             !$cm || !source_catalog::visible_to_reader($cm)
-            || !in_array($cm->modname, source_catalog::INITIAL_TYPES, true)
+            || !isset(source_catalog::VIEW_CAPABILITIES[$cm->modname])
         ) {
             throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
         }
-        $capability = [
-            'page' => 'mod/page:view', 'book' => 'mod/book:read', 'label' => 'mod/label:view',
-            'resource' => 'mod/resource:view', 'folder' => 'mod/folder:view', 'glossary' => 'mod/glossary:view',
-        ][$cm->modname];
+        $capability = source_catalog::VIEW_CAPABILITIES[$cm->modname];
         if (!has_capability($capability, \context_module::instance($cmid))) {
             throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
         }
@@ -64,17 +61,19 @@ final class source_material {
         if (!$ids) {
             throw new \moodle_exception('selectsources', 'mod_aicoach');
         }
-        if (count($ids) > source_selection::MAX_SOURCES) {
+        sort($ids, SORT_NATURAL);
+        $groups = source_selection::group_keys($ids);
+        if (count($groups) > source_selection::MAX_SOURCES) {
             throw new \moodle_exception('toomanysources', 'mod_aicoach');
         }
-        sort($ids, SORT_NATURAL);
         $passages = [];
         $folders = [];
         $bytes = 2;
-        foreach (array_unique($ids) as $key) {
-            [$id, $filekey] = source_selection::decode($key);
+        foreach (array_unique($groups, SORT_REGULAR) as [$id, $filekeys]) {
+            $filekey = $filekeys[0];
             $cm = self::readable_module($courseid, (int) $id);
-            if (in_array($cm->modname, ['folder', 'glossary'], true) !== ($filekey !== source_selection::WHOLE_MODULE)) {
+            $haschildren = in_array($cm->modname, ['folder', 'glossary'], true) || isset(activity_source::TYPES[$cm->modname]);
+            if ($haschildren !== ($filekey !== source_selection::WHOLE_MODULE)) {
                 throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
             }
             $context = \context_module::instance($cm->id);
@@ -93,6 +92,12 @@ final class source_material {
                         'title' => $name, 'text' => $text, 'url' => $url->out(false),
                     ]);
                 }
+            } else if ($cm->modname === 'data') {
+                foreach (activity_source::database_passages($cm, $filekeys) as $key => $passage) {
+                    self::append($passages, $bytes, 'cm' . $id . $key, $passage);
+                }
+            } else if (isset(activity_source::TYPES[$cm->modname])) {
+                self::append($passages, $bytes, 'cm' . $id . $filekey, activity_source::passage($cm, $filekey));
             } else if ($cm->modname === 'glossary') {
                 $entry = preg_match('/^e([1-9][0-9]*)$/D', $filekey, $match) ? $DB->get_record('glossary_entries', [
                     'id' => (int) $match[1], 'glossaryid' => $cm->instance, 'approved' => 1,
@@ -171,7 +176,7 @@ final class source_material {
      * @param bool $includelinks Include link targets in addition to their visible wording.
      * @return string Plain extracted text.
      */
-    private static function plain_text(
+    public static function plain_text(
         string $content,
         int $format,
         \context_module $context,

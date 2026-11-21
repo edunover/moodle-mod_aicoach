@@ -267,6 +267,42 @@ final class backup_restore_test extends \advanced_testcase {
     }
 
     /**
+     * Native page and cell mappings reconnect only the selected material after a full restore.
+     */
+    public function test_restored_lesson_wiki_and_database_items(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $g = $this->getDataGenerator();
+        $course = $g->create_course();
+        $args = ['course' => $course->id];
+        $coach = $g->create_module('aicoach', $args);
+        $lesson = $g->create_module('lesson', $args);
+        $lp = $g->get_plugin_generator('mod_lesson')->create_content($lesson);
+        $wiki = $g->create_module('wiki', $args);
+        $wp = $g->get_plugin_generator('mod_wiki')->create_page($wiki, ['format' => 'html']);
+        $data = $g->create_module('data', $args);
+        $dg = $g->get_plugin_generator('mod_data');
+        $field = $dg->create_field((object) ['type' => 'text', 'name' => 'Definition'], $data)->field->id;
+        $keys = [
+            source_selection::key($lesson->cmid, 'l' . $lp->id),
+            source_selection::key($wiki->cmid, 'w' . $wp->id),
+        ];
+        for ($i = 1; $i <= 21; $i++) {
+            $entry = $dg->create_entry($data, [$field => 'Definition ' . $i]);
+            $cell = $DB->get_field('data_content', 'id', ['recordid' => $entry, 'fieldid' => $field], MUST_EXIST);
+            $keys[] = source_selection::key($data->cmid, 'd' . $cell);
+        }
+        source_selection::save($coach->cmid, $keys, 'Explain these examples.');
+        $before = question_preview::snapshot($coach->cmid)['passages'];
+        [, $copy] = $this->roundtrip($course, $coach);
+        $this->assertEmpty($copy->restorepending);
+        $after = question_preview::snapshot($copy->cmid)['passages'];
+        $this->assertEqualsCanonicalizing(array_column($before, 'text'), array_column($after, 'text'));
+        $this->assertEmpty(array_intersect($keys, source_selection::selected($copy->cmid)));
+    }
+
+    /**
      * Full-course restoration maps later sources, PDF files, configuration, intro files and native completion rules.
      */
     public function test_full_course_restores_configuration_and_later_sources(): void {

@@ -262,8 +262,11 @@ $string['newattempt'] = 'Nieuwe poging';
 $string['newattempthelp'] = 'Dit sluit uw huidige poging af en gebruikt een nieuwe poging. Als de eerste vraag niet '
     . 'kan worden gegenereerd, blijft uw huidige poging behouden.';
 $string['nextquestion'] = 'Naar de volgende vraag';
+$string['nodatasources'] = 'Er zijn geen tekstvelden beschikbaar in de records die je kunt lezen.';
+$string['nolessonsources'] = 'Deze les heeft geen toegankelijke inhoudspagina’s.';
 $string['nosavedsummary'] = 'Voor deze poging wordt geen overzicht bewaard, vanwege de bewaarmodus of de verstreken '
     . 'tijd.';
+$string['nowikisources'] = 'Deze wiki heeft geen toegankelijke pagina’s.';
 $string['objectives'] = 'Leerdoelen';
 $string['officeemptyslides'] = 'Overgeslagen dia’s zonder leesbare tekst: {$a}.';
 $string['officenotext'] = 'Dit bestand bevat geen leesbare tekst. Voeg tekst toe aan het document of aan een zichtbare '
@@ -386,10 +389,10 @@ $string['retrycoaching'] = 'Mijn antwoord opnieuw laten analyseren';
 $string['savedobjectives'] = 'Opgeslagen leerdoelen:';
 $string['savesources'] = 'Opslaan en de informatiebron bekijken';
 $string['scaffoldnotice'] = 'Bereid bronnen en doelen voor en open daarna het socratische gesprek. De voortgang kan constant, van makkelijk naar moeilijk of adaptief zijn.';
-$string['selectionhelp'] = 'Selecteer maximaal 20 bronnen. Elk woordenlijstitem en elk geselecteerd pdf-bestand in een '
-    . 'map telt als één bron. Als bestandsbron zijn PDF, Word (DOCX) en PowerPoint (PPTX) '
-    . 'beschikbaar. Een PDF mag maximaal 5 MiB en 100 pagina’s tellen. Voor gescande PDF’s is OCR '
-    . 'nodig.';
+$string['selectionhelp'] = 'Selecteer maximaal 20 bronnen. Geselecteerde velden uit dezelfde databank tellen samen als één bron. '
+    . 'Elk ander geselecteerd item telt afzonderlijk. Bestandsbronnen '
+    . 'ondersteunen PDF, DOCX en PPTX. Een PDF mag maximaal 5 MiB en 100 pagina’s tellen. Voor '
+    . 'gescande PDF’s is OCR nodig.';
 $string['selectsources'] = 'Selecteer ten minste één beschikbare cursusbron.';
 $string['sendanswer'] = 'Mijn antwoord verzenden';
 $string['sessionbusy'] = 'Er loopt al een bewerking voor uw coach. Wacht en laad daarna de pagina opnieuw.';
@@ -412,6 +415,7 @@ $string['sourceexcerpt'] = 'Fragment {$a}';
 $string['sourcehtmltoolarge'] = 'Deze bron overschrijdt de leeslimiet van {$a} bytes HTML. Verdeel de tekst over meerdere cursusbronnen.';
 $string['sourceinventory'] = 'Overzicht van cursusbronnen';
 $string['sourcequotation'] = 'Geverifieerd citaat uit de bron';
+$string['sourcerecord'] = 'Record {$a}';
 $string['sourcestealth'] = 'Beschikbaar maar niet getoond op de cursuspagina';
 $string['sourcetoolarge'] = 'De inhoud overschrijdt een limiet voor bronvoorbereiding. Selecteer minder bronnen of '
     . 'controleer de plugininstellingen.';
