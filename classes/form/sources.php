@@ -141,64 +141,52 @@ final class sources extends \moodleform {
             $this->add_checkbox($source['cmid'], $label);
             return;
         }
-        $mform->addElement('html', \html_writer::start_tag('details', [
-            'id' => 'aicoach-' . $source['type'] . '-' . $source['cmid'], 'class' => 'aicoach-source-group',
-        ]) . \html_writer::tag('summary', $label) . \html_writer::start_div('aicoach-source-children'));
+        $id = 'aicoach-' . $source['type'] . '-' . $source['cmid'];
+        $mform->addElement('html', \html_writer::start_tag('details', ['id' => $id, 'class' => 'aicoach-source-group'])
+            . \html_writer::tag('summary', $label, ['id' => $id . '-title']) . \html_writer::start_div('aicoach-source-children'));
+        $this->start_selection_group($id . '-title');
         if (isset($source['records'])) {
-            $this->start_selection_group(get_string('selectall'));
             foreach ($source['records'] as $recordid => $fields) {
-                $mform->addElement('html', \html_writer::start_tag('details', [
-                    'id' => 'aicoach-data-' . $source['cmid'] . '-record-' . $recordid,
-                ]) . \html_writer::tag('summary', s(get_string('sourcerecord', 'mod_aicoach', $recordid))));
-                $this->add_items($source['cmid'], $fields, 'selectrecordfields');
-                $mform->addElement('html', '</details>');
+                $recordgroup = $id . '-record-' . $recordid;
+                $recordtitle = s(get_string('sourcerecord', 'mod_aicoach', $recordid));
+                $mform->addElement('html', \html_writer::start_tag('details', ['id' => $recordgroup])
+                    . \html_writer::tag('summary', $recordtitle, ['id' => $recordgroup . '-title']));
+                $this->start_selection_group($recordgroup . '-title');
+                $this->add_items($source['cmid'], $fields);
+                $mform->addElement('html', '</div></details>');
             }
-            $mform->addElement('html', '</div>');
         } else {
-            $bulklabel = match ($source['type']) {
-                'folder' => 'selectfolderpdfs',
-                'glossary' => 'selectglossaryentries',
-                'lesson' => 'selectlessonpages',
-                default => null,
-            };
-            $this->add_items($source['cmid'], $children, $bulklabel);
+            $this->add_items($source['cmid'], $children);
         }
-        $mform->addElement('html', '</div></details>');
+        $mform->addElement('html', '</div></div></details>');
     }
 
     /**
-     * Add a group of checkboxes with an optional client-side toggle for this group only.
+     * Add the selectable source items in the current group.
      *
      * @param int $cmid Source course module ID.
      * @param array $items Labels keyed by the selection key component.
-     * @param string|null $bulklabel Language key for the group's toggle.
      */
-    private function add_items(int $cmid, array $items, ?string $bulklabel): void {
-        $mform = $this->_form;
-        if ($bulklabel !== null) {
-            $this->start_selection_group(get_string($bulklabel, 'mod_aicoach'));
-        }
+    private function add_items(int $cmid, array $items): void {
         foreach ($items as $key => $name) {
             $this->add_checkbox(\mod_aicoach\local\source_selection::key($cmid, $key), s($name));
-        }
-        if ($bulklabel !== null) {
-            $mform->addElement('html', '</div>');
         }
     }
 
     /**
-     * Open a selection group with a toggle that applies to all enabled fields below it.
+     * Open a named group with the common toggle for its enabled checkboxes.
      *
-     * @param string $caption Localised toggle label.
+     * @param string $titleid ID of the activity or record summary that names this group.
      */
-    private function start_selection_group(string $caption): void {
+    private function start_selection_group(string $titleid): void {
         $toggleid = \html_writer::random_id('aicoach-select-all-');
         $toggle = \html_writer::empty_tag('input', [
             'type' => 'checkbox', 'id' => $toggleid, 'class' => 'form-check-input', 'data-aicoach-select-all' => '',
         ]);
-        $label = \html_writer::tag('label', s($caption), ['for' => $toggleid]);
-        $this->_form->addElement('html', \html_writer::start_tag('div', ['data-aicoach-selection-group' => ''])
-            . \html_writer::tag('div', $toggle . $label, ['class' => 'form-check', 'hidden' => 'hidden']));
+        $label = \html_writer::tag('label', s(get_string('selectall')), ['for' => $toggleid]);
+        $this->_form->addElement('html', \html_writer::start_tag('div', [
+            'data-aicoach-selection-group' => '', 'role' => 'group', 'aria-labelledby' => $titleid,
+        ]) . \html_writer::tag('div', $toggle . $label, ['class' => 'form-check', 'hidden' => 'hidden']));
     }
 
     /**

@@ -58,6 +58,9 @@ final class activity_source_test extends \advanced_testcase {
         $wp = $g->get_plugin_generator('mod_wiki')->create_page($wiki, [
             'title' => 'Principles', 'content' => '<p>Wiki body.</p>', 'format' => 'html', 'group' => $group->id,
         ]);
+        $g->get_plugin_generator('mod_wiki')->create_page($wiki, [
+            'title' => 'Examples', 'format' => 'html', 'group' => $group->id,
+        ]);
         $data = $g->create_module('data', $args + ['approval' => 1, 'groupmode' => SEPARATEGROUPS]);
         $dg = $g->get_plugin_generator('mod_data');
         $field = $dg->create_field((object) ['name' => 'Summary', 'type' => 'textarea'], $data)->field->id;
@@ -81,12 +84,18 @@ final class activity_source_test extends \advanced_testcase {
         $doc = new \DOMDocument();
         $doc->loadHTML($form->render(), LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
         $xpath = new \DOMXPath($doc);
-        $lessonrow = '//details[@id="aicoach-lesson-' . $lesson->cmid . '"]';
-        $toggle = $xpath->query($lessonrow . '//input[@data-aicoach-select-all and not(@name)]')->item(0);
-        $this->assertNotNull($toggle);
-        $label = $xpath->query($lessonrow . '//label[@for="' . $toggle->getAttribute('id') . '"]')->item(0);
-        $this->assertSame(get_string('selectlessonpages', 'mod_aicoach'), $label->textContent);
-        $this->assertSame(1, $xpath->query($lessonrow . '//input[@type="checkbox" and @name]')->length);
+        foreach (['lesson' => [$lesson->cmid, 1], 'wiki' => [$wiki->cmid, 2]] as $type => [$cmid, $count]) {
+            $groupid = 'aicoach-' . $type . '-' . $cmid;
+            $group = '//details[@id="' . $groupid . '"]';
+            $toggle = $xpath->query($group . '//input[@data-aicoach-select-all and not(@name)]')->item(0);
+            $this->assertNotNull($toggle);
+            $label = $xpath->query($group . '//label[@for="' . $toggle->getAttribute('id') . '"]')->item(0);
+            $this->assertSame(get_string('selectall'), $label->textContent);
+            $scope = $xpath->query('ancestor::*[@role="group"][1]', $toggle)->item(0);
+            $summary = $xpath->query($group . '/summary')->item(0);
+            $this->assertSame($summary->getAttribute('id'), $scope->getAttribute('aria-labelledby'));
+            $this->assertSame($count, $xpath->query($group . '//input[@type="checkbox" and @name]')->length);
+        }
         $dbrow = '//details[@id="aicoach-data-' . $data->cmid . '"]';
         $master = $xpath->query($dbrow . '//input[@data-aicoach-select-all and not(@name)]')->item(0);
         $this->assertNotNull($master);

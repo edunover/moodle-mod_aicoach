@@ -389,14 +389,10 @@ $string['retrycoaching'] = 'Mijn antwoord opnieuw laten analyseren';
 $string['savedobjectives'] = 'Opgeslagen leerdoelen:';
 $string['savesources'] = 'Opslaan en de informatiebron bekijken';
 $string['scaffoldnotice'] = 'Bereid bronnen en doelen voor en open daarna het socratische gesprek. De voortgang kan constant, van makkelijk naar moeilijk of adaptief zijn.';
-$string['selectfolderpdfs'] = 'Alle PDF-bestanden in deze map selecteren';
-$string['selectglossaryentries'] = 'Alle items in deze woordenlijst selecteren';
 $string['selectionhelp'] = 'Selecteer maximaal 20 bronnen. Geselecteerde velden uit dezelfde databank tellen samen als één bron. '
     . 'Elk ander geselecteerd item telt afzonderlijk. Bestandsbronnen '
     . 'ondersteunen PDF, DOCX en PPTX. Een PDF mag maximaal 5 MiB en 100 pagina’s tellen. Voor '
     . 'gescande PDF’s is OCR nodig.';
-$string['selectlessonpages'] = 'Alle inhoudspagina’s van deze les selecteren';
-$string['selectrecordfields'] = 'Alle tekstvelden van dit record selecteren';
 $string['selectsources'] = 'Selecteer ten minste één beschikbare cursusbron.';
 $string['sendanswer'] = 'Mijn antwoord verzenden';
 $string['sessionbusy'] = 'Er loopt al een bewerking voor uw coach. Wacht en laad daarna de pagina opnieuw.';

@@ -367,13 +367,9 @@ $string['retrycoaching'] = 'Retry analysis of my answer';
 $string['savedobjectives'] = 'Saved objectives:';
 $string['savesources'] = 'Save and preview the information source';
 $string['scaffoldnotice'] = 'Prepare sources and objectives, then open the Socratic dialogue. Progression can be constant, easy to difficult or adaptive.';
-$string['selectfolderpdfs'] = 'Select all PDFs in this folder';
-$string['selectglossaryentries'] = 'Select all entries in this glossary';
 $string['selectionhelp'] = 'Select up to 20 sources. Selected fields from the same Database count together as one source. '
     . 'Each other selected item counts individually. File resources support PDF, '
     . 'DOCX and PPTX. PDFs are limited to 5 MiB and 100 pages. Scanned PDFs require OCR.';
-$string['selectlessonpages'] = 'Select all content pages in this lesson';
-$string['selectrecordfields'] = 'Select all text fields in this entry';
 $string['selectsources'] = 'Select at least one available course source.';
 $string['sendanswer'] = 'Send my answer';
 $string['sessionbusy'] = 'An operation is already running for your coach. Wait, then reload the page.';
