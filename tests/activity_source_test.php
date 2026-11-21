@@ -48,7 +48,9 @@ final class activity_source_test extends \advanced_testcase {
         groups_add_member($group, $student);
         $args = ['course' => $course->id];
         $coach = $g->create_module('aicoach', $args);
-        $lesson = $g->create_module('lesson', $args);
+        $lesson = $g->create_module('lesson', $args + [
+            'name' => 'Critical thinking in practice: observe before drawing conclusions',
+        ]);
         $lg = $g->get_plugin_generator('mod_lesson');
         $page = $lg->create_content($lesson, ['title' => 'Theory', 'contents_editor' => [
             'text' => '<p>Lesson body.</p>', 'format' => FORMAT_HTML, 'itemid' => 0,
@@ -82,7 +84,12 @@ final class activity_source_test extends \advanced_testcase {
             'cmid' => $coach->cmid, 'catalog' => $catalog, 'sectionnames' => [0 => 'General'],
         ]);
         $doc = new \DOMDocument();
-        $doc->loadHTML($form->render(), LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+        $html = $form->render();
+        // The browser job measures the same form HTML produced by this version of Moodle.
+        if ($fixture = getenv('AICOACH_TEST_FORM_HTML')) {
+            file_put_contents($fixture, $html);
+        }
+        $doc->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
         $xpath = new \DOMXPath($doc);
         $dbid = 'aicoach-data-' . $data->cmid;
         $recordid = $dbid . '-record-' . $rid;
@@ -92,10 +99,16 @@ final class activity_source_test extends \advanced_testcase {
             $scope = $details->parentNode;
             $this->assertSame($id . '-title', $scope->getAttribute('aria-labelledby'));
             $this->assertSame($id . '-title', $xpath->query('./summary', $details)->item(0)->getAttribute('id'));
-            $toggle = $xpath->query('./label[@hidden]/input[@data-aicoach-select-all and not(@name)]', $scope)->item(0);
+            $heading = $xpath->query('./div[@class="aicoach-selection-heading" and @hidden]', $scope)->item(0);
+            $this->assertNotNull($heading);
+            $button = $xpath->query('./button[@type="button"]', $heading)->item(0);
+            $this->assertSame($id, $button->getAttribute('aria-controls'));
+            $caption = $xpath->query('./label[@for]', $heading)->item(0);
+            $this->assertSame($button->getAttribute('id'), $caption->getAttribute('for'));
+            $toggle = $xpath->query('./label/input[@data-aicoach-select-all and not(@name)]', $heading)->item(0);
             $this->assertNotNull($toggle);
             $this->assertSame($id . '-select-all ' . $id . '-title', $toggle->getAttribute('aria-labelledby'));
-            $action = $xpath->query('./label/span[@id="' . $id . '-select-all"]', $scope)->item(0);
+            $action = $xpath->query('./label/span[@id="' . $id . '-select-all"]', $heading)->item(0);
             $this->assertSame(get_string('selectall'), $action->textContent);
             $this->assertSame($count, $xpath->query('.//input[@type="checkbox" and @name]', $details)->length);
         }

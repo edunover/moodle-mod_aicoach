@@ -196,12 +196,21 @@ final class sources extends \moodleform {
         ]);
         $hint = \html_writer::tag('span', s($action), ['id' => $actionid, 'hidden' => 'hidden']);
         $label = \html_writer::tag('label', $toggle . $hint, [
-            'class' => 'aicoach-bulk-check', 'hidden' => 'hidden', 'title' => $action,
+            'class' => 'aicoach-bulk-check', 'title' => $action,
+        ]);
+        $buttonid = $id . '-disclosure';
+        $button = \html_writer::tag('button', '', [
+            'type' => 'button', 'id' => $buttonid, 'class' => 'aicoach-disclosure',
+            'aria-labelledby' => $titleid, 'aria-controls' => $id, 'aria-expanded' => 'false',
+        ]);
+        $caption = \html_writer::tag('label', '', ['for' => $buttonid, 'class' => 'aicoach-disclosure-title']);
+        $heading = \html_writer::tag('div', $button . $label . $caption, [
+            'class' => 'aicoach-selection-heading', 'hidden' => 'hidden',
         ]);
         $this->_form->addElement('html', \html_writer::start_tag('div', [
             'class' => 'aicoach-selection-group', 'data-aicoach-selection-group' => '', 'role' => 'group',
             'aria-labelledby' => $titleid,
-        ]) . $label . \html_writer::start_tag('details', ['id' => $id, 'class' => 'aicoach-source-group'])
+        ]) . $heading . \html_writer::start_tag('details', ['id' => $id, 'class' => 'aicoach-source-group'])
             . \html_writer::tag('summary', $title, ['id' => $titleid]) . \html_writer::start_div('aicoach-source-children'));
     }
 
