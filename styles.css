@@ -22,12 +22,14 @@
 }
 .aicoach-source-section > summary,
 .aicoach-source-group > summary {
-    display: flex;
-    align-items: center;
-    gap: .6rem;
     cursor: pointer;
     list-style: none;
     border-radius: .25rem;
+}
+.aicoach-source-section > summary {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
 }
 .aicoach-source-tree summary::-webkit-details-marker {
     display: none;
@@ -86,7 +88,6 @@
     padding: 0;
 }
 .aicoach-source-tree .form-check,
-.aicoach-source-group > summary,
 .aicoach-source-unavailable {
     display: flex;
     align-items: center;
@@ -95,8 +96,44 @@
     padding: .22rem 0;
     margin: 0;
 }
-.aicoach-source-tree .form-check[hidden] {
+.aicoach-selection-group {
+    position: relative;
+    --aicoach-arrow-space: 1.15rem;
+    --aicoach-toggle-space: 1.8rem;
+    --aicoach-row-height: 2.15rem;
+}
+.aicoach-bulk-check {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-start: var(--aicoach-arrow-space);
+    width: var(--aicoach-toggle-space);
+    height: var(--aicoach-row-height);
+    margin: 0;
+    cursor: pointer;
+}
+.aicoach-bulk-check:not([hidden]) {
+    display: grid;
+    place-items: center;
+}
+.aicoach-bulk-check[hidden] {
     display: none;
+}
+.aicoach-source-group > summary {
+    display: grid;
+    grid-template-columns: var(--aicoach-arrow-space) minmax(0, 1fr);
+    align-items: start;
+}
+.aicoach-bulk-check:not([hidden]) + details > summary {
+    grid-template-columns: calc(var(--aicoach-arrow-space) + var(--aicoach-toggle-space)) minmax(0, 1fr);
+}
+.aicoach-source-group > summary::before {
+    margin-block-start: calc(var(--aicoach-row-height) / 2 - .24rem);
+}
+.aicoach-source-group > summary > .aicoach-source-label {
+    min-height: var(--aicoach-row-height);
+    padding-block: .22rem;
+    overflow-wrap: anywhere;
 }
 .aicoach-source-tree input[type="checkbox"] {
     position: static;

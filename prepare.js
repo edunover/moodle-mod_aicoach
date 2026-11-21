@@ -34,7 +34,7 @@
         const fieldSelector = 'input[type="checkbox"][name^="sources["]:enabled';
         const groups = Array.from(root.querySelectorAll(groupSelector), element => ({
             element,
-            toggle: element.querySelector(toggleSelector),
+            toggle: element.querySelector(':scope > label ' + toggleSelector),
             fields: Array.from(element.querySelectorAll(fieldSelector))
         }));
         const sync = ({toggle, fields}) => {

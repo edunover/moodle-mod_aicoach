@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.4.10-dev.2` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.4.10-dev.3` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et parcours socratique avec progression constante, croissante ou adaptative. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -225,7 +225,7 @@ Dans **Préparer les sources**, dépliez l’activité et cochez les éléments 
 
 Dans une Base de données, **Tout sélectionner** coche les champs textuels de toutes les fiches disponibles, même repliées. On peut ensuite décocher une fiche entière ou un champ précis. La sélection enregistrée porte sur les champs présents au moment du choix. Les champs cochés dans une même Base de données comptent ensemble pour une source sur les 20 autorisées.
 
-La même case **Tout sélectionner** permet de cocher ou décocher les PDF d’un Dossier, les entrées d’un Glossaire, les pages de contenu d’une Leçon ou les pages accessibles d’un Wiki. Dans ces activités, chaque élément coché compte individuellement.
+La case située entre la flèche et le titre indique la sélection même lorsque l’activité, la discussion ou la fiche est repliée. Elle est vide si aucun élément n’est sélectionné, affiche un tiret pour une sélection partielle et une coche pour une sélection complète. Cliquer dessus sélectionne ou désélectionne tout le groupe. La flèche et le titre ouvrent ou referment la liste. Dans un Dossier, un Glossaire, une Leçon ou un Wiki, chaque élément coché compte individuellement.
 
 Une leçon protégée exige que l’apprenant ait déjà saisi le mot de passe dans Moodle. Une leçon chronométrée nécessite une tentative active. Pour une base de données, les dates de consultation, les groupes et le seuil de fiches à déposer avant de consulter celles des autres s’appliquent.
 

@@ -84,29 +84,22 @@ final class activity_source_test extends \advanced_testcase {
         $doc = new \DOMDocument();
         $doc->loadHTML($form->render(), LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
         $xpath = new \DOMXPath($doc);
-        foreach (['lesson' => [$lesson->cmid, 1], 'wiki' => [$wiki->cmid, 2]] as $type => [$cmid, $count]) {
-            $groupid = 'aicoach-' . $type . '-' . $cmid;
-            $grouppath = '//details[@id="' . $groupid . '"]';
-            $toggle = $xpath->query($grouppath . '//input[@data-aicoach-select-all and not(@name)]')->item(0);
+        $dbid = 'aicoach-data-' . $data->cmid;
+        $recordid = $dbid . '-record-' . $rid;
+        $groups = ['aicoach-lesson-' . $lesson->cmid => 1, 'aicoach-wiki-' . $wiki->cmid => 2, $dbid => 2, $recordid => 2];
+        foreach ($groups as $id => $count) {
+            $details = $xpath->query('//details[@id="' . $id . '"]')->item(0);
+            $scope = $details->parentNode;
+            $this->assertSame($id . '-title', $scope->getAttribute('aria-labelledby'));
+            $this->assertSame($id . '-title', $xpath->query('./summary', $details)->item(0)->getAttribute('id'));
+            $toggle = $xpath->query('./label[@hidden]/input[@data-aicoach-select-all and not(@name)]', $scope)->item(0);
             $this->assertNotNull($toggle);
-            $label = $xpath->query($grouppath . '//label[@for="' . $toggle->getAttribute('id') . '"]')->item(0);
-            $this->assertSame(get_string('selectall'), $label->textContent);
-            $scope = $xpath->query('ancestor::*[@role="group"][1]', $toggle)->item(0);
-            $summary = $xpath->query($grouppath . '/summary')->item(0);
-            $this->assertSame($summary->getAttribute('id'), $scope->getAttribute('aria-labelledby'));
-            $this->assertSame($count, $xpath->query($grouppath . '//input[@type="checkbox" and @name]')->length);
+            $this->assertSame($id . '-select-all ' . $id . '-title', $toggle->getAttribute('aria-labelledby'));
+            $action = $xpath->query('./label/span[@id="' . $id . '-select-all"]', $scope)->item(0);
+            $this->assertSame(get_string('selectall'), $action->textContent);
+            $this->assertSame($count, $xpath->query('.//input[@type="checkbox" and @name]', $details)->length);
         }
-        $dbrow = '//details[@id="aicoach-data-' . $data->cmid . '"]';
-        $master = $xpath->query($dbrow . '//input[@data-aicoach-select-all and not(@name)]')->item(0);
-        $this->assertNotNull($master);
-        $this->assertSame(1, $xpath->query('ancestor::details[1][@id="aicoach-data-' . $data->cmid . '"]', $master)->length);
-        $firstrecord = $xpath->query('following::details[1]', $master)->item(0);
-        $this->assertSame('aicoach-data-' . $data->cmid . '-record-' . $rid, $firstrecord->getAttribute('id'));
-        $label = $xpath->query($dbrow . '//label[@for="' . $master->getAttribute('id') . '"]')->item(0);
-        $this->assertSame(get_string('selectall'), $label->textContent);
-        $row = '//details[@id="aicoach-data-' . $data->cmid . '-record-' . $rid . '"]';
-        $this->assertSame(1, $xpath->query($row . '//input[@data-aicoach-select-all and not(@name)]')->length);
-        $this->assertSame(2, $xpath->query($row . '//input[@type="checkbox" and @name]')->length);
+        $this->assertSame(1, $xpath->query('//details[@id="' . $dbid . '"]//details[@id="' . $recordid . '"]')->length);
         source_selection::save($coach->cmid, $keys, 'Read the selected sources.');
         $snapshot = question_preview::snapshot($coach->cmid);
         $passages = $snapshot['passages'];
