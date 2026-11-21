@@ -123,7 +123,11 @@ final class sources extends \moodleform {
                 'resource' => 'pdfunavailable',
                 default => 'unsupported',
             };
-            $reasonclass = $reason === 'unsupported' ? 'aicoach-source-badge aicoach-unsupported-badge' : 'aicoach-source-reason';
+            $reasonclass = match ($reason) {
+                'noh5pactivitysources' => 'aicoach-source-badge aicoach-h5p-empty-badge',
+                'unsupported' => 'aicoach-source-badge aicoach-unsupported-badge',
+                default => 'aicoach-source-reason',
+            };
             $caption .= ' ' . \html_writer::span(get_string($reason, 'mod_aicoach'), $reasonclass);
         }
         $caption = $icon . \html_writer::span($caption, 'aicoach-source-caption');

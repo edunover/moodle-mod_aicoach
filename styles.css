@@ -153,6 +153,10 @@
     background: var(--bs-warning-bg-subtle, #fff1ce);
     color: var(--bs-warning-text-emphasis, #674400);
 }
+.aicoach-h5p-empty-badge {
+    background: #f8d7da;
+    color: #70232b;
+}
 .aicoach-source-reason {
     display: inline-block;
     font-size: .875rem;
