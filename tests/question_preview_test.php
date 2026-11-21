@@ -500,12 +500,13 @@ final class question_preview_test extends \advanced_testcase {
         $quote = 'Le rôle de Parent permet de consulter les notes de son enfant.';
         $passages = ['p' => ['title' => 'Parent', 'text' => $quote, 'url' => 'https://example.org/parent']];
         $response = ['answer' => 'Les notes de son enfant.', 'sourceid' => 'p', 'quote' => $quote];
-        foreach ([
+        $ambiguous = [
             'Quelles informations un adulte référent peut-il consulter grâce à ce rôle ?',
             'What information can a guardian see with this role?',
             'Quelles ressources peut-on partager avec cet outil ?',
             'Welke informatie kan een voogd bekijken met deze rol?',
-        ] as $question) {
+        ];
+        foreach ($ambiguous as $question) {
             try {
                 \mod_aicoach\local\question_preview::parse(json_encode(['question' => $question] + $response), $passages);
                 $this->fail('A question with an unnamed role was accepted');
@@ -513,11 +514,12 @@ final class question_preview_test extends \advanced_testcase {
                 $this->assertSame('unnamed_subject', $e->reason());
             }
         }
-        foreach ([
+        $clear = [
             'Quelles informations un adulte référent peut-il consulter grâce au rôle de Parent ?',
             'Le rôle de Parent est attribué à un adulte référent. Que peut-il consulter grâce à ce rôle ?',
             'Quel rôle permet à un adulte référent de consulter les notes de son enfant ?',
-        ] as $question) {
+        ];
+        foreach ($clear as $question) {
             $result = \mod_aicoach\local\question_preview::parse(json_encode(['question' => $question] + $response), $passages);
             $this->assertSame($question, $result['question']);
         }
