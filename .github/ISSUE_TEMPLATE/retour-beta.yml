@@ -52,17 +52,25 @@ body:
   - type: textarea
     id: observations
     attributes:
-      label: Activités ou ressources testées et observations
-      description: Précisez ce que vous avez essayé et ce que vous avez constaté. Pour un retour positif, quelques mots suffisent.
-      placeholder: Avec une Page et un PDF, la prévisualisation cite le bon document. L’étudiant termine les deux questions et l’enseignant retrouve son bilan.
+      label: Scénario testé et étapes suivies
+      description: Précisez les activités ou ressources utilisées, puis les actions effectuées.
+      placeholder: J’ai sélectionné deux pages du Wiki, enregistré la sélection et rouvert la préparation.
     validations:
       required: true
   - type: textarea
-    id: reproduction
+    id: attendu
     attributes:
-      label: En cas de problème
-      description: Quelles étapes permettent de le reproduire ? Qu’attendiez-vous ? Qu’avez-vous obtenu ? Copiez le message exact, le cas échéant.
-      placeholder: Après avoir coché deux entrées sur trois, j’ai enregistré puis rouvert la sélection…
+      label: Résultat attendu
+      description: Si le comportement vous a surpris, indiquez ce que vous attendiez.
+      placeholder: Je m’attendais à retrouver les deux pages cochées.
+  - type: textarea
+    id: obtenu
+    attributes:
+      label: Résultat obtenu
+      description: Qu’avez-vous observé ? Un test réussi compte aussi. En cas d’erreur, recopiez le message exact si possible.
+      placeholder: Les deux pages sont restées cochées et le coach a cité un extrait de la première.
+    validations:
+      required: true
   - type: textarea
     id: pedagogie
     attributes:
@@ -72,3 +80,10 @@ body:
     id: suggestion
     attributes:
       label: Suggestions ou autres remarques
+  - type: checkboxes
+    id: confidentialite
+    attributes:
+      label: Avant l’envoi
+      options:
+        - label: J’ai vérifié que mon retour et mes captures ne contiennent aucune donnée personnelle, aucun mot de passe et aucune clé API.
+          required: true
