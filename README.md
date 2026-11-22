@@ -8,7 +8,7 @@ Les résultats des contrôles sont visibles dans [GitHub Actions](https://github
 
 ## Participer au test de la bêta
 
-[Guide du testeur](docs/GUIDE_TESTEUR_BETA.md) · [Transmettre un retour dans GitHub Issues (de préférence)](https://github.com/edunover/moodle-mod_aicoach/issues/65) · [Google Form](https://forms.gle/WSmL5reVxhEFL7p8A)
+[Guide du testeur](docs/GUIDE_TESTEUR_BETA.md) · [Transmettre un retour dans GitHub Issues (de préférence)](https://github.com/edunover/moodle-mod_aicoach/issues/65) · [Google Form](https://forms.gle/5oyMxKaX6t372zxh9)
 
 ## Fin de la période d’évaluation
 

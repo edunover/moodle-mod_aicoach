@@ -27,7 +27,7 @@ AI Coach pose des questions à partir des ressources choisies par l’enseignant
 Utilisez **GitHub Issues de préférence**. Dans le ticket d’accueil, cliquez sur **Ouvrir un ticket de retour bêta**, donnez un titre à votre retour et complétez les rubriques. Si vous préférez Google ou si vous n’avez pas accès au dépôt privé, utilisez le **Google Form**. Un seul envoi suffit.
 
 - [Accéder au recueil dans GitHub Issues](https://github.com/edunover/moodle-mod_aicoach/issues/65)
-- [Google Form · forms.gle/WSmL5reVxhEFL7p8A](https://forms.gle/WSmL5reVxhEFL7p8A)
+- [Google Form · forms.gle/5oyMxKaX6t372zxh9](https://forms.gle/5oyMxKaX6t372zxh9)
 
 Un retour « test réussi » est bienvenu. Indiquez les versions d’AI Coach et de Moodle, votre rôle et les sources testées. Pour un incident, décrivez un problème par ticket avec les étapes, le résultat attendu, le résultat obtenu et le message exact. Pour une question pédagogique, joignez si possible la question, un court extrait autorisé et la réponse fictive qui a suscité la relance. Anonymisez les captures et les extraits.
 
