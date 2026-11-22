@@ -6,6 +6,10 @@ Composant : `mod_aicoach` · version : `0.4.13-dev.4` · auteur : Christophe Cou
 **État : préparation enseignant et parcours socratique avec progression constante, croissante ou adaptative. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
 
+## Participer au test de la bêta
+
+[Guide du testeur](docs/GUIDE_TESTEUR_BETA.md) · [Transmettre un retour dans GitHub Issues (de préférence)](https://github.com/edunover/moodle-mod_aicoach/issues/65) · [Google Form](https://forms.gle/WSmL5reVxhEFL7p8A)
+
 ## Fin de la période d’évaluation
 
 À la fin du test, l’activité affiche la version de la bêta et passe en lecture seule. Le bouton **Résultats** permet aux apprenants de consulter leurs propres tentatives. Les enseignants disposant des droits de rapport peuvent consulter et exporter les résultats auxquels ils ont accès.
