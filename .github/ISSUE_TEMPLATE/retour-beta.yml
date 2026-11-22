@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Merci de tester AI Coach. Un essai réussi nous aide aussi à identifier les configurations qui fonctionnent.
+        Les essais se déroulent exclusivement sur votre propre instance Moodle de test ou sur celle de votre établissement. Un essai réussi nous aide aussi à identifier les configurations qui fonctionnent.
         [Consulter le guide de test](https://github.com/edunover/moodle-mod_aicoach/blob/main/docs/GUIDE_TESTEUR_BETA.md).
         Pour plusieurs problèmes distincts, ouvrez un ticket par problème. Vous pouvez aussi utiliser le [Google Form](https://forms.gle/5oyMxKaX6t372zxh9). Un seul envoi suffit.
         Utilisez des exemples fictifs et masquez les noms des apprenants, les adresses privées et les clés API dans vos captures.
