@@ -64,7 +64,7 @@ final class beta_access_test extends \advanced_testcase {
         beta_access::require_writable();
         $cache->set('state', ['nextcheck' => time() + 60, 'deadline' => time() - 1]);
         $this->expectException(\moodle_exception::class);
-        $this->expectExceptionMessage(get_string('betareadonly', 'mod_aicoach'));
+        $this->expectExceptionMessage(get_string('betareadonly', 'mod_aicoach', beta_access::release()));
         beta_access::require_writable();
     }
 }

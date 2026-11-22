@@ -13,7 +13,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_aicoach';
-$plugin->version = 2026112203;
+$plugin->version = 2026112204;
 $plugin->requires = 2024100700;
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '0.4.13-dev.2';
+$plugin->release = '0.4.13-dev.3';

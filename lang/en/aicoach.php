@@ -437,8 +437,7 @@ $string['workingretention'] = 'Exchanges needed to resume are stored temporarily
     . 'exchange. After completion, the activity retention setting applies. Provider requests '
     . 'and logs follow Moodle’s AI policy.';
 $string['youranswer'] = 'Your answer';
-$string['betareadonly'] = 'The AI Coach beta is read-only. Only results are available.';
-$string['myresults'] = 'My results';
+$string['betareadonly'] = 'AI Coach beta {$a} is read-only because its testing period has ended. Only results are available.';
 $string['resultsviewnotice'] = 'You are viewing results in read-only mode.';
 $string['cachedef_betamarker'] = 'EDUNOVER beta availability';
 $string['betacheckcurl'] = 'Moodle marker check: {$a->method} — cURL error {$a->code}.';

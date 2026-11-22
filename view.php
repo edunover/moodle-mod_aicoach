@@ -29,7 +29,9 @@ $writable = $beta['deadline'] > time();
 echo $OUTPUT->header();
 echo $OUTPUT->heading(format_string($activity->name));
 echo $OUTPUT->box(format_module_intro('aicoach', $activity, $cm->id), 'generalbox mod_introbox');
-echo $OUTPUT->notification(get_string($writable ? 'scaffoldnotice' : 'betareadonly', 'mod_aicoach'), 'info');
+$notice = $writable ? get_string('scaffoldnotice', 'mod_aicoach')
+    : get_string('betareadonly', 'mod_aicoach', \mod_aicoach\local\beta_access::release());
+echo $OUTPUT->notification($notice, 'info');
 if (!$writable && has_capability('moodle/site:config', context_system::instance())) {
     if (!empty($beta['errno'])) {
         $detail = get_string('betacheckcurl', 'mod_aicoach', (object) [
@@ -56,18 +58,18 @@ if ($writable && has_capability('moodle/course:manageactivities', context_course
 if ($writable && !empty($activity->restorepending)) {
     echo $OUTPUT->notification(get_string('restorenotready', 'mod_aicoach'), 'info');
 }
-if (empty($activity->restorepending) && has_capability('mod/aicoach:attempt', $context) && !isguestuser()) {
+$canattempt = empty($activity->restorepending) && has_capability('mod/aicoach:attempt', $context) && !isguestuser();
+if ($writable && $canattempt) {
     echo $OUTPUT->single_button(
-        new moodle_url('/mod/aicoach/session.php', $writable ? ['id' => $id] : ['id' => $id, 'results' => 1]),
-        get_string($writable ? 'learnercoach' : 'myresults', 'mod_aicoach'),
+        new moodle_url('/mod/aicoach/session.php', ['id' => $id]),
+        get_string('learnercoach', 'mod_aicoach'),
         'get'
     );
 }
-if (has_capability('mod/aicoach:viewreports', $context)) {
-    echo $OUTPUT->single_button(
-        new moodle_url('/mod/aicoach/report.php', ['id' => $id]),
-        get_string('results', 'mod_aicoach'),
-        'get'
-    );
+$canviewreports = has_capability('mod/aicoach:viewreports', $context);
+if ($canviewreports || (!$writable && $canattempt)) {
+    $resultsurl = $canviewreports ? new moodle_url('/mod/aicoach/report.php', ['id' => $id])
+        : new moodle_url('/mod/aicoach/session.php', ['id' => $id, 'results' => 1]);
+    echo $OUTPUT->single_button($resultsurl, get_string('results', 'mod_aicoach'), 'get');
 }
 echo $OUTPUT->footer();

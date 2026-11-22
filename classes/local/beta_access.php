@@ -79,11 +79,20 @@ final class beta_access {
     }
 
     /**
+     * Human-readable version shown when the evaluation period is over.
+     *
+     * @return string Release declared by the installed plugin.
+     */
+    public static function release(): string {
+        return \core\plugin_manager::instance()->get_plugin_info('mod_aicoach')->release;
+    }
+
+    /**
      * Reject a write independently of the controls displayed to the user.
      */
     public static function require_writable(): void {
         if (self::write_deadline() <= time()) {
-            throw new \moodle_exception('betareadonly', 'mod_aicoach');
+            throw new \moodle_exception('betareadonly', 'mod_aicoach', '', self::release());
         }
     }
 

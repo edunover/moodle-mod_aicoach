@@ -462,8 +462,7 @@ $string['workingretention'] = 'Uitwisselingen die nodig zijn om te hervatten wor
     . '{$a} dagen zonder uitwisseling. Na afloop geldt de bewaarmodus van de activiteit. '
     . 'Aanvragen aan de provider en logboeken vallen onder het AI-beleid van Moodle.';
 $string['youranswer'] = 'Uw antwoord';
-$string['betareadonly'] = 'De bètaversie van AI Coach is alleen-lezen. Alleen de resultaten zijn beschikbaar.';
-$string['myresults'] = 'Mijn resultaten';
+$string['betareadonly'] = 'Bètaversie {$a} van AI Coach is alleen-lezen omdat de testperiode is afgelopen. Alleen de resultaten zijn beschikbaar.';
 $string['resultsviewnotice'] = 'Je bekijkt de resultaten in de alleen-lezenmodus.';
 $string['cachedef_betamarker'] = 'Beschikbaarheid van de EDUNOVER-bèta';
 $string['betacheckcurl'] = 'Controle van het markeringsbestand door Moodle: {$a->method} — cURL-fout {$a->code}.';

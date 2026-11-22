@@ -468,8 +468,7 @@ $string['workingretention'] = 'Les échanges nécessaires à la reprise sont con
     . 'jours sans échange. Après la fin, la conservation suit le réglage de l’activité. Les '
     . 'appels au fournisseur et ses journaux suivent la politique IA Moodle.';
 $string['youranswer'] = 'Votre réponse';
-$string['betareadonly'] = 'La bêta d’AI Coach est en lecture seule. Seuls les résultats restent accessibles.';
-$string['myresults'] = 'Mes résultats';
+$string['betareadonly'] = 'La bêta {$a} d’AI Coach est en lecture seule car le délai alloué à son test est écoulé. Seuls les résultats restent accessibles.';
 $string['resultsviewnotice'] = 'Consultation des résultats en lecture seule.';
 $string['cachedef_betamarker'] = 'Disponibilité de la bêta EDUNOVER';
 $string['betacheckcurl'] = 'Vérification du fichier de contrôle par Moodle : {$a->method} — erreur cURL {$a->code}.';
