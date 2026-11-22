@@ -29,6 +29,8 @@ final class source_catalog {
         'page' => 'mod/page:view', 'book' => 'mod/book:read', 'label' => 'mod/label:view',
         'resource' => 'mod/resource:view', 'folder' => 'mod/folder:view', 'glossary' => 'mod/glossary:view',
         'forum' => 'mod/forum:viewdiscussion', 'url' => 'mod/url:view', 'h5pactivity' => 'mod/h5pactivity:view',
+        // SCORM relies on module visibility and its own availability and launch rules.
+        'imscp' => 'mod/imscp:view', 'scorm' => '',
         'lesson' => 'mod/lesson:view', 'wiki' => 'mod/wiki:viewpage', 'data' => 'mod/data:viewentry',
     ];
 
@@ -67,6 +69,19 @@ final class source_catalog {
                 'supported' => isset(self::VIEW_CAPABILITIES[$cm->modname])
                     && ($cm->modname !== 'resource' || resource_file::main_file($cm) !== null),
             ];
+            if (in_array($cm->modname, package_source::TYPES, true)) {
+                try {
+                    $package = package_source::inventory($cm);
+                    $items[$cm->id]['outline'] = $package['nodes'];
+                    $items[$cm->id]['entries'] = array_map(static fn($unit) => $unit['label'], $package['units']);
+                    $items[$cm->id]['reason'] = $package['reason'];
+                } catch (\moodle_exception $e) {
+                    $items[$cm->id]['entries'] = [];
+                    $items[$cm->id]['reason'] = $e->errorcode === 'packagebudget'
+                        ? 'packagebudget' : 'no' . $cm->modname . 'sources';
+                }
+                $items[$cm->id]['supported'] = !empty($items[$cm->id]['entries']);
+            }
             if ($cm->modname === 'url') {
                 $items[$cm->id]['supported'] = has_capability('mod/url:view', $cm->context) && url_source::target($cm) !== null;
             }

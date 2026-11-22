@@ -52,7 +52,7 @@ final class source_selection {
             if (preg_match('/^[1-9][0-9]*$/D', (string) $key)) {
                 return [(int) $key, self::WHOLE_MODULE];
             }
-            if (preg_match('/^f([1-9][0-9]*)_([0-9a-f]{64}|[elwdp][1-9][0-9]{0,18})$/D', (string) $key, $match)) {
+            if (preg_match('/^f([1-9][0-9]*)_([0-9a-f]{64}|u[0-9a-f]{63}|[elwdp][1-9][0-9]{0,18})$/D', (string) $key, $match)) {
                 return [(int) $match[1], $match[2]];
             }
         }
@@ -69,8 +69,8 @@ final class source_selection {
         $groups = [];
         foreach ($keys as $key) {
             [$cmid, $item] = self::decode($key);
-            if (preg_match('/^d[1-9][0-9]{0,18}$/D', $item)) {
-                $group = 'data' . $cmid;
+            if (str_starts_with($item, 'u') || preg_match('/^d[1-9][0-9]{0,18}$/D', $item)) {
+                $group = $item[0] . $cmid;
                 $groups[$group] ??= [$cmid, []];
                 $groups[$group][1][] = $item;
             } else {
@@ -153,7 +153,8 @@ final class source_selection {
             $cm = $modules[$id] ??= source_material::readable_module($activity->course, $id);
             $selectable = match ($cm->modname) {
                 'folder' => isset($catalog[$id]['files'][$filekey]),
-                'glossary', 'lesson', 'wiki', 'data', 'forum', 'h5pactivity' => isset($catalog[$id]['entries'][$filekey]),
+                'glossary', 'lesson', 'wiki', 'data', 'forum', 'h5pactivity', 'imscp', 'scorm'
+                    => isset($catalog[$id]['entries'][$filekey]),
                 default => $filekey === self::WHOLE_MODULE,
             };
             if (!$selectable) {

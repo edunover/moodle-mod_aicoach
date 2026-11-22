@@ -116,7 +116,7 @@ final class sources extends \moodleform {
         $title = \html_writer::span($source['name'], 'aicoach-source-name');
         $caption = $title . self::visibility_badge($hidden, $source['stealth']);
         if (!$source['supported']) {
-            $reason = match ($source['type']) {
+            $reason = $source['reason'] ?? match ($source['type']) {
                 'folder' => 'foldernopdfs',
                 'glossary' => 'glossarynoentries',
                 'lesson', 'wiki', 'data', 'forum', 'h5pactivity', 'url' => 'no' . $source['type'] . 'sources',
@@ -124,7 +124,8 @@ final class sources extends \moodleform {
                 default => 'unsupported',
             };
             $reasonclass = match ($reason) {
-                'noh5pactivitysources', 'noforumsources' => 'aicoach-source-badge aicoach-empty-source-badge',
+                'noimscpsources', 'noscormsources', 'packagescormtype', 'packagescormrestricted', 'packagebudget',
+                'packagenocaptions', 'noh5pactivitysources', 'noforumsources' => 'aicoach-source-badge aicoach-empty-source-badge',
                 'unsupported' => 'aicoach-source-badge aicoach-unsupported-badge',
                 default => 'aicoach-source-reason',
             };
@@ -154,7 +155,13 @@ final class sources extends \moodleform {
                 $groups[$recordid] = ['name' => get_string('sourcerecord', 'mod_aicoach', $recordid), 'items' => $fields];
             }
         }
-        if ($groups !== null) {
+        if (isset($source['outline'])) {
+            foreach ($source['outline'] as $nodeid => $node) {
+                if ($node['parent'] === '') {
+                    $this->add_package_item($source, (string) $nodeid);
+                }
+            }
+        } else if ($groups !== null) {
             foreach ($groups as $recordid => $group) {
                 $recordgroup = $id . '-record-' . $recordid;
                 $recordtitle = \html_writer::span(s($group['name']), 'aicoach-source-label');
@@ -166,6 +173,40 @@ final class sources extends \moodleform {
             $this->add_items($source['cmid'], $children);
         }
         $mform->addElement('html', '</div></details></div>');
+    }
+
+    /**
+     * Display a manifest item, preserving the order of its children and its own launch resource.
+     *
+     * @param array $source Catalogue entry.
+     * @param string $id Manifest item identifier.
+     */
+    private function add_package_item(array $source, string $id): void {
+        $node = $source['outline'][$id];
+        $branch = $node['children'] || count($node['units']) > 1;
+        $mform = $this->_form;
+        if ($branch) {
+            $groupid = 'aicoach-pkg-' . $source['cmid'] . '-' . substr(hash('sha256', $id), 0, 20);
+            $this->start_selection_group($groupid, \html_writer::span(s($node['name']), 'aicoach-source-label'));
+        }
+        foreach ($node['units'] as $key) {
+            $label = $source['entries'][$key];
+            if (!$branch && $label !== $node['name']) {
+                $label = $node['name'] . ' — ' . $label;
+            }
+            $this->add_items($source['cmid'], [$key => $label]);
+        }
+        if ($node['reason'] !== '' || (!$node['units'] && !$branch)) {
+            $reason = get_string($node['reason'] ?: 'packageunitunavailable', 'mod_aicoach');
+            $badge = \html_writer::span($reason, 'aicoach-source-badge aicoach-empty-source-badge');
+            $mform->addElement('html', \html_writer::div(s($node['name']) . ' ' . $badge, 'aicoach-source-unavailable'));
+        }
+        foreach ($node['children'] as $childid) {
+            $this->add_package_item($source, (string) $childid);
+        }
+        if ($branch) {
+            $mform->addElement('html', '</div></details></div>');
+        }
     }
 
     /**

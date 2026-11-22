@@ -274,9 +274,11 @@ $string['nextquestion'] = 'Passer à la question suivante';
 $string['nodatasources'] = 'Aucun champ texte disponible dans les fiches accessibles.';
 $string['noforumsources'] = 'Aucun message public accessible dans ce forum.';
 $string['noh5pactivitysources'] = 'Aucun texte pédagogique pris en charge dans cette activité H5P.';
+$string['noimscpsources'] = 'Ce paquetage IMS ne contient aucune page locale exploitable.';
 $string['nolessonsources'] = 'Aucune page de contenu accessible dans cette leçon.';
 $string['nosavedsummary'] = 'Aucun bilan n’est conservé pour cette tentative, selon le mode de conservation ou la '
     . 'durée écoulée.';
+$string['noscormsources'] = 'Aucune unité pédagogique locale exploitable dans ce paquetage SCORM.';
 $string['nourlsources'] = 'Choisissez une URL HTTP ou HTTPS publique et statique.';
 $string['nowikisources'] = 'Aucune page de wiki accessible.';
 $string['objectives'] = 'Objectifs pédagogiques';
@@ -293,6 +295,12 @@ $string['outcome_assisted'] = 'Compréhension démontrée avec l’aide du coach
 $string['outcome_independent'] = 'Compréhension démontrée sans relance.';
 $string['outcome_notassessed'] = 'Compréhension non évaluée.';
 $string['outcome_review'] = 'Notion à retravailler.';
+$string['packagebudget'] = 'Ce paquetage dépasse la limite de lecture des pages et des pistes de texte.';
+$string['packagecaptions'] = 'Sous-titres — {$a}';
+$string['packagenocaptions'] = 'Aucune piste de sous-titres exploitable pour ce média.';
+$string['packagescormrestricted'] = 'Les conditions d’accès de ce paquetage SCORM ne permettent pas de l’utiliser comme source.';
+$string['packagescormtype'] = 'Seuls les paquetages SCORM 1.2 locaux sont pris en charge.';
+$string['packageunitunavailable'] = 'Aucun texte pédagogique exploitable dans cette unité.';
 $string['pdfencrypted'] = 'Ce PDF est protégé ou chiffré. Déposez une copie non chiffrée que vous êtes autorisé à '
     . 'utiliser.';
 $string['pdfnotext'] = 'Aucun texte exploitable n’a été trouvé dans ce PDF. Si le document est scanné, appliquez une '
