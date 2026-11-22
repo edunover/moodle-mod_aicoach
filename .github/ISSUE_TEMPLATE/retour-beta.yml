@@ -1,0 +1,89 @@
+name: Retour de test bêta
+description: Signalez un test réussi, un problème ou une suggestion concernant AI Coach.
+title: "[Bêta] "
+labels: ["retour-beta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Les essais se déroulent exclusivement sur votre propre instance Moodle de test ou sur celle de votre établissement. Un essai réussi nous aide aussi à identifier les configurations qui fonctionnent.
+        [Consulter le guide de test](https://github.com/edunover/moodle-mod_aicoach/blob/main/docs/GUIDE_TESTEUR_BETA.md).
+        Pour plusieurs problèmes distincts, ouvrez un ticket par problème. Vous pouvez aussi utiliser le [Google Form](https://forms.gle/5oyMxKaX6t372zxh9). Un seul envoi suffit.
+        Utilisez des exemples fictifs et masquez les noms des apprenants, les adresses privées et les clés API dans vos captures.
+  - type: dropdown
+    id: resultat
+    attributes:
+      label: Résultat global du test
+      options:
+        - Test réussi
+        - Test réussi avec des réserves
+        - Problème rencontré, test poursuivi
+        - Problème bloquant
+        - Suggestion
+    validations:
+      required: true
+  - type: input
+    id: version-coach
+    attributes:
+      label: Version d’AI Coach
+      description: Recopiez la version affichée dans la vue d’ensemble des plugins ou dans le nom du ZIP reçu.
+    validations:
+      required: true
+  - type: input
+    id: environnement
+    attributes:
+      label: Environnement Moodle
+      description: Indiquez la version de Moodle. Si vous les connaissez, ajoutez PHP, le navigateur et la langue du test.
+      placeholder: Moodle 4.5.16, PHP 8.3, Firefox, français
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Rôle utilisé
+      multiple: true
+      options:
+        - Administrateur
+        - Enseignant
+        - Étudiant
+        - Autre rôle
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: Scénario testé et étapes suivies
+      description: Précisez les activités ou ressources utilisées, puis les actions effectuées.
+      placeholder: J’ai sélectionné deux pages du Wiki, enregistré la sélection et rouvert la préparation.
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Résultat attendu
+      description: Si le comportement vous a surpris, indiquez ce que vous attendiez.
+      placeholder: Je m’attendais à retrouver les deux pages cochées.
+  - type: textarea
+    id: obtenu
+    attributes:
+      label: Résultat obtenu
+      description: Qu’avez-vous observé ? Un test réussi compte aussi. En cas d’erreur, recopiez le message exact si possible.
+      placeholder: Les deux pages sont restées cochées et le coach a cité un extrait de la première.
+    validations:
+      required: true
+  - type: textarea
+    id: pedagogie
+    attributes:
+      label: Question, réponse ou relance du coach
+      description: Pour un retour pédagogique, indiquez si possible le fournisseur et le modèle, la question exacte, un bref extrait autorisé, la réponse fictive et la réaction du coach.
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggestions ou autres remarques
+  - type: checkboxes
+    id: confidentialite
+    attributes:
+      label: Avant l’envoi
+      options:
+        - label: J’ai vérifié que mon retour et mes captures ne contiennent aucune donnée personnelle, aucun mot de passe et aucune clé API.
+          required: true
