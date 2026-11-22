@@ -76,6 +76,7 @@ final class question_preview {
         source_selection::activity($cmid);
         $context = \context_module::instance($cmid);
         require_capability('mod/aicoach:preview', $context);
+        beta_access::require_writable();
         $issued = $SESSION->aicoachpreview[$cmid] ?? [];
         if (
             !$issued || $issued['userid'] !== (int) $USER->id || !hash_equals($issued['token'], $token)

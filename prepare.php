@@ -24,6 +24,9 @@ $cm = get_coursemodule_from_id('aicoach', $id, 0, false, MUST_EXIST);
 $course = $DB->get_record('course', ['id' => $cm->course], '*', MUST_EXIST);
 require_login($course, false, $cm);
 $activity = source_selection::activity($id);
+if (\mod_aicoach\local\beta_access::write_deadline() <= time()) {
+    redirect(new moodle_url('/mod/aicoach/view.php', ['id' => $id]));
+}
 $context = context_module::instance($id);
 $url = new moodle_url('/mod/aicoach/prepare.php', ['id' => $id]);
 $PAGE->set_url($url);
@@ -39,6 +42,7 @@ if ($action !== '' && data_submitted()) {
     require_sesskey();
     require_capability('mod/aicoach:preview', $context);
     if ($action === 'acceptpolicy') {
+        \mod_aicoach\local\beta_access::require_writable();
         require_capability('moodle/ai:acceptpolicy', context_user::instance($USER->id));
         \core_ai\manager::user_policy_accepted($USER->id, $context->id);
         redirect($url);

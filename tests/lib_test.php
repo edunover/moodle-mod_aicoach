@@ -88,6 +88,7 @@ final class lib_test extends \advanced_testcase {
         global $CFG;
         require_once($CFG->dirroot . '/mod/aicoach/lib.php');
         $this->resetAfterTest();
+        $this->getDataGenerator()->get_plugin_generator('mod_aicoach')->enable_beta();
         $this->expectException(\invalid_parameter_exception::class);
         aicoach_add_instance((object) ['name' => 'Invalid activity']);
     }
@@ -106,6 +107,7 @@ final class lib_test extends \advanced_testcase {
             'maxattempts' => 3, 'maxquestions' => 10, 'difficulty' => 1,
             'progression' => 'constant', 'historymode' => 'summary',
         ];
+        $this->getDataGenerator()->get_plugin_generator('mod_aicoach')->enable_beta();
         $id = aicoach_add_instance(clone $settings);
         $this->assertSame('', $DB->get_field('aicoach', 'objectives', ['id' => $id]));
         $activity = $this->getDataGenerator()->create_module('aicoach', ['course' => $course->id]);

@@ -25,6 +25,7 @@ final class mod_form_test extends \advanced_testcase {
     public function test_completion_form_default_and_existing_choice(): void {
         global $PAGE;
         $this->resetAfterTest();
+        $this->getDataGenerator()->get_plugin_generator('mod_aicoach')->enable_beta();
         $this->setAdminUser();
         set_config('enablecompletion', 1);
         $course = $this->getDataGenerator()->create_course(['enablecompletion' => 1]);
@@ -57,6 +58,7 @@ final class mod_form_test extends \advanced_testcase {
     public function test_completion_form_postprocessing(): void {
         global $PAGE;
         $this->resetAfterTest();
+        $this->getDataGenerator()->get_plugin_generator('mod_aicoach')->enable_beta();
         $this->setAdminUser();
         set_config('enablecompletion', 1);
         $course = $this->getDataGenerator()->create_course(['enablecompletion' => 1]);
@@ -95,6 +97,7 @@ final class mod_form_test extends \advanced_testcase {
     public function test_language_level_selector(): void {
         global $PAGE;
         $this->resetAfterTest();
+        $this->getDataGenerator()->get_plugin_generator('mod_aicoach')->enable_beta();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
         $activity = $this->getDataGenerator()->create_module('aicoach', [

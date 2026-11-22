@@ -98,6 +98,7 @@ function aicoach_validate_configuration(stdClass $data): void {
  */
 function aicoach_add_instance(stdClass $data, $mform = null): int {
     global $DB;
+    \mod_aicoach\local\beta_access::require_writable();
     if (!property_exists($data, 'languagelevel')) {
         $data->languagelevel = \mod_aicoach\local\configuration::default_language_level();
     }
@@ -117,6 +118,7 @@ function aicoach_add_instance(stdClass $data, $mform = null): int {
  */
 function aicoach_update_instance(stdClass $data, $mform = null): bool {
     global $DB;
+    \mod_aicoach\local\beta_access::require_writable();
     aicoach_validate_configuration($data);
     $data->id = $data->instance;
     $data->timemodified = time();

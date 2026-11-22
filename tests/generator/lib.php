@@ -19,6 +19,14 @@
  */
 class mod_aicoach_generator extends testing_module_generator {
     /**
+     * Seed the campaign marker for isolated Moodle tests without contacting EDUNOVER.
+     */
+    public function enable_beta(): void {
+        $state = ['nextcheck' => time() + DAYSECS, 'deadline' => time() + DAYSECS];
+        \core_cache\cache::make('mod_aicoach', 'betamarker')->set('state', $state);
+    }
+
+    /**
      * Create an activity with valid defaults.
      *
      * @param array|stdClass|null $record Activity overrides.
@@ -26,6 +34,7 @@ class mod_aicoach_generator extends testing_module_generator {
      * @return stdClass Created activity.
      */
     public function create_instance($record = null, ?array $options = null) {
+        $this->enable_beta();
         $record = (object) ((array) $record + [
             'maxattempts' => 3,
             'maxquestions' => 10,

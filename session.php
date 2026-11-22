@@ -31,16 +31,18 @@ $PAGE->set_context($context);
 $PAGE->set_title(format_string($activity->name));
 $PAGE->set_heading(format_string($course->fullname));
 $PAGE->set_pagelayout('incourse');
+$resultsonly = optional_param('results', false, PARAM_BOOL) || \mod_aicoach\local\beta_access::write_deadline() <= time();
 $PAGE->requires->css(new moodle_url('/mod/aicoach/chatstyles.php', [
     'v' => substr(hash('sha256', \mod_aicoach\local\chat_appearance::css()), 0, 16),
 ]));
 $PAGE->requires->js(new moodle_url('/mod/aicoach/session.js'));
 $draft = '';
 $error = null;
-if ($action !== '' && data_submitted()) {
+if (!$resultsonly && $action !== '' && data_submitted()) {
     require_sesskey();
     try {
         if ($action === 'acceptpolicy') {
+            \mod_aicoach\local\beta_access::require_writable();
             require_capability('moodle/ai:acceptpolicy', context_user::instance($USER->id));
             \core_ai\manager::user_policy_accepted($USER->id, $context->id);
             redirect(new moodle_url($url, ['attempt' => $attemptid]));
@@ -79,7 +81,7 @@ if ($attemptid) {
         $error = $exception;
     }
 }
-$policyaccepted = \core_ai\manager::get_user_policy_status($USER->id);
+$policyaccepted = !$resultsonly && \core_ai\manager::get_user_policy_status($USER->id);
 $attempts = sessions::listing($id);
 echo $OUTPUT->header();
 echo $OUTPUT->heading(format_string($activity->name));
@@ -107,11 +109,15 @@ if ($error) {
     ]);
     diagnostic_exception::report($error);
 }
-echo html_writer::start_tag('details', ['class' => 'aicoach-chat-about']);
-echo html_writer::tag('summary', get_string('chatabout', 'mod_aicoach'));
-echo html_writer::tag('p', get_string('socraticnotice', 'mod_aicoach', $activity->maxfollowups));
-echo html_writer::end_tag('details');
-if (!$policyaccepted) {
+if (!$resultsonly) {
+    echo html_writer::start_tag('details', ['class' => 'aicoach-chat-about']);
+    echo html_writer::tag('summary', get_string('chatabout', 'mod_aicoach'));
+    echo html_writer::tag('p', get_string('socraticnotice', 'mod_aicoach', $activity->maxfollowups));
+    echo html_writer::end_tag('details');
+} else {
+    echo $OUTPUT->notification(get_string('resultsviewnotice', 'mod_aicoach'), 'info');
+}
+if (!$resultsonly && !$policyaccepted) {
     echo $OUTPUT->heading(get_string('aiusagepolicy', 'core_ai'), 3);
     echo format_text(get_string('userpolicy', 'core_ai'), FORMAT_HTML, ['filter' => false]);
     echo $OUTPUT->single_button(new moodle_url($url, [
@@ -119,22 +125,31 @@ if (!$policyaccepted) {
     ]), get_string('acceptai', 'core_ai'), 'post');
 } else if ($state) {
     $draft = $error && $error->errorcode === 'invalidlearneranswer' ? $draft : '';
-    echo \mod_aicoach\local\conversation::render($state, $id, $draft);
-    if ($state['status'] !== 'active') {
+    echo \mod_aicoach\local\conversation::render($state, $id, $draft, $resultsonly);
+    if (!$resultsonly && $state['status'] !== 'active') {
         echo \mod_aicoach\local\conversation::attempt_actions($activity, $attempts, $id);
     }
-} else if ($attemptid && isset($attempts[$attemptid]) && $attempts[$attemptid]->status === 'active') {
+} else if (!$resultsonly && $attemptid && isset($attempts[$attemptid]) && $attempts[$attemptid]->status === 'active') {
     // Changed or revoked sources must not strand an attempt: finishing never reveals their contents.
     echo $OUTPUT->single_button(new moodle_url($url, [
         'attempt' => $attemptid, 'revision' => $attempts[$attemptid]->revision, 'action' => 'finish',
     ]), get_string('finishattempt', 'mod_aicoach'));
 } else {
-    echo \mod_aicoach\local\conversation::attempt_actions($activity, $attempts, $id);
-    echo html_writer::tag('p', get_string('workingretention', 'mod_aicoach', $activity->retentiondays));
+    if (!$resultsonly) {
+        echo \mod_aicoach\local\conversation::attempt_actions($activity, $attempts, $id);
+        echo html_writer::tag('p', get_string('workingretention', 'mod_aicoach', $activity->retentiondays));
+    } else if (!$attempts) {
+        echo html_writer::tag('p', get_string('reportempty', 'mod_aicoach'));
+    }
     foreach ($attempts as $attempt) {
         $label = get_string('attemptnumber', 'mod_aicoach', $attempt->attemptno) . ' — '
             . get_string('status_' . $attempt->status, 'mod_aicoach');
-        echo html_writer::tag('p', html_writer::link(new moodle_url($url, ['attempt' => $attempt->id]), $label));
+        if ($resultsonly) {
+            $label .= ' · ' . get_string('reportcol_progress', 'mod_aicoach')
+                . ' ' . $attempt->answered . ' / ' . $attempt->questioncount;
+        }
+        $attempturl = new moodle_url($url, ['attempt' => $attempt->id, 'results' => (int) $resultsonly]);
+        echo html_writer::tag('p', html_writer::link($attempturl, $label));
     }
 }
 echo html_writer::end_div();

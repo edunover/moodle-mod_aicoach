@@ -9,10 +9,11 @@
  * @copyright  2026 Christophe Coussement, EDUNOVER
  * @license    LICENCE-BETA.md EDUNOVER beta evaluation licence
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_aicoach';
-$plugin->version = 2026112201;
+$plugin->version = 2026112202;
 $plugin->requires = 2024100700;
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '0.4.12';
+$plugin->release = '0.4.13-dev.1';

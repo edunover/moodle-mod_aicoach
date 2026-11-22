@@ -123,6 +123,7 @@ final class source_selection {
     public static function save(int $cmid, array $ids, string $objectives): void {
         global $DB;
         $activity = self::activity($cmid);
+        beta_access::require_writable();
         $objectives = trim(clean_param($objectives, PARAM_TEXT));
         if ($objectives === '' || strlen($objectives) > 4000) {
             throw new \moodle_exception('invalidobjectives', 'mod_aicoach');

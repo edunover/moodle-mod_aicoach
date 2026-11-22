@@ -25,6 +25,7 @@ class mod_aicoach_mod_form extends moodleform_mod {
      * Define form controls.
      */
     public function definition() {
+        \mod_aicoach\local\beta_access::require_writable();
         $mform = $this->_form;
         $mform->addElement('header', 'general', get_string('general', 'form'));
         $mform->addElement('text', 'name', get_string('name'), ['size' => '64']);

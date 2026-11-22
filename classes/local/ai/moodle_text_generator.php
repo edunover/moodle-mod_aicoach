@@ -57,6 +57,7 @@ final class moodle_text_generator implements text_generator {
         if (trim($prompt) === '' || strlen($prompt) > 60000) {
             throw new \moodle_exception('invalidprompt', 'mod_aicoach');
         }
+        \mod_aicoach\local\beta_access::require_writable();
         $action = new generate_text($context->id, $userid, $prompt);
         try {
             $response = $this->manager->process_action($action);

@@ -19,6 +19,9 @@ $source = required_param('source', PARAM_INT);
 [$course, $cm] = get_course_and_cm_from_cmid($id, 'aicoach');
 require_login($course, true, $cm);
 require_capability('mod/aicoach:view', $cm->context);
+if (\mod_aicoach\local\beta_access::write_deadline() <= time()) {
+    redirect(new moodle_url('/mod/aicoach/view.php', ['id' => $id]));
+}
 $selected = $DB->record_exists('aicoach_sources', [
     'aicoachid' => $cm->instance, 'cmid' => $source, 'filekey' => \mod_aicoach\local\source_selection::WHOLE_MODULE,
 ]);

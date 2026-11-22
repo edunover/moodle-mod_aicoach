@@ -199,20 +199,25 @@ final class conversation {
      * @param array $state Owned presentation state.
      * @param int $cmid Course module identifier.
      * @param string $draft Retain an invalid answer for correction.
+     * @param bool $resultsonly Show assessed turns without coaching controls.
      * @return string Escaped Moodle template output.
      */
-    public static function render(array $state, int $cmid, string $draft = ''): string {
+    public static function render(array $state, int $cmid, string $draft = '', bool $resultsonly = false): string {
         global $OUTPUT;
         $active = $state['status'] === 'active';
         $status = $state['turn']['status'] ?? '';
         $url = new \moodle_url('/mod/aicoach/session.php');
         $coachname = $state['coachname'] ?? get_string('chatcoach', 'mod_aicoach');
-        $messages = self::messages($state['turns'], (int) $state['questioncount'], $coachname);
+        $turns = $state['turns'];
+        if ($resultsonly) {
+            $turns = array_filter($turns, static fn($turn) => $turn['status'] === 'closed');
+        }
+        $messages = self::messages($turns, (int) $state['questioncount'], $coachname);
         $data = [
             'messages' => $messages, 'hasmessages' => !empty($messages), 'coachname' => $coachname,
             'cmid' => $cmid, 'attempt' => $state['id'], 'revision' => $state['revision'],
             'sesskey' => sesskey(), 'actionurl' => $url->out(false),
-            'active' => $active, 'awaiting' => $active && $status === 'awaiting',
+            'active' => $active && !$resultsonly, 'awaiting' => $active && $status === 'awaiting',
             'retry' => $active && $status === 'retry', 'next' => $active && $status === 'closed',
             'draft' => $draft, 'finished' => !$active,
             'interrupted' => $state['status'] === 'interrupted',
@@ -220,7 +225,7 @@ final class conversation {
                 'current' => $state['turn']['position'], 'total' => $state['questioncount'],
             ]) : get_string('status_' . $state['status'], 'mod_aicoach'),
             'summary' => [], 'nosummary' => !$active && empty($state['summary']),
-            'attemptsurl' => (new \moodle_url($url, ['id' => $cmid]))->out(false),
+            'attemptsurl' => (new \moodle_url($url, ['id' => $cmid, 'results' => (int) $resultsonly]))->out(false),
         ];
         foreach ($state['summary'] ?? [] as $item) {
             $data['summary'][] = [

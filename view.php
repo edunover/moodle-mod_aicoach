@@ -23,25 +23,26 @@ $PAGE->set_url('/mod/aicoach/view.php', ['id' => $id]);
 $PAGE->set_title(format_string($activity->name));
 $PAGE->set_heading(format_string($course->fullname));
 $PAGE->set_context($context);
+$writable = \mod_aicoach\local\beta_access::write_deadline() > time();
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading(format_string($activity->name));
 echo $OUTPUT->box(format_module_intro('aicoach', $activity, $cm->id), 'generalbox mod_introbox');
-echo $OUTPUT->notification(get_string('scaffoldnotice', 'mod_aicoach'), 'info');
-if (has_capability('moodle/course:manageactivities', context_course::instance($course->id))) {
+echo $OUTPUT->notification(get_string($writable ? 'scaffoldnotice' : 'betareadonly', 'mod_aicoach'), 'info');
+if ($writable && has_capability('moodle/course:manageactivities', context_course::instance($course->id))) {
     echo $OUTPUT->single_button(
         new moodle_url('/mod/aicoach/prepare.php', ['id' => $id]),
         get_string('preparation', 'mod_aicoach'),
         'get'
     );
 }
-if (!empty($activity->restorepending)) {
+if ($writable && !empty($activity->restorepending)) {
     echo $OUTPUT->notification(get_string('restorenotready', 'mod_aicoach'), 'info');
 }
 if (empty($activity->restorepending) && has_capability('mod/aicoach:attempt', $context) && !isguestuser()) {
     echo $OUTPUT->single_button(
-        new moodle_url('/mod/aicoach/session.php', ['id' => $id]),
-        get_string('learnercoach', 'mod_aicoach'),
+        new moodle_url('/mod/aicoach/session.php', $writable ? ['id' => $id] : ['id' => $id, 'results' => 1]),
+        get_string($writable ? 'learnercoach' : 'myresults', 'mod_aicoach'),
         'get'
     );
 }

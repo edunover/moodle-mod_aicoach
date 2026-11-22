@@ -1,0 +1,90 @@
+<?php
+// This file is part of the AI Coach evaluation edition.
+// See LICENCE-BETA.md for the terms that apply to EDUNOVER code.
+
+namespace mod_aicoach\local;
+
+/**
+ * Site-wide beta marker shared by the presentation and write boundaries.
+ *
+ * @package    mod_aicoach
+ * @copyright  2026 Christophe Coussement, EDUNOVER
+ * @license    LICENCE-BETA.md EDUNOVER beta evaluation licence
+ */
+final class beta_access {
+    /** @var string EDUNOVER campaign marker, also valid when its body is empty. */
+    private const URL = 'https://edunover-sandbox.eu/aicoach.txt';
+
+    /**
+     * Cache each probe for one minute. Only a recent successful HEAD can cover a transient outage.
+     *
+     * @param int $status HTTP response code, or zero for a transport failure.
+     * @param int $now Time of this observation.
+     * @param int $previousdeadline End of the grace period from the last success.
+     * @return array Next check time and latest permitted write time.
+     */
+    public static function observation(int $status, int $now, int $previousdeadline): array {
+        $deadline = 0;
+        if ($status === 200) {
+            $deadline = $now + 15 * MINSECS;
+        } else if ($status === 0 || $status === 408 || $status === 429 || ($status >= 500 && $status <= 599)) {
+            $deadline = $previousdeadline;
+        }
+        return ['nextcheck' => $now + MINSECS, 'deadline' => $deadline];
+    }
+
+    /**
+     * Read or refresh the shared observation, serialising probes from concurrent Moodle requests.
+     *
+     * @return int Timestamp at which the cached permission ends, or zero for read-only.
+     */
+    public static function write_deadline(): int {
+        $cache = \core_cache\cache::make('mod_aicoach', 'betamarker');
+        $state = $cache->get('state');
+        if (($state['nextcheck'] ?? 0) > time()) {
+            return $state['deadline'];
+        }
+        $factory = \core\lock\lock_config::get_lock_factory('mod_aicoach');
+        $lock = $factory->get_lock('beta-marker', 4);
+        if (!$lock) {
+            return 0;
+        }
+        try {
+            $state = $cache->get('state');
+            if (($state['nextcheck'] ?? 0) <= time()) {
+                $state = self::observation(self::probe(), time(), $state['deadline'] ?? 0);
+                $cache->set('state', $state);
+            }
+            return $state['deadline'];
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * Reject a write independently of the controls displayed to the user.
+     */
+    public static function require_writable(): void {
+        if (self::write_deadline() <= time()) {
+            throw new \moodle_exception('betareadonly', 'mod_aicoach');
+        }
+    }
+
+    /**
+     * Check only the fixed URL. Do not transmit the Moodle site name or any user or course data.
+     *
+     * @return int HTTP status, or zero when no response was received.
+     */
+    private static function probe(): int {
+        global $CFG;
+        require_once($CFG->libdir . '/filelib.php');
+        $http = new \curl();
+        $http->setHeader('Cache-Control: no-cache');
+        $http->head(self::URL, [
+            'CURLOPT_USERAGENT' => 'EDUNOVER AI Coach beta',
+            'CURLOPT_FOLLOWLOCATION' => false, 'CURLOPT_TIMEOUT' => 3, 'CURLOPT_CONNECTTIMEOUT' => 2,
+            'CURLOPT_SSL_VERIFYPEER' => true, 'CURLOPT_SSL_VERIFYHOST' => 2,
+        ]);
+        return $http->get_errno() ? 0 : (int) ($http->get_info()['http_code'] ?? 0);
+    }
+}

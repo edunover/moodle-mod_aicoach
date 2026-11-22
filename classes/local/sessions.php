@@ -41,7 +41,7 @@ final class sessions {
             'aicoach_attempts',
             ['aicoachid' => $activity->id, 'userid' => $USER->id],
             'attemptno DESC',
-            'id, attemptno, status, revision, timecreated, timefinished'
+            'id, attemptno, status, revision, timecreated, timefinished, answered, questioncount'
         );
     }
 
@@ -64,6 +64,7 @@ final class sessions {
     ): int {
         global $DB, $USER;
         $activity = learner_access::activity($cmid);
+        beta_access::require_writable();
         if (!preg_match('/\A[a-f0-9]{64}\z/', $key)) {
             throw new \moodle_exception('stalesession', 'mod_aicoach');
         }
@@ -150,6 +151,7 @@ final class sessions {
     ): void {
         global $DB, $USER;
         $attempt = self::owned($cmid, $attemptid);
+        beta_access::require_writable();
         $lock = self::lock((int) $attempt->aicoachid, (int) $attempt->userid);
         try {
             $attempt = self::owned($cmid, $attemptid);

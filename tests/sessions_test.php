@@ -32,6 +32,48 @@ use mod_aicoach\local\learner_access;
  * @covers     \mod_aicoach\task\purge_history
  */
 final class sessions_test extends \advanced_testcase {
+    /**
+     * Direct service calls from an already opened form cannot circumvent a closed campaign.
+     */
+    public function test_closed_beta_preserves_attempt_and_reports(): void {
+        global $DB;
+        [$activity, $page, $student] = $this->fixture(['maxattempts' => 2]);
+        $generator = $this->generator($this->question($page));
+        $id = sessions::start($activity->cmid, str_repeat('a', 64), $generator);
+        $this->setAdminUser();
+        $snapshot = \mod_aicoach\local\question_preview::snapshot($activity->cmid);
+        $token = \mod_aicoach\local\question_preview::issue_token($activity->cmid, $snapshot['fingerprint']);
+        $cache = \core_cache\cache::make('mod_aicoach', 'betamarker');
+        $cache->set('state', \mod_aicoach\local\beta_access::observation(404, time(), time() + 900));
+        $denied = function (callable $operation): void {
+            try {
+                $operation();
+                $this->fail('A closed campaign allowed a write.');
+            } catch (\moodle_exception $e) {
+                $this->assertSame('betareadonly', $e->errorcode);
+            }
+        };
+        $denied(fn() => \mod_aicoach\local\source_selection::save($activity->cmid, [], 'Changed'));
+        $denied(fn() => \mod_aicoach\local\question_preview::generate($activity->cmid, $snapshot['fingerprint'], $token));
+        $this->assertEquals([$page->cmid], \mod_aicoach\local\source_selection::selected($activity->cmid));
+        $this->assertSame(1, (int) \mod_aicoach\local\reports::listing($activity->cmid)['total']);
+        $this->setUser($student);
+        $denied(fn() => sessions::start($activity->cmid, str_repeat('b', 64), $generator));
+        foreach (['answer', 'next', 'finish', 'retry'] as $action) {
+            $denied(fn() => sessions::act($activity->cmid, $id, 0, $action, 'Answer', $generator));
+        }
+        $attempt = sessions::view($activity->cmid, $id);
+        $this->assertSame('active', $attempt['status']);
+        $this->assertEquals(0, $attempt['revision']);
+        $this->assertCount(1, sessions::listing($activity->cmid));
+        $this->assertEquals(1, $DB->count_records('aicoach_turns', ['attemptid' => $id]));
+        $html = \mod_aicoach\local\conversation::render($attempt, $activity->cmid, '', true);
+        $this->assertStringNotContainsString('<form', $html);
+        $cache->set('state', \mod_aicoach\local\beta_access::observation(200, time(), 0));
+        sessions::act($activity->cmid, $id, 0, 'finish');
+        $this->assertNotSame('active', sessions::view($activity->cmid, $id)['status']);
+    }
+
     /** @var string Synthetic source shared by questions and internal evidence. */
     private const SOURCE = 'Le cron exécute les tâches planifiées de Moodle.';
 

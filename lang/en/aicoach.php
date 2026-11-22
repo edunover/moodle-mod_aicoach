@@ -9,6 +9,7 @@
  * @copyright  2026 Christophe Coussement, EDUNOVER
  * @license    LICENCE-BETA.md EDUNOVER beta evaluation licence
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 $string['aiaccessdenied'] = 'The AI provider denied access to this generation request. Ask the administrator to check '
@@ -436,3 +437,7 @@ $string['workingretention'] = 'Exchanges needed to resume are stored temporarily
     . 'exchange. After completion, the activity retention setting applies. Provider requests '
     . 'and logs follow Moodle’s AI policy.';
 $string['youranswer'] = 'Your answer';
+$string['betareadonly'] = 'The AI Coach beta is read-only. Only results are available.';
+$string['myresults'] = 'My results';
+$string['resultsviewnotice'] = 'You are viewing results in read-only mode.';
+$string['cachedef_betamarker'] = 'EDUNOVER beta availability';
