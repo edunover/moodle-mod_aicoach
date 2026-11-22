@@ -1,10 +1,14 @@
 # Tester AI Coach dans Moodle
 
-**Les essais se déroulent exclusivement sur votre propre instance Moodle de test ou sur celle de votre établissement.**
+AI Coach est une activité d’évaluation formative. À partir des ressources du cours, le coach pose une question à la fois et invite l’étudiant à expliquer son raisonnement. Si une réponse est incomplète, une relance peut l’aider à la préciser. Le bilan permet de repérer les notions comprises et celles à retravailler.
 
-AI Coach pose des questions à partir des ressources choisies par l’enseignant. Pendant cet essai, vérifiez qu’un apprenant peut comprendre la question, y répondre à partir des sources et recevoir une relance utile. Un seul cours et deux comptes de test suffisent.
+## Mode d’emploi en bref
+
+**Avec le compte enseignant**, ajoutez l’activité **Coach IA**, choisissez les ressources du cours, indiquez votre objectif pédagogique et prévisualisez une question. **Avec le compte étudiant**, cliquez sur **Ouvrir le coach**, puis sur **Commencer une tentative**, et répondez avec vos mots. Retrouvez ensuite le bilan dans **Résultats** avec le compte enseignant.
 
 ## Préparer le cours
+
+**Les essais se déroulent exclusivement sur votre propre instance Moodle de test ou sur celle de votre établissement.** Prévoyez un cours et deux comptes distincts, l’un enseignant et l’autre étudiant.
 
 - **Administrateur.** Sur cette instance, installez le ZIP fourni par EDUNOVER via *Administration du site → Plugins → Installer des plugins*, puis terminez la mise à niveau. Vérifiez qu’un fournisseur du sous-système IA de Moodle est activé et autorise la génération de texte. La génération peut consommer du crédit auprès de ce fournisseur.
 - **Enseignant.** Dans un cours de test, préparez une ressource courte dont vous connaissez bien le contenu, par exemple une Page qui explique quand utiliser un Forum ou un Glossaire. Inscrivez un compte étudiant distinct. Utilisez des contenus que vous pouvez transmettre au fournisseur IA et des réponses d’apprenants fictives.
