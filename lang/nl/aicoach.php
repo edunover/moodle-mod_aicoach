@@ -466,3 +466,7 @@ $string['betareadonly'] = 'De bètaversie van AI Coach is alleen-lezen. Alleen d
 $string['myresults'] = 'Mijn resultaten';
 $string['resultsviewnotice'] = 'Je bekijkt de resultaten in de alleen-lezenmodus.';
 $string['cachedef_betamarker'] = 'Beschikbaarheid van de EDUNOVER-bèta';
+$string['betacheckcurl'] = 'Controle van het markeringsbestand door Moodle: {$a->method} — cURL-fout {$a->code}.';
+$string['betacheckhttp'] = 'Controle van het markeringsbestand door Moodle: {$a->method} — HTTP {$a->code}.';
+$string['betacheckunconfirmed'] = 'Moodle kon de HTTP-status van het markeringsbestand niet bevestigen.';
+$string['betacheckblocked'] = 'Moodle heeft de controle beëindigd voordat er een HTTP-antwoord was. Raadpleeg de websitelogboeken en de HTTP-beveiligingsinstellingen.';

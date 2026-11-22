@@ -33,6 +33,24 @@ final class beta_access_test extends \advanced_testcase {
     }
 
     /**
+     * A return visit recovers from a fresh cached 404, including entries written by the previous release.
+     */
+    public function test_reopening_rechecks_cached_denial(): void {
+        global $CFG;
+        $this->resetAfterTest();
+        require_once($CFG->libdir . '/filelib.php');
+        $cache = \core_cache\cache::make('mod_aicoach', 'betamarker');
+        $cache->set('state', beta_access::observation(404, time(), 0));
+        $this->assertSame(0, beta_access::write_deadline());
+        \curl::mock_response('');
+        $reopened = beta_access::state(true);
+        $this->assertSame(200, $reopened['status']);
+        $this->assertGreaterThan(time(), $reopened['deadline']);
+        $this->assertSame($reopened, beta_access::state(true));
+        beta_access::require_writable();
+    }
+
+    /**
      * An empty marker enables writes, while an expired grace period closes them even during the one-minute cache.
      */
     public function test_empty_file_and_expired_grace(): void {

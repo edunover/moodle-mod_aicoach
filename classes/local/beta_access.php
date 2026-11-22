@@ -16,7 +16,7 @@ final class beta_access {
     private const URL = 'https://edunover-sandbox.eu/aicoach.txt';
 
     /**
-     * Cache each probe for one minute. Only a recent successful HEAD can cover a transient outage.
+     * Cache each probe for one minute. Only a recent successful check can cover a transient outage.
      *
      * @param int $status HTTP response code, or zero for a transport failure.
      * @param int $now Time of this observation.
@@ -34,28 +34,45 @@ final class beta_access {
     }
 
     /**
-     * Read or refresh the shared observation, serialising probes from concurrent Moodle requests.
+     * Read the normal shared deadline for a coaching action.
      *
-     * @return int Timestamp at which the cached permission ends, or zero for read-only.
+     * @return int End of the permission to write.
      */
     public static function write_deadline(): int {
+        return self::state()['deadline'];
+    }
+
+    /**
+     * Refresh on activity entry if the cached decision would keep it in read-only mode.
+     *
+     * @param bool $recheckclosed Check a cached denial again on an explicit activity visit.
+     * @return array Shared deadline and, when available, the result of the last HTTP probe.
+     */
+    public static function state(bool $recheckclosed = false): array {
         $cache = \core_cache\cache::make('mod_aicoach', 'betamarker');
-        $state = $cache->get('state');
-        if (($state['nextcheck'] ?? 0) > time()) {
-            return $state['deadline'];
+        $previous = $cache->get('state');
+        $now = time();
+        if (($previous['nextcheck'] ?? 0) > $now && (!$recheckclosed || $previous['deadline'] > $now)) {
+            return $previous;
         }
+
         $factory = \core\lock\lock_config::get_lock_factory('mod_aicoach');
-        $lock = $factory->get_lock('beta-marker', 4);
+        $lock = $factory->get_lock('beta-marker', 7);
         if (!$lock) {
-            return 0;
+            return ['deadline' => 0];
         }
         try {
             $state = $cache->get('state');
-            if (($state['nextcheck'] ?? 0) <= time()) {
-                $state = self::observation(self::probe(), time(), $state['deadline'] ?? 0);
+            $now = time();
+            // Reuse a probe another request completed while this request was waiting for the lock.
+            $sameprobe = ($state['sequence'] ?? 0) === ($previous['sequence'] ?? 0);
+            if (($state['nextcheck'] ?? 0) <= $now || ($recheckclosed && $state['deadline'] <= $now && $sameprobe)) {
+                $probe = self::probe();
+                $state = self::observation($probe['status'], time(), $state['deadline'] ?? 0)
+                    + $probe + ['sequence' => ($state['sequence'] ?? 0) + 1];
                 $cache->set('state', $state);
             }
-            return $state['deadline'];
+            return $state;
         } finally {
             $lock->release();
         }
@@ -73,18 +90,33 @@ final class beta_access {
     /**
      * Check only the fixed URL. Do not transmit the Moodle site name or any user or course data.
      *
-     * @return int HTTP status, or zero when no response was received.
+     * @return array Observed HTTP status and transport error number.
      */
-    private static function probe(): int {
+    private static function probe(): array {
         global $CFG;
         require_once($CFG->libdir . '/filelib.php');
-        $http = new \curl();
-        $http->setHeader('Cache-Control: no-cache');
-        $http->head(self::URL, [
+        $options = [
             'CURLOPT_USERAGENT' => 'EDUNOVER AI Coach beta',
             'CURLOPT_FOLLOWLOCATION' => false, 'CURLOPT_TIMEOUT' => 3, 'CURLOPT_CONNECTTIMEOUT' => 2,
             'CURLOPT_SSL_VERIFYPEER' => true, 'CURLOPT_SSL_VERIFYHOST' => 2,
-        ]);
-        return $http->get_errno() ? 0 : (int) ($http->get_info()['http_code'] ?? 0);
+        ];
+        $http = new \curl();
+        $http->setHeader('Cache-Control: no-cache');
+        $http->head(self::URL, $options);
+        $method = 'HEAD';
+        if (!$http->get_errno() && in_array((int) ($http->get_info()['http_code'] ?? 0), [405, 501], true)) {
+            // Some static hosts only implement GET. Keep the same URL and discard the response body.
+            $method = 'GET';
+            $http = new \curl();
+            $http->setHeader('Cache-Control: no-cache');
+            $options['CURLOPT_WRITEFUNCTION'] = static fn($handle, string $chunk): int => strlen($chunk);
+            $http->get(self::URL, [], $options);
+        }
+        $errno = (int) $http->get_errno();
+        $status = $errno ? 0 : (int) ($http->get_info()['http_code'] ?? 0);
+        return [
+            'method' => $method, 'status' => $status, 'errno' => $errno,
+            'blocked' => !$status && !$errno && !empty($http->error),
+        ];
     }
 }

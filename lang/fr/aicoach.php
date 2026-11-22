@@ -472,3 +472,7 @@ $string['betareadonly'] = 'La bêta d’AI Coach est en lecture seule. Seuls les
 $string['myresults'] = 'Mes résultats';
 $string['resultsviewnotice'] = 'Consultation des résultats en lecture seule.';
 $string['cachedef_betamarker'] = 'Disponibilité de la bêta EDUNOVER';
+$string['betacheckcurl'] = 'Vérification du fichier de contrôle par Moodle : {$a->method} — erreur cURL {$a->code}.';
+$string['betacheckhttp'] = 'Vérification du fichier de contrôle par Moodle : {$a->method} — HTTP {$a->code}.';
+$string['betacheckunconfirmed'] = 'Moodle n’a pas pu confirmer le statut HTTP du fichier de contrôle.';
+$string['betacheckblocked'] = 'Moodle a interrompu la vérification avant de recevoir une réponse HTTP. Consultez les journaux du site et ses paramètres de sécurité HTTP.';

@@ -441,3 +441,7 @@ $string['betareadonly'] = 'The AI Coach beta is read-only. Only results are avai
 $string['myresults'] = 'My results';
 $string['resultsviewnotice'] = 'You are viewing results in read-only mode.';
 $string['cachedef_betamarker'] = 'EDUNOVER beta availability';
+$string['betacheckcurl'] = 'Moodle marker check: {$a->method} — cURL error {$a->code}.';
+$string['betacheckhttp'] = 'Moodle marker check: {$a->method} — HTTP {$a->code}.';
+$string['betacheckunconfirmed'] = 'Moodle could not confirm the HTTP status of the marker file.';
+$string['betacheckblocked'] = 'Moodle stopped the check before receiving an HTTP response. Check the site logs and HTTP security settings.';

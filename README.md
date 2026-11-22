@@ -1,16 +1,16 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.4.13-dev.1` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.4.13-dev.2` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et parcours socratique avec progression constante, croissante ou adaptative. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
 
 ## Contrôle de la bêta d’évaluation
 
-Le serveur Moodle vérifie la présence de [aicoach.txt](https://edunover-sandbox.eu/aicoach.txt) par une requête HTTPS HEAD. Un fichier vide convient. Le serveur EDUNOVER reçoit l’adresse IP de la connexion et un agent utilisateur générique. La requête ne contient aucune donnée de cours, de tentative ou d’utilisateur.
+Le serveur Moodle vérifie la présence de [aicoach.txt](https://edunover-sandbox.eu/aicoach.txt) par une requête HTTPS HEAD. Si le serveur refuse cette méthode avec un HTTP 405 ou 501, Moodle vérifie la même adresse avec GET. Un fichier vide convient. Le serveur EDUNOVER reçoit l’adresse IP de la connexion et un agent utilisateur générique. La requête ne contient aucune donnée de cours, de tentative ou d’utilisateur.
 
-Un HTTP 200 ouvre la bêta. Renommer ou retirer le fichier (404 ou 410) la bascule en lecture seule au prochain contrôle. Moodle partage la vérification entre les utilisateurs du site pendant une minute. Une erreur de transport, une réponse 408, 429 ou 5xx conserve l’autorisation au maximum quinze minutes après le dernier succès. Une absence confirmée annule ce délai. Une première connexion sans succès, une redirection ou tout autre statut ferme les écritures. Rétablir le fichier rouvre la bêta au prochain contrôle.
+Un HTTP 200 ouvre la bêta. Renommer ou retirer le fichier (404 ou 410) la bascule en lecture seule au prochain contrôle. Moodle partage la vérification entre les utilisateurs du site pendant une minute. Une erreur de transport, une réponse 408, 429 ou 5xx conserve l’autorisation au maximum quinze minutes après le dernier succès. Une absence confirmée annule ce délai. Une première connexion sans succès, une redirection ou tout autre statut ferme les écritures. Lorsque l’activité est en lecture seule, ouvrir à nouveau sa page d’accueil déclenche une nouvelle vérification, même dans la minute. Un HTTP 200 rétablit les commandes. Si la vérification échoue, l’administrateur du site voit le statut HTTP ou le numéro d’erreur cURL disponible.
 
 En lecture seule, les enseignants autorisés consultent les rapports et les exports et les apprenants retrouvent leurs propres résultats. Une soumission depuis une page ouverte avant la fermeture ne modifie pas les données. Le contrôle est appliqué à l’affichage et aux opérations serveur, dont la sauvegarde des sources, les tentatives et la génération IA.
 

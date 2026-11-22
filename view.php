@@ -23,12 +23,29 @@ $PAGE->set_url('/mod/aicoach/view.php', ['id' => $id]);
 $PAGE->set_title(format_string($activity->name));
 $PAGE->set_heading(format_string($course->fullname));
 $PAGE->set_context($context);
-$writable = \mod_aicoach\local\beta_access::write_deadline() > time();
+$beta = \mod_aicoach\local\beta_access::state(true);
+$writable = $beta['deadline'] > time();
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading(format_string($activity->name));
 echo $OUTPUT->box(format_module_intro('aicoach', $activity, $cm->id), 'generalbox mod_introbox');
 echo $OUTPUT->notification(get_string($writable ? 'scaffoldnotice' : 'betareadonly', 'mod_aicoach'), 'info');
+if (!$writable && has_capability('moodle/site:config', context_system::instance())) {
+    if (!empty($beta['errno'])) {
+        $detail = get_string('betacheckcurl', 'mod_aicoach', (object) [
+            'method' => $beta['method'], 'code' => $beta['errno'],
+        ]);
+    } else if (!empty($beta['status'])) {
+        $detail = get_string('betacheckhttp', 'mod_aicoach', (object) [
+            'method' => $beta['method'], 'code' => $beta['status'],
+        ]);
+    } else if (!empty($beta['blocked'])) {
+        $detail = get_string('betacheckblocked', 'mod_aicoach');
+    } else {
+        $detail = get_string('betacheckunconfirmed', 'mod_aicoach');
+    }
+    echo html_writer::div(s($detail), 'small text-muted mb-3');
+}
 if ($writable && has_capability('moodle/course:manageactivities', context_course::instance($course->id))) {
     echo $OUTPUT->single_button(
         new moodle_url('/mod/aicoach/prepare.php', ['id' => $id]),
