@@ -1,10 +1,12 @@
 # Tester AI Coach dans Moodle
 
+**Les essais se déroulent exclusivement sur votre propre instance Moodle de test ou sur celle de votre établissement.**
+
 AI Coach pose des questions à partir des ressources choisies par l’enseignant. Pendant cet essai, vérifiez qu’un apprenant peut comprendre la question, y répondre à partir des sources et recevoir une relance utile. Un seul cours et deux comptes de test suffisent.
 
 ## Préparer le cours
 
-- **Administrateur.** Sur le site de test convenu avec EDUNOVER, installez le ZIP reçu via *Administration du site → Plugins → Installer des plugins*, puis terminez la mise à niveau. Vérifiez qu’un fournisseur du sous-système IA de Moodle est activé et autorise la génération de texte. La génération peut consommer du crédit auprès de ce fournisseur.
+- **Administrateur.** Sur cette instance, installez le ZIP fourni par EDUNOVER via *Administration du site → Plugins → Installer des plugins*, puis terminez la mise à niveau. Vérifiez qu’un fournisseur du sous-système IA de Moodle est activé et autorise la génération de texte. La génération peut consommer du crédit auprès de ce fournisseur.
 - **Enseignant.** Dans un cours de test, préparez une ressource courte dont vous connaissez bien le contenu, par exemple une Page qui explique quand utiliser un Forum ou un Glossaire. Inscrivez un compte étudiant distinct. Utilisez des contenus que vous pouvez transmettre au fournisseur IA et des réponses d’apprenants fictives.
 
 ## Faire un premier essai
