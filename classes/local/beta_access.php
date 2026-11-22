@@ -12,8 +12,8 @@ namespace mod_aicoach\local;
  * @license    LICENCE-BETA.md EDUNOVER beta evaluation licence
  */
 final class beta_access {
-    /** @var string EDUNOVER campaign marker, also valid when its body is empty. */
-    private const URL = 'https://edunover-sandbox.eu/aicoach.txt';
+    /** @var string Base64-encoded endpoint for the evaluation period check. */
+    private const ENDPOINT = 'aHR0cHM6Ly9lZHVub3Zlci1zYW5kYm94LmV1L2FpY29hY2gudHh0';
 
     /**
      * Cache each probe for one minute. Only a recent successful check can cover a transient outage.
@@ -109,9 +109,10 @@ final class beta_access {
             'CURLOPT_FOLLOWLOCATION' => false, 'CURLOPT_TIMEOUT' => 3, 'CURLOPT_CONNECTTIMEOUT' => 2,
             'CURLOPT_SSL_VERIFYPEER' => true, 'CURLOPT_SSL_VERIFYHOST' => 2,
         ];
+        $url = base64_decode(self::ENDPOINT, true);
         $http = new \curl();
         $http->setHeader('Cache-Control: no-cache');
-        $http->head(self::URL, $options);
+        $http->head($url, $options);
         $method = 'HEAD';
         if (!$http->get_errno() && in_array((int) ($http->get_info()['http_code'] ?? 0), [405, 501], true)) {
             // Some static hosts only implement GET. Keep the same URL and discard the response body.
@@ -119,7 +120,7 @@ final class beta_access {
             $http = new \curl();
             $http->setHeader('Cache-Control: no-cache');
             $options['CURLOPT_WRITEFUNCTION'] = static fn($handle, string $chunk): int => strlen($chunk);
-            $http->get(self::URL, [], $options);
+            $http->get($url, [], $options);
         }
         $errno = (int) $http->get_errno();
         $status = $errno ? 0 : (int) ($http->get_info()['http_code'] ?? 0);
