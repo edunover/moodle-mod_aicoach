@@ -42,9 +42,9 @@ Pendant l’essai, vérifiez que la relance part de la réponse de l’étudiant
 
 ## Transmettre votre retour
 
-Avec un compte GitHub autorisé sur le dépôt privé, utilisez **GitHub Issues de préférence**. Dans le **ticket d’accueil nº 65**, cliquez sur **Ouvrir un ticket de retour bêta**. Sans compte GitHub ou sans accès au dépôt, utilisez le **Google Form**. Signalez un problème par ticket ou par formulaire.
+Si vous avez accès au dépôt privé, envoyez de préférence votre retour via le formulaire **Retour de test bêta** dans GitHub Issues. Sans compte GitHub ou sans accès au dépôt, utilisez le **Google Form**. Signalez un problème par ticket ou par formulaire.
 
-- [Accéder au recueil dans GitHub Issues](https://github.com/edunover/moodle-mod_aicoach/issues/65)
+- [Ouvrir le formulaire de retour bêta dans GitHub Issues](https://github.com/edunover/moodle-mod_aicoach/issues/new?template=retour-beta.yml)
 - [Google Form · forms.gle/5oyMxKaX6t372zxh9](https://forms.gle/5oyMxKaX6t372zxh9)
 
 Un retour « test réussi » est bienvenu. Indiquez les versions d’AI Coach et de Moodle, votre rôle et les sources testées. Pour un incident, décrivez un problème par ticket avec les étapes, le résultat attendu, le résultat obtenu et le message exact. Pour une question pédagogique, joignez si possible la question, un court extrait autorisé et la réponse fictive qui a suscité la relance. Anonymisez les captures et les extraits.

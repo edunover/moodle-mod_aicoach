@@ -10,7 +10,7 @@ Les résultats des contrôles sont visibles dans [GitHub Actions](https://github
 
 Les essais se déroulent exclusivement sur votre propre instance Moodle de test ou sur celle de votre établissement.
 
-[Guide du testeur](docs/GUIDE_TESTEUR_BETA.md) · [Transmettre un retour dans GitHub Issues (de préférence)](https://github.com/edunover/moodle-mod_aicoach/issues/65) · [Google Form](https://forms.gle/5oyMxKaX6t372zxh9)
+[Guide du testeur](docs/GUIDE_TESTEUR_BETA.md) · [Transmettre un retour dans GitHub Issues (de préférence)](https://github.com/edunover/moodle-mod_aicoach/issues/new?template=retour-beta.yml) · [Google Form](https://forms.gle/5oyMxKaX6t372zxh9)
 
 ## Fin de la période d’évaluation
 
