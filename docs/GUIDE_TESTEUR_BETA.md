@@ -1,6 +1,6 @@
 # Tester AI Coach dans Moodle
 
-AI Coach est une activité d’évaluation formative. À partir des ressources du cours, le coach pose une question à la fois et invite l’étudiant à expliquer son raisonnement. Si une réponse est incomplète, une relance peut l’aider à la préciser. Le bilan permet de repérer les notions comprises et celles à retravailler.
+AI Coach est une activité d’évaluation formative qui utilise le **dialogue socratique**. Le coach pose une question tirée des ressources du cours. Il s’appuie sur la réponse de l’étudiant pour l’inviter, si nécessaire, à préciser ou à justifier son raisonnement. Le bilan distingue les notions comprises avec ou sans aide et celles à retravailler.
 
 ## Mode d’emploi en bref
 
@@ -21,6 +21,18 @@ AI Coach est une activité d’évaluation formative. À partir des ressources d
 4. **Essayer le coach.** Connectez-vous avec le compte étudiant. Ouvrez **Ouvrir le coach**, puis **Commencer une tentative**. Donnez une réponse correcte et brève à la première question, puis une réponse incomplète à la deuxième. Vérifiez si le coach reconnaît la première et si sa relance aide à compléter la seconde. Terminez la tentative.
 5. **Consulter le bilan.** Avec le compte enseignant, ouvrez **Résultats**. Retrouvez la tentative de l’étudiant et comparez le bilan aux réponses données. Si vous testez l’export, utilisez **Exporter en CSV**.
 
+## Exemple de dialogue socratique sur le Forum
+
+**Coach** — Pourquoi choisiriez-vous un Forum pour organiser un débat entre étudiants ?
+
+**Étudiant** — Parce que chacun peut y écrire.
+
+**Coach** — Comment un étudiant peut-il répondre à un argument précis pour que les autres puissent suivre l’échange ?
+
+**Étudiant** — Il répond directement au message concerné. Les autres peuvent ainsi suivre le fil de la discussion.
+
+Pendant l’essai, vérifiez que la relance part de la réponse de l’étudiant et l’aide à approfondir la même question sans lui souffler la solution. Si sa réponse est déjà suffisante, même brève, le coach doit la reconnaître et passer à la suite.
+
 ## Approfondir selon votre usage
 
 - **Combiner des sources.** Ajoutez un PDF contenant du texte, un DOCX ou un PPTX à votre première sélection. Relisez les extraits et vérifiez que les références correspondent aux documents utilisés.
@@ -30,7 +42,7 @@ AI Coach est une activité d’évaluation formative. À partir des ressources d
 
 ## Transmettre votre retour
 
-Utilisez **GitHub Issues de préférence**. Dans le ticket d’accueil, cliquez sur **Ouvrir un ticket de retour bêta**, donnez un titre à votre retour et complétez les rubriques. Si vous préférez Google ou si vous n’avez pas accès au dépôt privé, utilisez le **Google Form**. Un seul envoi suffit.
+Avec un compte GitHub autorisé sur le dépôt privé, utilisez **GitHub Issues de préférence**. Dans le **ticket d’accueil nº 65**, cliquez sur **Ouvrir un ticket de retour bêta**. Sans compte GitHub ou sans accès au dépôt, utilisez le **Google Form**. Signalez un problème par ticket ou par formulaire.
 
 - [Accéder au recueil dans GitHub Issues](https://github.com/edunover/moodle-mod_aicoach/issues/65)
 - [Google Form · forms.gle/5oyMxKaX6t372zxh9](https://forms.gle/5oyMxKaX6t372zxh9)
