@@ -53,6 +53,7 @@
             summary.removeAttribute('id');
             title.append(...summary.childNodes);
             summary.hidden = true;
+            group.toggle.disabled = group.fields.length === 0;
             heading.hidden = false;
             const syncDisclosure = () => button.setAttribute('aria-expanded', String(panel.open));
             button.addEventListener('click', () => {

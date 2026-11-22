@@ -42,7 +42,7 @@ final class source_material {
             throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
         }
         $capability = source_catalog::VIEW_CAPABILITIES[$cm->modname];
-        if (!has_capability($capability, \context_module::instance($cmid))) {
+        if ($capability !== '' && !has_capability($capability, \context_module::instance($cmid))) {
             throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
         }
         return $cm;
@@ -73,7 +73,7 @@ final class source_material {
         foreach (array_unique($groups, SORT_REGULAR) as [$id, $filekeys]) {
             $filekey = $filekeys[0];
             $cm = self::readable_module($courseid, (int) $id);
-            $haschildren = in_array($cm->modname, ['folder', 'glossary', 'h5pactivity'], true)
+            $haschildren = in_array($cm->modname, ['folder', 'glossary', 'h5pactivity', 'imscp', 'scorm'], true)
                 || isset(activity_source::TYPES[$cm->modname]);
             if ($haschildren !== ($filekey !== source_selection::WHOLE_MODULE)) {
                 throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
@@ -98,6 +98,17 @@ final class source_material {
                 foreach (url_source::extract($cm) as $key => $passage) {
                     $passage['externalurl'] = true;
                     self::append($passages, $bytes, $key, $passage);
+                }
+            } else if (in_array($cm->modname, package_source::TYPES, true)) {
+                $available = package_source::inventory($cm)['units'];
+                $units = array_intersect_key($available, array_flip($filekeys));
+                if (count($units) !== count(array_unique($filekeys))) {
+                    throw new \moodle_exception('sourceunavailable', 'mod_aicoach');
+                }
+                foreach ($units as $key => $unit) {
+                    foreach (package_source::passages($cm, $key, $unit) as $part => $passage) {
+                        self::append($passages, $bytes, $part, $passage);
+                    }
                 }
             } else if ($cm->modname === 'h5pactivity') {
                 $h5punits[$id] ??= h5p_source::units($cm);

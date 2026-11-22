@@ -1,7 +1,7 @@
 # AI Coach — activité Moodle
 
 Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.4.11.1` · auteur : Christophe Coussement / EDUNOVER.
+Composant : `mod_aicoach` · version : `0.4.12-dev.1` · auteur : Christophe Coussement / EDUNOVER.
 
 **État : préparation enseignant et parcours socratique avec progression constante, croissante ou adaptative. Version de développement.**
 Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
@@ -229,6 +229,14 @@ Dans une Base de données, **Tout sélectionner** coche les champs textuels de t
 La case située entre la flèche et le titre indique la sélection même lorsque l’activité, la discussion ou la fiche est repliée. Elle est vide si aucun élément n’est sélectionné, affiche un tiret pour une sélection partielle et une coche pour une sélection complète. Cliquer dessus sélectionne ou désélectionne tout le groupe. La flèche et le titre ouvrent ou referment la liste. Dans un Dossier, un Glossaire, une Leçon ou un Wiki, chaque élément coché compte individuellement.
 
 Une leçon protégée exige que l’apprenant ait déjà saisi le mot de passe dans Moodle. Une leçon chronométrée nécessite une tentative active. Pour une base de données, les dates de consultation, les groupes et le seuil de fiches à déposer avant de consulter celles des autres s’appliquent.
+
+## Paquetages IMS Content et SCORM 1.2
+
+Dans « Préparer les sources », l’enseignant retrouve le sommaire du paquetage. Il peut cocher une unité, un chapitre ou le paquetage entier. AI Coach lit les pages HTML locales et les documents PDF, DOCX et PPTX référencés par le manifeste. La prévisualisation et les citations indiquent le paquetage et le chemin de l’unité. Les titres de regroupement organisent la sélection.
+
+Pour SCORM 1.2, le lecteur utilise les fichiers locaux et les unités de l’organisation par défaut. Il écarte les branches masquées, les prérequis, les lancements paramétrés, les évaluations reconnues et les lecteurs qui construisent leur contenu en JavaScript. Les dates d’ouverture et de fermeture s’appliquent. Les paquetages verrouillés après la dernière tentative sont écartés lorsque le nombre de tentatives est limité. La lecture dans AI Coach ne lance aucune tentative SCORM.
+
+Les pistes WebVTT et SRT explicitement associées à un lecteur HTML du paquetage sont sélectionnables par langue ou libellé. Les citations des sous-titres comportent un intervalle de temps. Un média seul sans piste exploitable porte une étiquette rouge pastel. Les fichiers externes, les liens de navigation et les fichiers voisins du média ne sont pas parcourus.
 
 ## URL, H5P et Forum
 

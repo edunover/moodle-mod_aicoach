@@ -100,6 +100,7 @@ final class source_restore {
         $selected = [];
         $folders = [];
         $h5punits = [];
+        $packages = [];
         foreach ($data['pending'] as $source) {
             if (!is_array($source)) {
                 $missing[] = ['name' => '', 'modname' => ''];
@@ -119,6 +120,15 @@ final class source_restore {
             if ($valid && $cm->modname === 'folder') {
                 $folders[$newid] ??= pdf_source::folder_files($cm);
                 $valid = is_string($filekey) && isset($folders[$newid][$filekey]);
+            } else if ($valid && in_array($cm->modname, package_source::TYPES, true)) {
+                if (!isset($packages[$newid])) {
+                    try {
+                        $packages[$newid] = array_fill_keys(array_keys(package_source::inventory($cm)['units']), true);
+                    } catch (\moodle_exception $e) {
+                        $packages[$newid] = [];
+                    }
+                }
+                $valid = is_string($filekey) && isset($packages[$newid][$filekey]);
             } else if ($valid && $cm->modname === 'h5pactivity') {
                 $h5punits[$newid] ??= h5p_source::units($cm);
                 $valid = is_string($filekey) && isset($h5punits[$newid][$filekey]);

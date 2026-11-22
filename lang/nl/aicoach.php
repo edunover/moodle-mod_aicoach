@@ -268,9 +268,11 @@ $string['nextquestion'] = 'Naar de volgende vraag';
 $string['nodatasources'] = 'Er zijn geen tekstvelden beschikbaar in de records die je kunt lezen.';
 $string['noforumsources'] = 'Dit forum heeft geen toegankelijke openbare berichten.';
 $string['noh5pactivitysources'] = 'Deze H5P-activiteit bevat geen ondersteunde leertekst.';
+$string['noimscpsources'] = 'Dit IMS-pakket bevat geen leesbare lokale pagina’s.';
 $string['nolessonsources'] = 'Deze les heeft geen toegankelijke inhoudspagina’s.';
 $string['nosavedsummary'] = 'Voor deze poging wordt geen overzicht bewaard, vanwege de bewaarmodus of de verstreken '
     . 'tijd.';
+$string['noscormsources'] = 'Dit SCORM-pakket bevat geen leesbare lokale leereenheid.';
 $string['nourlsources'] = 'Kies een statische, openbare HTTP- of HTTPS-URL.';
 $string['nowikisources'] = 'Deze wiki heeft geen toegankelijke pagina’s.';
 $string['objectives'] = 'Leerdoelen';
@@ -287,6 +289,12 @@ $string['outcome_assisted'] = 'Begrip aangetoond met begeleiding van de coach.';
 $string['outcome_independent'] = 'Begrip aangetoond zonder vervolgvraag.';
 $string['outcome_notassessed'] = 'Begrip niet beoordeeld.';
 $string['outcome_review'] = 'Begrip om verder te oefenen.';
+$string['packagebudget'] = 'Dit pakket overschrijdt de leeslimiet voor pagina’s en tekstsporen.';
+$string['packagecaptions'] = 'Ondertitels — {$a}';
+$string['packagenocaptions'] = 'Dit medium heeft geen bruikbaar ondertitelspoor.';
+$string['packagescormrestricted'] = 'De toegangsvoorwaarden van dit SCORM-pakket laten gebruik als bron niet toe.';
+$string['packagescormtype'] = 'Alleen lokale SCORM 1.2-pakketten worden ondersteund.';
+$string['packageunitunavailable'] = 'Deze eenheid bevat geen leesbare leertekst.';
 $string['pdfencrypted'] = 'Dit PDF-bestand is beveiligd of versleuteld. Upload een niet-versleutelde kopie die u mag '
     . 'gebruiken.';
 $string['pdfnotext'] = 'Er is geen bruikbare tekst gevonden in dit PDF-bestand. Pas bij een gescand document eerst '

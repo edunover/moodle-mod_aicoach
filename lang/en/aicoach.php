@@ -256,9 +256,11 @@ $string['nextquestion'] = 'Go to the next question';
 $string['nodatasources'] = 'No text fields are available in the entries you can read.';
 $string['noforumsources'] = 'No accessible public posts are available.';
 $string['noh5pactivitysources'] = 'No supported teaching text is available in this H5P activity.';
+$string['noimscpsources'] = 'This IMS package contains no readable local pages.';
 $string['nolessonsources'] = 'No accessible content pages in this lesson.';
 $string['nosavedsummary'] = 'No summary is retained for this attempt, according to the retention mode or elapsed '
     . 'time.';
+$string['noscormsources'] = 'No readable local teaching unit in this SCORM package.';
 $string['nourlsources'] = 'Choose a static public HTTP or HTTPS URL.';
 $string['nowikisources'] = 'No accessible wiki pages.';
 $string['objectives'] = 'Learning objectives';
@@ -274,6 +276,12 @@ $string['outcome_assisted'] = 'Understanding demonstrated with coaching support.
 $string['outcome_independent'] = 'Understanding demonstrated without a follow-up.';
 $string['outcome_notassessed'] = 'Understanding not assessed.';
 $string['outcome_review'] = 'Concept to review.';
+$string['packagebudget'] = 'This package exceeds the inspection limit for pages and text tracks.';
+$string['packagecaptions'] = 'Captions — {$a}';
+$string['packagenocaptions'] = 'No usable caption track for this media.';
+$string['packagescormrestricted'] = 'The SCORM access conditions prevent use of this package as a source.';
+$string['packagescormtype'] = 'Only local SCORM 1.2 packages are supported.';
+$string['packageunitunavailable'] = 'No readable teaching text in this unit.';
 $string['pdfencrypted'] = 'This PDF is protected or encrypted. Upload an unencrypted copy that you are authorised to '
     . 'use.';
 $string['pdfnotext'] = 'No usable text was found in this PDF. If the document is scanned, apply optical character '
