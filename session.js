@@ -3,7 +3,7 @@
  * No dialogue is stored in the browser and no failed POST is retried automatically.
  *
  * @copyright 2026 Christophe Coussement, EDUNOVER
- * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @license LICENCE-BETA.md EDUNOVER beta evaluation licence
  */
 (function() {
     'use strict';

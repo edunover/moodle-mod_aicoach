@@ -212,7 +212,7 @@ Le nom du dossier installé doit être `aicoach`, pas `moodle-mod_aicoach`.
 
 ## Licence
 
-GNU GPL version 3 ou ultérieure. La confidentialité du dépôt GitHub est indépendante de cette licence. Voir [COPYING.txt](COPYING.txt).
+L’édition bêta destinée aux testeurs invités est proposée sous la [licence d’évaluation EDUNOVER](LICENCE-BETA.md). La version testée, les sites autorisés et l’échéance sont convenus avec le testeur avant remise du ZIP. Les copies déjà distribuées sous GPL conservent cette licence. Les composants tiers conservent leurs licences respectives.
 
 ## Leçon, Wiki et Base de données
 
