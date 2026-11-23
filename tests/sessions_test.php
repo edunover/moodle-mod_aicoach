@@ -289,6 +289,9 @@ final class sessions_test extends \advanced_testcase {
         set_config('version', 2026111700, 'mod_aicoach');
         $this->assertTrue(xmldb_aicoach_upgrade(2026111700));
         upgrade_finished();
+        // Moodle purges caches on upgrade. Simulate the open campaign on the next request.
+        require_once($CFG->libdir . '/filelib.php');
+        \curl::mock_response('');
         $this->assertEquals(13, $DB->get_field('aicoach', 'languagelevel', ['id' => $activity->id]));
         $this->assertSame($before, sessions::view($activity->cmid, $id));
         $DB->set_field('aicoach', 'languagelevel', 11, ['id' => $activity->id]);
