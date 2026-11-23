@@ -29,14 +29,13 @@ jobs:
           coverage: none
       - name: Verify distribution and install Moodle
         env:
-          GH_TOKEN: ${{ github.token }}
           PGHOST: 127.0.0.1
           PGUSER: postgres
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          gh api -H 'Accept: application/octet-stream' repos/edunover/moodle-mod_aicoach/releases/assets/783347512 > beta.zip
+          cp "$GITHUB_WORKSPACE/qa-dist/mod_aicoach-0.4.13-beta.1.zip" beta.zip
           echo '5c6b60a41d21d8fbddfdf8c390a299abcb6a1b909933818d586c0ba3fd0fc2da  beta.zip' | sha256sum -c -
           curl --fail --location --retry 2 --silent --show-error https://download.moodle.org/download.php/direct/stable500/moodle-latest-500.tgz -o moodle.tgz
           tar -xzf moodle.tgz
