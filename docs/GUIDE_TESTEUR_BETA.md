@@ -35,6 +35,8 @@ Pendant l’essai, vérifiez que la relance part de la réponse de l’étudiant
 
 ## Approfondir selon votre usage
 
+Pour choisir un type de source ou vérifier une limite avant votre essai, consultez la [documentation de la première bêta](README.md).
+
 - **Combiner des sources.** Ajoutez un PDF contenant du texte, un DOCX ou un PPTX à votre première sélection. Relisez les extraits et vérifiez que les références correspondent aux documents utilisés.
 - **Vérifier une sélection partielle.** Dans un Glossaire, un Forum ou un Wiki, sélectionnez tout le groupe, décochez une entrée, puis repliez l’activité. La case du groupe doit afficher un tiret. Rouvrez la préparation après enregistrement et vérifiez que votre sélection a été conservée.
 - **Tester les droits.** Comparez une ressource cachée aux étudiants et une ressource *disponible mais non affichée sur la page de cours*. Donnez à chacune un contenu distinct. Vérifiez avec le compte étudiant que le coach utilise uniquement des contenus auxquels ce compte a accès.
