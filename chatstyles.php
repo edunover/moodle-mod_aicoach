@@ -21,6 +21,7 @@
  * @copyright  2026 Christophe Coussement, EDUNOVER
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 define('NO_DEBUG_DISPLAY', true);
 require_once(__DIR__ . '/../../config.php');
 require_login();
