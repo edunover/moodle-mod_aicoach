@@ -1,13 +1,25 @@
 <?php
-// This file is part of the AI Coach evaluation edition.
-// See LICENCE-BETA.md for the terms that apply to EDUNOVER code.
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
  * Language strings.
  *
  * @package    mod_aicoach
  * @copyright  2026 Christophe Coussement, EDUNOVER
- * @license    LICENCE-BETA.md EDUNOVER beta evaluation licence
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
@@ -57,6 +69,12 @@ $string['attempts'] = 'Pogingen';
 $string['attemptsummary'] = 'Overzicht van de poging';
 $string['backtoactivity'] = 'Terug naar de activiteit';
 $string['backupwithoutuserdata'] = 'Alleen instellingen en bronnen (zonder pogingen of gesprekken)';
+$string['betacheckblocked'] = 'Moodle heeft de controle beëindigd voordat er een HTTP-antwoord was. Raadpleeg de websitelogboeken en de HTTP-beveiligingsinstellingen.';
+$string['betacheckcurl'] = 'Controle van het markeringsbestand door Moodle: {$a->method} — cURL-fout {$a->code}.';
+$string['betacheckhttp'] = 'Controle van het markeringsbestand door Moodle: {$a->method} — HTTP {$a->code}.';
+$string['betacheckunconfirmed'] = 'Moodle kon de HTTP-status van het markeringsbestand niet bevestigen.';
+$string['betareadonly'] = 'Bètaversie {$a} van AI Coach is alleen-lezen omdat de testperiode is afgelopen. Alleen de resultaten zijn beschikbaar.';
+$string['cachedef_betamarker'] = 'Beschikbaarheid van de EDUNOVER-bèta';
 $string['chatabout'] = 'Hoe werkt de coach?';
 $string['chatanswerhelp'] = 'Maximaal 4.000 tekens.';
 $string['chatanswerlabel'] = 'Uw antwoord (verplicht)';
@@ -381,6 +399,7 @@ $string['restorenotready'] = 'Deze coach wordt voorbereid. Uw docent moet de bro
 $string['restoresourcesreview'] = 'Sommige bronnen konden na het terugzetten niet opnieuw worden gekoppeld. Controleer de selectie hieronder, kies zo nodig vervangende bronnen en sla de selectie op om de coach opnieuw beschikbaar te maken. De ontbrekende bronnen staan hieronder.';
 $string['restoreunknownsource'] = 'Niet-beschikbare bron (naam onbekend)';
 $string['results'] = 'Resultaten';
+$string['resultsviewnotice'] = 'Je bekijkt de resultaten in de alleen-lezenmodus.';
 $string['resumeattempt'] = 'Mijn poging hervatten';
 $string['retentiondays'] = 'Bewaartermijn voor sessiegegevens (dagen)';
 $string['retentiondays_help'] = 'Werkgegevens maken het hervatten van een poging mogelijk en vervallen na dit aantal '
@@ -462,10 +481,3 @@ $string['workingretention'] = 'Uitwisselingen die nodig zijn om te hervatten wor
     . '{$a} dagen zonder uitwisseling. Na afloop geldt de bewaarmodus van de activiteit. '
     . 'Aanvragen aan de provider en logboeken vallen onder het AI-beleid van Moodle.';
 $string['youranswer'] = 'Uw antwoord';
-$string['betareadonly'] = 'Bètaversie {$a} van AI Coach is alleen-lezen omdat de testperiode is afgelopen. Alleen de resultaten zijn beschikbaar.';
-$string['resultsviewnotice'] = 'Je bekijkt de resultaten in de alleen-lezenmodus.';
-$string['cachedef_betamarker'] = 'Beschikbaarheid van de EDUNOVER-bèta';
-$string['betacheckcurl'] = 'Controle van het markeringsbestand door Moodle: {$a->method} — cURL-fout {$a->code}.';
-$string['betacheckhttp'] = 'Controle van het markeringsbestand door Moodle: {$a->method} — HTTP {$a->code}.';
-$string['betacheckunconfirmed'] = 'Moodle kon de HTTP-status van het markeringsbestand niet bevestigen.';
-$string['betacheckblocked'] = 'Moodle heeft de controle beëindigd voordat er een HTTP-antwoord was. Raadpleeg de websitelogboeken en de HTTP-beveiligingsinstellingen.';

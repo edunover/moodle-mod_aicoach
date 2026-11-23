@@ -1,13 +1,25 @@
 <?php
-// This file is part of the AI Coach evaluation edition.
-// See LICENCE-BETA.md for the terms that apply to EDUNOVER code.
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
  * Language strings.
  *
  * @package    mod_aicoach
  * @copyright  2026 Christophe Coussement, EDUNOVER
- * @license    LICENCE-BETA.md EDUNOVER beta evaluation licence
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
@@ -61,6 +73,12 @@ $string['attempts'] = 'Tentatives';
 $string['attemptsummary'] = 'Bilan de la tentative';
 $string['backtoactivity'] = 'Retour à l’activité';
 $string['backupwithoutuserdata'] = 'Paramètres et sources uniquement (sans tentatives ni dialogues)';
+$string['betacheckblocked'] = 'Moodle a interrompu la vérification avant de recevoir une réponse HTTP. Consultez les journaux du site et ses paramètres de sécurité HTTP.';
+$string['betacheckcurl'] = 'Vérification du fichier de contrôle par Moodle : {$a->method} — erreur cURL {$a->code}.';
+$string['betacheckhttp'] = 'Vérification du fichier de contrôle par Moodle : {$a->method} — HTTP {$a->code}.';
+$string['betacheckunconfirmed'] = 'Moodle n’a pas pu confirmer le statut HTTP du fichier de contrôle.';
+$string['betareadonly'] = 'La bêta {$a} d’AI Coach est en lecture seule car le délai alloué à son test est écoulé. Seuls les résultats restent accessibles.';
+$string['cachedef_betamarker'] = 'Disponibilité de la bêta EDUNOVER';
 $string['chatabout'] = 'Comment fonctionne le coach ?';
 $string['chatanswerhelp'] = '4 000 caractères maximum.';
 $string['chatanswerlabel'] = 'Votre réponse (obligatoire)';
@@ -386,6 +404,7 @@ $string['restorenotready'] = 'Ce coach est en cours de préparation. Votre ensei
 $string['restoresourcesreview'] = 'Certaines sources n’ont pas pu être réassociées après la restauration. Vérifiez la sélection ci-dessous, choisissez des sources de remplacement si nécessaire, puis enregistrez-la pour rouvrir le coach. Les sources manquantes sont indiquées ci-dessous.';
 $string['restoreunknownsource'] = 'Source indisponible (nom inconnu)';
 $string['results'] = 'Résultats';
+$string['resultsviewnotice'] = 'Consultation des résultats en lecture seule.';
 $string['resumeattempt'] = 'Reprendre ma tentative';
 $string['retentiondays'] = 'Conservation des données de session (jours)';
 $string['retentiondays_help'] = 'Les données de travail permettent de reprendre une tentative. Elles expirent après '
@@ -468,10 +487,3 @@ $string['workingretention'] = 'Les échanges nécessaires à la reprise sont con
     . 'jours sans échange. Après la fin, la conservation suit le réglage de l’activité. Les '
     . 'appels au fournisseur et ses journaux suivent la politique IA Moodle.';
 $string['youranswer'] = 'Votre réponse';
-$string['betareadonly'] = 'La bêta {$a} d’AI Coach est en lecture seule car le délai alloué à son test est écoulé. Seuls les résultats restent accessibles.';
-$string['resultsviewnotice'] = 'Consultation des résultats en lecture seule.';
-$string['cachedef_betamarker'] = 'Disponibilité de la bêta EDUNOVER';
-$string['betacheckcurl'] = 'Vérification du fichier de contrôle par Moodle : {$a->method} — erreur cURL {$a->code}.';
-$string['betacheckhttp'] = 'Vérification du fichier de contrôle par Moodle : {$a->method} — HTTP {$a->code}.';
-$string['betacheckunconfirmed'] = 'Moodle n’a pas pu confirmer le statut HTTP du fichier de contrôle.';
-$string['betacheckblocked'] = 'Moodle a interrompu la vérification avant de recevoir une réponse HTTP. Consultez les journaux du site et ses paramètres de sécurité HTTP.';

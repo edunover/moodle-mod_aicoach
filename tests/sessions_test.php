@@ -1,6 +1,18 @@
 <?php
-// This file is part of the AI Coach evaluation edition.
-// See LICENCE-BETA.md for the terms that apply to EDUNOVER code.
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 namespace mod_aicoach;
 
@@ -21,7 +33,7 @@ use mod_aicoach\local\learner_access;
  *
  * @package    mod_aicoach
  * @copyright  2026 Christophe Coussement, EDUNOVER
- * @license    LICENCE-BETA.md EDUNOVER beta evaluation licence
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     ::xmldb_aicoach_upgrade
  * @covers     \mod_aicoach\local\sessions
  * @covers     \mod_aicoach\local\progression_policy
@@ -277,6 +289,9 @@ final class sessions_test extends \advanced_testcase {
         set_config('version', 2026111700, 'mod_aicoach');
         $this->assertTrue(xmldb_aicoach_upgrade(2026111700));
         upgrade_finished();
+        // Moodle purges caches on upgrade. Simulate the open campaign on the next request.
+        require_once($CFG->libdir . '/filelib.php');
+        \curl::mock_response('');
         $this->assertEquals(13, $DB->get_field('aicoach', 'languagelevel', ['id' => $activity->id]));
         $this->assertSame($before, sessions::view($activity->cmid, $id));
         $DB->set_field('aicoach', 'languagelevel', 11, ['id' => $activity->id]);

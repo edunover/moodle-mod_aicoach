@@ -1,13 +1,25 @@
 <?php
-// This file is part of the AI Coach evaluation edition.
-// See LICENCE-BETA.md for the terms that apply to EDUNOVER code.
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
  * Language strings.
  *
  * @package    mod_aicoach
  * @copyright  2026 Christophe Coussement, EDUNOVER
- * @license    LICENCE-BETA.md EDUNOVER beta evaluation licence
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
@@ -55,6 +67,12 @@ $string['attempts'] = 'Attempts';
 $string['attemptsummary'] = 'Attempt summary';
 $string['backtoactivity'] = 'Back to the activity';
 $string['backupwithoutuserdata'] = 'Configuration and sources only (no attempts or conversations)';
+$string['betacheckblocked'] = 'Moodle stopped the check before receiving an HTTP response. Check the site logs and HTTP security settings.';
+$string['betacheckcurl'] = 'Moodle marker check: {$a->method} — cURL error {$a->code}.';
+$string['betacheckhttp'] = 'Moodle marker check: {$a->method} — HTTP {$a->code}.';
+$string['betacheckunconfirmed'] = 'Moodle could not confirm the HTTP status of the marker file.';
+$string['betareadonly'] = 'AI Coach beta {$a} is read-only because its testing period has ended. Only results are available.';
+$string['cachedef_betamarker'] = 'EDUNOVER beta availability';
 $string['chatabout'] = 'How does the coach work?';
 $string['chatanswerhelp'] = 'Up to 4,000 characters.';
 $string['chatanswerlabel'] = 'Your answer (required)';
@@ -360,6 +378,7 @@ $string['restorenotready'] = 'This coach is being prepared. Your teacher must ch
 $string['restoresourcesreview'] = 'Some sources could not be linked after restoration. Check the selection below, select replacement sources if needed, then save it to reopen the coach. Missing sources are listed below.';
 $string['restoreunknownsource'] = 'Unavailable source (name unknown)';
 $string['results'] = 'Results';
+$string['resultsviewnotice'] = 'You are viewing results in read-only mode.';
 $string['resumeattempt'] = 'Resume my attempt';
 $string['retentiondays'] = 'Session data retention (days)';
 $string['retentiondays_help'] = 'Working data enables attempt resumption and expires after this many days without an '
@@ -437,10 +456,3 @@ $string['workingretention'] = 'Exchanges needed to resume are stored temporarily
     . 'exchange. After completion, the activity retention setting applies. Provider requests '
     . 'and logs follow Moodle’s AI policy.';
 $string['youranswer'] = 'Your answer';
-$string['betareadonly'] = 'AI Coach beta {$a} is read-only because its testing period has ended. Only results are available.';
-$string['resultsviewnotice'] = 'You are viewing results in read-only mode.';
-$string['cachedef_betamarker'] = 'EDUNOVER beta availability';
-$string['betacheckcurl'] = 'Moodle marker check: {$a->method} — cURL error {$a->code}.';
-$string['betacheckhttp'] = 'Moodle marker check: {$a->method} — HTTP {$a->code}.';
-$string['betacheckunconfirmed'] = 'Moodle could not confirm the HTTP status of the marker file.';
-$string['betacheckblocked'] = 'Moodle stopped the check before receiving an HTTP response. Check the site logs and HTTP security settings.';

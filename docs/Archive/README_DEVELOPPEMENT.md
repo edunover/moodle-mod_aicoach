@@ -226,7 +226,7 @@ Le nom du dossier installé doit être `aicoach`, pas `moodle-mod_aicoach`.
 
 ## Licence
 
-L’édition bêta destinée aux testeurs invités est proposée sous la [licence d’évaluation EDUNOVER](../../LICENCE-BETA.md). La version testée, les sites autorisés et l’échéance sont convenus avec le testeur avant remise du ZIP. Les copies déjà distribuées sous GPL conservent cette licence. Les composants tiers conservent leurs licences respectives.
+L’édition bêta destinée aux testeurs invités est proposée sous la [licence d’évaluation EDUNOVER](https://github.com/edunover/moodle-mod_aicoach/blob/6c85567d8eac95dc84a12733950205b29f225018/LICENCE-BETA.md). La version testée, les sites autorisés et l’échéance sont convenus avec le testeur avant remise du ZIP. Les copies déjà distribuées sous GPL conservent cette licence. Les composants tiers conservent leurs licences respectives.
 
 ## Leçon, Wiki et Base de données
 
