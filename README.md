@@ -1,188 +1,21 @@
 # AI Coach — activité Moodle
 
-Socle de développement du dépôt privé [edunover/moodle-mod_aicoach](https://github.com/edunover/moodle-mod_aicoach).
-Composant : `mod_aicoach` · version : `0.3.6-dev` · auteur : Christophe Coussement / EDUNOVER.
+AI Coach est une activité d’évaluation formative développée par Christophe Coussement (EDUNOVER). L’enseignant choisit les sources du cours et l’objectif à travailler. Le coach conduit un dialogue socratique et donne à l’étudiant un bilan de sa compréhension.
 
-**État : préparation enseignant et premier parcours apprenant socratique, à difficulté constante. Version de développement.**
-Les résultats des contrôles sont visibles dans [GitHub Actions](https://github.com/edunover/moodle-mod_aicoach/actions). Consulter le rapport de validation pour distinguer les vérifications exécutées des tests encore à réaliser.
+## Participer au test de la bêta
 
-## Objectif
+Installez le ZIP communiqué par EDUNOVER sur votre propre instance Moodle de test ou sur celle de votre établissement. Le guide propose un premier essai avec un compte enseignant et un compte étudiant.
 
-L'enseignant sélectionne les contenus pertinents du cours et valide les objectifs. Le coach conduit une session de questions/réponses, adapte la difficulté et produit un bilan de compréhension par notion, avec références aux sources. Évaluation formative, sans note certificative automatique.
+- [Tester AI Coach dans Moodle](docs/GUIDE_TESTEUR_BETA.md)
+- [Consulter la documentation de la première bêta](docs/README.md)
+- [Transmettre un retour dans GitHub Issues](https://github.com/edunover/moodle-mod_aicoach/issues/new?template=retour-beta.yml) (de préférence) ou via le [Google Form](https://forms.gle/5oyMxKaX6t372zxh9). Signalez un problème par ticket ou par formulaire.
 
-## Déjà présent
+## Branche principale
 
-- Parcours apprenant : une question à la fois ; analyse avant choix d’approfondissement, reformulation, indice ou progression.
-- De 0 à 10 relances maximum par question initiale, 3 par défaut ; explication disponible uniquement après des relances infructueuses ; citation de contrôle gardée en interne.
-- Six niveaux de langage, distincts de la difficulté, pour les questions, relances, indices et retours ; défaut configurable par l’administrateur, initialement 5.
-- Tentatives persistantes, reprise après interruption, réponse conservée si son analyse échoue, verrous et contrôles de révision.
-- Bilan des seules questions abordées, distinguant réussite autonome, réussite avec aide, révision et absence d’évaluation.
-- Conservation aucune/bilan/complète après la tentative, données de travail temporaires, purge et Privacy API.
-- Fil de discussion continu inspiré des messageries : bulles du coach et de l’apprenant, envoi sans rechargement.
-- Position et panneaux conservés dans la préparation après soumission ; les erreurs restent prioritaires.
-- Logo SVG original : robot dans une bulle de dialogue, dans le sélecteur d’activités et le chat.
-- Structure d'activité Moodle, table de configuration, capacités et interfaces FR/NL/EN.
-- Paramètres : tentatives, nombre de questions, difficulté, progression, mode et durée de conservation. Les objectifs sont saisis dans la préparation des sources.
-- Sélection persistante des Pages, Livres et Fichiers PDF, avec sections imbriquées dans le panneau de préparation.
-- Panneaux repliables de prévisualisation des sources et de la question, avec références aux Pages, chapitres et pages des PDF.
-- Une question IA de prévisualisation, ses éléments de réponse et une citation vérifiée dans la source.
-- Vérification des droits, refus des sources modifiées depuis la prévisualisation, protection contre les doubles soumissions et consentement IA natif.
-- Adaptateur `core_ai`, action native `generate_text`, injection de dépendance et contrôles d'identité, de capacité, de politique IA et de contexte.
-- Politiques pures de progression et d'autorisation de tentative, testables indépendamment du fournisseur.
-- Tests PHPUnit unitaires et d'intégration Moodle ; doubles du gestionnaire IA, aucun appel payant.
-- CI GitHub Actions : 13 combinaisons couvrant Moodle 4.5 LTS, 5.0, 5.1, 5.2 et 5.3 LTS avec toutes leurs versions mineures PHP officiellement compatibles, sur PostgreSQL 17. [Matrice détaillée](docs/TESTING.md) et [résultats](docs/VALIDATION.md).
+Le code de cette branche correspond à la version de développement `0.3.6-dev`. L’édition destinée aux testeurs se trouve dans la [branche d’évaluation](https://github.com/edunover/moodle-mod_aicoach/tree/beta/licence-evaluation).
 
-## Rapport enseignant et CSV — 0.3.6-dev
-
-L’activité propose **Résultats** aux enseignants autorisés et administrateurs. La liste paginée affiche l’apprenant,
-la tentative, son état, les dates, la progression réalisée, la difficulté initiale, les niveaux de langage utilisés,
-la politique de progression et le mode de conservation. Le détail présente le bilan et, en conservation complète,
-le dialogue. Les groupes séparés imposés par le cours sont respectés, sauf droit de consulter tous les groupes.
-
-L’export CSV utilise le même périmètre et les mêmes règles de conservation. Il contient une ligne par question,
-ou une ligne d’informations générales si le contenu n’est plus disponible. Format UTF-8 avec BOM, séparateur point-virgule,
-champs échappés et protection contre les formules de tableur. L’export porte sur tous les résultats accessibles,
-pas seulement la page affichée ; depuis un détail, il porte sur cette seule tentative.
-
-La difficulté et la progression proviennent de la tentative. Les niveaux de langage réellement utilisés sont mémorisés
-à partir de cette version ; les valeurs historiques inconnues restent « Non enregistré ». Un changement de niveau
-pendant le dialogue ajoute le nouveau niveau, sans réécrire les précédents. Les contenus non conservés ou expirés
-ne sont pas reconstruits depuis les données temporaires ou les journaux IA.
-
-Le champ **Nom du coach** dans les paramètres de l’activité personnalise l’en-tête et les auteurs des bulles,
-indépendamment du titre de l’activité. Vide, il utilise le libellé par défaut FR/NL/EN. Il n’altère pas le rôle de l’IA.
-La mise à niveau `2026111703` ajoute ce champ et l’historique des niveaux, et enregistre `mod/aicoach:viewreports`.
-Voir [les essais du rapport](docs/TEACHER_REPORT.md).
-
-## Pas encore implémenté
-
-Progression croissante/adaptative dans le parcours apprenant, sauvegarde/restauration et règles d’achèvement. Les fichiers autres que les PDF locaux, les H5P, médias et pages externes ne sont pas extraits.
-
-## Dépendances
-
-| Usage | Dépendance | Installation |
-|---|---|---|
-| Exécution | Moodle 4.5 minimum, PHP compatible avec la version cible | Installation Moodle habituelle |
-| Prévisualisation et dialogue IA | Au moins un fournisseur natif `aiprovider_*` activé pour `generate_text` | Administration du site ; clés et modèle gérés par Moodle |
-| Tests Moodle | PHPUnit et dépendances de la version de Moodle | `composer install` à la racine de développement Moodle |
-| Contrôles CI | `moodlehq/moodle-plugin-ci` `^4.5` | Installé automatiquement par le workflow, hors du plugin |
-| Base de test CI | PostgreSQL 17 | Service éphémère du workflow |
-
-Aucun AI Bridge, SDK OpenAI, bibliothèque HTTP ou service vectoriel n'est requis par ce socle. Aucun `aiprovider_*` particulier n'est imposé dans `version.php` : le fournisseur est choisi par l'administrateur. `core_ai` est un sous-système du cœur, pas un plugin à déclarer dans `$plugin->dependencies`.
-
-La conversation ChatGPT ayant servi au développement n'est pas un fournisseur accessible par Moodle. Les réponses de référence et les doubles de test sont synthétiques. Un fournisseur réel et ses conditions d'accès seront nécessaires pour un essai connecté.
-
-## Installation de développement
-
-1. Utiliser une instance Moodle de test et des données fictives.
-2. Placer ce dépôt dans le répertoire `mod/aicoach` du code web Moodle : `mod/aicoach` jusqu'à Moodle 5.0, `public/mod/aicoach` avec la structure récente.
-3. Lancer la mise à niveau Moodle (interface d'administration ou CLI de la version installée).
-4. Ajouter l’activité **Coach IA** à un cours, puis ouvrir **Préparer les sources et prévisualiser une question**.
-5. Sélectionner des Pages/Livres/Fichiers PDF, renseigner les objectifs et enregistrer. Vérifier le texte affiché.
-6. Accepter la politique IA native si nécessaire, puis demander une question. Cet appel utilise le fournisseur Moodle et peut consommer du crédit.
-7. Choisir une progression constante. Avec un compte étudiant inscrit, ouvrir **Ouvrir le coach**, puis démarrer une tentative.
-   Voir le [scénario d’essai socratique](docs/LEARNER_SESSION.md) pour la reprise, les relances et le bilan.
-
-La mise à jour **0.3.5-dev** ajoute la traduction complète FR/NL/EN et remplace automatiquement les générations
-refusées, avec trois appels au maximum par génération. Les citations restent strictement vérifiées. Une question
-refusée n’est jamais affichée ni comptée ; une analyse toujours invalide est classée « non évaluée » et le coach
-passe automatiquement à la suivante. Si aucune nouvelle question valide n’est obtenue, la séance est interrompue
-avec son bilan disponible, sans consommer le quota de tentatives.
-
-Une notification Moodle est mise en file pour les enseignants inscrits disposant de `mod/aicoach:receivealerts` et
-les administrateurs du site. Le cron la remet selon les préférences de notification : cloche activée par défaut,
-courriel désactivé par défaut. Elle contient l’activité, l’étape, le nombre de refus et leur motif, sans identité,
-réponse ou source d’un apprenant. Les erreurs de fournisseur, crédit ou accès ne provoquent pas ces appels automatiques.
-
-Le dialogue parle des notions à comprendre ensemble, sans supposer que l’apprenant voit le passage source.
-Après la dernière relance infructueuse, le coach affiche l’explication préparée avec la question et le raisonnement,
-puis laisse la source accessible pour approfondir. Ce résultat reste « à retravailler », jamais « acquis ».
-L’explication reste masquée pendant la recherche et n’est pas affichée pour une réponse non évaluée par suite d’une erreur.
-
-L’administration propose cinq styles de chat : Vert, Bleu, Bordeaux, Violet et Personnalisé. Le CSS de chaque
-palette est visible en lecture seule ; Personnalisé le rend éditable en conservant la dernière palette sélectionnée.
-Le CSS personnalisé est sauvegardé et s’applique à toutes les conversations du site après rechargement.
-
-Aucun changement de schéma ; remplacer les fichiers puis terminer **Administration du site > Notifications** pour
-installer la capacité et le fournisseur de notifications. Les remplacements automatiques peuvent consommer du crédit IA.
-La version ne prétend pas identifier la cause exacte du rejet signalé : il faut pour cela la réponse et le prompt du rapport IA.
-
-La mise à jour **0.3.4-dev** ajoute **Niveau de langage du coach** aux paramètres de l’activité et capitalise « Arrêtée ».
-Le choix guide le vocabulaire et la formulation, sans changer les objectifs, la difficulté ni les critères de compréhension.
-La prévisualisation enseignant et le dialogue utilisent la même consigne. Les citations restent recopiées et vérifiées.
-Le réglage **Niveau de langage par défaut**, dans l’administration du plugin, préremplit les nouvelles activités.
-Sa valeur initiale est 5 ; l’enseignant peut choisir un autre niveau. Les activités existantes conservent leur choix.
-La migration ajoute `languagelevel`, avec 5 (adulte, langage courant) pour les activités existantes. Après remplacement
-des fichiers, terminer **Administration du site > Notifications**. Les tentatives restent reprenables ; un changement
-de niveau s’applique aux prochains messages sans réécrire les échanges antérieurs. [Détail des six niveaux](docs/LEARNER_SESSION.md#niveau-de-langage).
-
-La mise à jour **0.3.3-dev** adapte les erreurs de validation au parcours étudiant : une analyse refusée est distinguée
-d’une question non générée, sans renvoi vers un rapport d’administration. La réponse reste disponible pour une reprise
-manuelle. Les consignes IA précisent que la preuve doit être un extrait court, continu et recopié dans la langue originale
-de la source, sans traduction ni reformulation. Le contrôle des citations reste inchangé : aucune preuve inventée
-n’est acceptée. Cette consigne réduit une ambiguïté du prompt, sans garantir la conformité de chaque réponse du modèle.
-Aucun changement de schéma ; les tentatives en cours restent reprenables.
-Un échec du passage à la question suivante explique pourquoi le compteur reste inchangé. La consigne demande d’aborder
-un autre aspect des objectifs à chaque nouvelle question initiale ; la diversité sémantique reste à vérifier avec le modèle réel.
-
-La mise à jour **0.3.2-dev** adapte la hauteur du dialogue au bandeau inférieur Moodle et à la zone visible.
-L’adresse d’envoi est lue dans l’attribut du formulaire : le champ caché `action` ne la masque plus en JavaScript.
-Les envois en arrière-plan reçoivent directement le dialogue, sans redirection intermédiaire. Les erreurs distinguent
-réseau, serveur, session et réponse inexploitable. Un lien d’actualisation consulte l’état enregistré sans appel IA.
-Le bouton **Nouvelle tentative** apparaît seulement si le plafond n’est pas atteint (0 = illimité).
-Une tentative en cours peut être remplacée explicitement ; elle n’est clôturée qu’après génération réussie de la nouvelle
-question. Les tentatives clôturées restent comptées. Aucun changement de schéma n’est nécessaire depuis 0.3.1.
-
-La mise à jour **0.3.1-dev** ajoute le plafond de relances, fixé à 3 pour les activités et tentatives existantes.
-Les tentatives 0.3.0 en cours restent reprenables.
-
-La mise à jour **0.3.0-dev** ajoute les tables de tentatives et d’échanges, ainsi qu’une durée de conservation de 30 jours
-par défaut. Remplacer les fichiers et terminer **Administration du site > Notifications**, sans désinstaller l’activité.
-Les paramètres, objectifs et sélections de sources existants sont conservés.
-
-Pour mettre à jour une installation du socle `0.1.0-dev`, remplacer les fichiers puis lancer la mise à niveau Moodle. La migration `2026111501` crée la table des références de sources et préserve les paramètres existants. La nouvelle capacité `mod/aicoach:preview` est attribuée par défaut aux enseignants éditeurs et gestionnaires. [Procédure d’essai](docs/TEACHER_PREVIEW.md).
-
-Les objectifs pédagogiques se renseignent uniquement dans l’écran de préparation des sources. Le champ en double est retiré des paramètres de l’activité ; les objectifs existants restent enregistrés et une modification des autres paramètres ne les efface pas.
-
-La version `0.2.3-dev` ajoute des diagnostics précis aux erreurs interceptées : motif du rejet, erreur JSON, champ concerné, longueur et limite, taille et empreinte SHA-256 de la réponse, versions installées et trace sans arguments. Ils passent par le débogage natif de Moodle au niveau **DÉVELOPPEUR**, uniquement pour les utilisateurs autorisés à configurer le site. L’affichage ou l’envoi aux journaux du serveur suit le réglage Moodle. Aucun prompt, réponse complète, clé ou message brut du fournisseur n’est recopié dans ces diagnostics. Le message générique ne demande plus de modifier les objectifs sans preuve. Une réponse `{}` bénéficie d’un message distinct. [Diagnostic et essai](docs/TEACHER_PREVIEW.md#diagnostics-développeur--023-dev).
-
-La version `0.2.2-dev` distingue les erreurs de crédit API, de quota, de limitation temporaire et de configuration du fournisseur. Les messages proposent une action sans afficher les détails bruts du fournisseur. Les rejets distinguent une référence de source inconnue et une citation non conforme ; le prompt précise que la citation doit rester dans la langue originale de la source. Les différences d’espaces et de retours à la ligne sont tolérées, puis la citation est remplacée par l’extrait original vérifié. Les changements de mots restent refusés. Moodle peut masquer la cause précise : une réponse 429 sans détail reste alors décrite comme une limite d’utilisation à vérifier.
-
-La version `0.2.1-dev` corrige une erreur de programmation lors de la préparation des sources après l’initialisation du thème. Depuis `0.2.0-dev`, remplacer les fichiers puis terminer la mise à niveau dans **Administration du site > Notifications**. Ne pas désinstaller l’activité : les paramètres et sélections existants sont conservés. Aucun changement de schéma n’est nécessaire.
-
-Le nom du dossier installé doit être `aicoach`, pas `moodle-mod_aicoach`.
-
-## Documents
-
-- [Parcours apprenant socratique et essais](docs/LEARNER_SESSION.md)
-- [Architecture et décisions](docs/ARCHITECTURE.md)
-- [Plan de développement et critères d'acceptation](docs/ROADMAP.md)
-- [Tests et environnement](docs/TESTING.md)
-- [Essai de la préparation enseignant](docs/TEACHER_PREVIEW.md)
-- [Données et confidentialité](docs/PRIVACY.md)
-- [Mise en place du dépôt GitHub privé](docs/GITHUB_SETUP.md)
-- [Vérifications réellement exécutées](docs/VALIDATION.md)
+Les notes de développement et les rapports de validation de cette branche figurent dans les [archives](docs/Archive/).
 
 ## Licence
 
 GNU GPL version 3 ou ultérieure. La confidentialité du dépôt GitHub est indépendante de cette licence. Voir [COPYING.txt](COPYING.txt).
-
-## PDF locaux
-
-Les ressources **Fichier** dont le fichier principal est un PDF déposé dans Moodle sont sélectionnables.
-Le lecteur est inclus dans le ZIP : aucune installation Composer ni commande système supplémentaire.
-Limites : 5 Mio et 100 pages par PDF, 20 ressources et 40 000 octets/100 passages pour le corpus complet.
-Le texte est extrait par page puis présenté à l’enseignant avant toute génération. Le fichier PDF lui-même n’est pas envoyé à l’IA.
-Les images, schémas, pages scannées et pièces jointes ne sont pas interprétés. Un PDF entièrement scanné doit recevoir une couche OCR
-avant son dépôt. Les PDF chiffrés, illisibles ou trop complexes ont des messages dédiés. Les alias de dépôts externes ne sont pas suivis.
-
-La bibliothèque embarquée est Smalot PDFParser 2.13.1 (LGPL v3+), isolée dans l’espace de noms du plugin ; provenance et adaptations
-sont documentées dans `thirdparty/pdfparser/README.aicoach.md`. Les extensions PHP mbstring, iconv et zlib sont requises.
-
-Depuis `0.2.5-dev`, quelques glyphes indéchiffrables ne bloquent plus un PDF par ailleurs lisible :
-les séquences invalides sont marquées `�`, les caractères de contrôle remplacés par des espaces.
-Un avertissement global et un avertissement par page invitent à relire le texte avant la génération.
-La tolérance est limitée à 32 caractères et 1 % du texte de chaque page ; au-delà, le document reste refusé.
-Les accents valides ne sont pas convertis. Une citation contenant le marqueur `�` d’une page réparée est refusée.
-Le lecteur ne reconstitue pas les symboles perdus : utiliser une autre version du PDF si leur absence change le sens.
-La correction 0.2.5 ne changeait pas le schéma ; la mise à jour 0.3.0 ajoute les tables du parcours apprenant.
