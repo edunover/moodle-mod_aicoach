@@ -2,11 +2,15 @@
 
 AI Coach aide l’étudiant à vérifier sa compréhension des ressources choisies par l’enseignant. Le coach pose une question à la fois. Si la réponse est incomplète, il s’appuie sur ce que l’étudiant vient de dire pour lui demander une précision, l’inviter à justifier son choix ou lui donner un indice. Une réponse brève qui satisfait la question suffit pour passer à la suivante. Le bilan permet de reprendre les notions qui ont demandé de l’aide.
 
+[Télécharger le plugin 0.4.13-beta.1 (ZIP)](https://github.com/edunover/moodle-mod_aicoach/releases/download/v0.4.13-beta.1/mod_aicoach-0.4.13-beta.1.zip) · [Documentation de la première bêta (PDF)](https://github.com/edunover/moodle-mod_aicoach/releases/download/v0.4.13-beta.1/AI_Coach_Premiere_beta_FR.pdf)
+
+Avec un accès au dépôt privé, utilisez les liens ci-dessus. Si vous participez sans accès à GitHub, le ZIP et les deux PDF vous sont remis par e-mail.
+
 **Pour un premier essai**, le guide propose une activité à deux questions, un exemple de dialogue socratique et la procédure de retour. [Tester AI Coach dans Moodle](GUIDE_TESTEUR_BETA.md)
 
 ## Installer la bêta
 
-Les essais se déroulent sur votre propre instance Moodle de test ou sur celle de votre établissement. Utilisez le ZIP d’évaluation fourni par EDUNOVER. Cette documentation prend pour référence la version d’évaluation `0.4.13-dev.4`. La campagne couvre Moodle 4.5 à 5.3. L’interface du plugin est disponible en français, néerlandais et anglais.
+Les essais se déroulent sur votre propre instance Moodle de test ou sur celle de votre établissement. Installez le ZIP de la version `0.4.13-beta.1`. La campagne couvre Moodle 4.5 à 5.3. L’interface du plugin est disponible en français, néerlandais et anglais.
 
 1. Avec un compte administrateur, ouvrez **Administration du site → Plugins → Installer des plugins**, déposez le ZIP, puis terminez la mise à niveau. Pour mettre à jour une installation d’essai antérieure, relevez d’abord sa version dans la vue d’ensemble des plugins et vérifiez la version installée après la mise à niveau.
 2. Dans le sous-système IA de Moodle, activez un fournisseur et son action de génération de texte. Vérifiez que le modèle configuré est accessible et, si le fournisseur est payant, que le compte dispose de crédit.
@@ -50,5 +54,7 @@ Si vous activez l’achèvement automatique, **Avoir terminé au moins une tenta
 Signalez un problème par ticket ou par formulaire. Indiquez la version exacte affichée par Moodle, votre rôle et les étapes qui permettent de reproduire le problème. Un essai réussi est également utile. Privilégiez GitHub Issues si vous avez accès au dépôt privé. Le Google Form permet aussi de répondre sans accès au dépôt.
 
 [Formulaire de retour dans GitHub Issues](https://github.com/edunover/moodle-mod_aicoach/issues/new?template=retour-beta.yml) · [Google Form](https://forms.gle/5oyMxKaX6t372zxh9)
+
+EDUNOVER et chaque testeur conviennent par e-mail des modalités, des dates et du site Moodle utilisé.
 
 Les notes techniques et les comptes rendus des versions de développement sont conservés dans le [dossier Archive](Archive/).

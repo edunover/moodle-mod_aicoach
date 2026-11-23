@@ -2,6 +2,10 @@
 
 AI Coach est une activité d’évaluation formative qui utilise le **dialogue socratique**. Le coach pose une question tirée des ressources du cours. Il s’appuie sur la réponse de l’étudiant pour l’inviter, si nécessaire, à préciser ou à justifier son raisonnement. Le bilan distingue les notions comprises avec ou sans aide et celles à retravailler.
 
+[Télécharger le plugin 0.4.13-beta.1 (ZIP)](https://github.com/edunover/moodle-mod_aicoach/releases/download/v0.4.13-beta.1/mod_aicoach-0.4.13-beta.1.zip) · [Guide testeur (PDF)](https://github.com/edunover/moodle-mod_aicoach/releases/download/v0.4.13-beta.1/Tester_AI_Coach_dans_Moodle_FR.pdf)
+
+Avec un accès au dépôt privé, utilisez les liens ci-dessus. Si vous participez sans accès à GitHub, le ZIP et les deux PDF vous sont remis par e-mail.
+
 ## Mode d’emploi en bref
 
 **Avec le compte enseignant**, ajoutez l’activité **Coach IA**, choisissez les ressources du cours, indiquez votre objectif pédagogique et prévisualisez une question. **Avec le compte étudiant**, cliquez sur **Ouvrir le coach**, puis sur **Commencer une tentative**, et répondez avec vos mots. Retrouvez ensuite le bilan dans **Résultats** avec le compte enseignant.
@@ -53,4 +57,4 @@ Un retour « test réussi » est bienvenu. Indiquez les versions d’AI Coach et
 
 ## À la fin de la période d’essai
 
-L’échéance et le site autorisé figurent dans votre invitation. À la fermeture de la bêta, l’activité affiche sa version et passe en lecture seule. Le bouton **Résultats** permet à l’apprenant de consulter ses propres résultats. L’enseignant conserve, selon ses droits, l’accès au rapport et à l’export. La sélection des sources et les tentatives sont alors figées.
+EDUNOVER et chaque testeur conviennent par e-mail des modalités, des dates et du site Moodle utilisé. Les dates convenues figurent dans votre invitation. À la fermeture de la bêta, l’activité affiche sa version et passe en lecture seule. Le bouton **Résultats** permet à l’apprenant de consulter ses propres résultats. L’enseignant conserve, selon ses droits, l’accès au rapport et à l’export. La sélection des sources et les tentatives sont alors figées.
