@@ -1,0 +1,62 @@
+name: Installation du ZIP bêta
+on:
+  push:
+    branches: ['qa/installation-0.4.13-beta.1']
+permissions:
+  contents: read
+jobs:
+  installation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pgsql, intl, mbstring, gd, zip, soap, sodium, exif
+          ini-values: max_input_vars=6000, memory_limit=512M
+          coverage: none
+      - name: Verify distribution and install Moodle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PGHOST: 127.0.0.1
+          PGUSER: postgres
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          gh api -H 'Accept: application/octet-stream' repos/edunover/moodle-mod_aicoach/releases/assets/783347512 > beta.zip
+          echo '5c6b60a41d21d8fbddfdf8c390a299abcb6a1b909933818d586c0ba3fd0fc2da  beta.zip' | sha256sum -c -
+          curl --fail --location --retry 2 --silent --show-error https://download.moodle.org/download.php/direct/stable500/moodle-latest-500.tgz -o moodle.tgz
+          tar -xzf moodle.tgz
+          cd moodle
+          git -C "$GITHUB_WORKSPACE" archive --format=zip --prefix=aicoach/ 85f6679 -o "$RUNNER_TEMP/dev4.zip"
+          unzip -q "$RUNNER_TEMP/dev4.zip" -d mod
+          admin_pass=$(openssl rand -hex 24)Aa1!
+          createdb upgradetest
+          createdb freshtest
+          php admin/cli/install.php --agree-license --allow-unstable --non-interactive --wwwroot=http://127.0.0.1 --dataroot="$RUNNER_TEMP/data-upgrade" --dbtype=pgsql --dbhost=127.0.0.1 --dbport=5432 --dbname=upgradetest --dbuser=postgres --fullname=QA --shortname=QA --adminpass="$admin_pass" --adminemail=qa@example.invalid > "$RUNNER_TEMP/install.log" || { tail -35 "$RUNNER_TEMP/install.log"; exit 1; }
+          check_version() {
+            test "$(psql -d "$1" -Atc "SELECT value FROM mdl_config_plugins WHERE plugin='mod_aicoach' AND name='version'")" = "$2"
+          }
+          check_version upgradetest 2026112205
+          mv mod/aicoach "$RUNNER_TEMP/previous"
+          unzip -q "$RUNNER_TEMP/beta.zip" -d mod
+          php admin/cli/upgrade.php --non-interactive --allow-unstable
+          check_version upgradetest 2026112300
+          echo 'PASS upgrade 0.4.13-dev.4 to 0.4.13-beta.1'
+          mv config.php "$RUNNER_TEMP/upgrade-config.php"
+          php admin/cli/install.php --agree-license --allow-unstable --non-interactive --wwwroot=http://127.0.0.1 --dataroot="$RUNNER_TEMP/data-fresh" --dbtype=pgsql --dbhost=127.0.0.1 --dbport=5432 --dbname=freshtest --dbuser=postgres --fullname=QA --shortname=QA --adminpass="$admin_pass" --adminemail=qa@example.invalid > "$RUNNER_TEMP/fresh.log" || { tail -35 "$RUNNER_TEMP/fresh.log"; exit 1; }
+          check_version freshtest 2026112300
+          echo 'PASS fresh installation 0.4.13-beta.1'
